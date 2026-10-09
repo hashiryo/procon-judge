@@ -9,6 +9,7 @@
 // ごとに値が 1 つなので、振り分けずに、塊の番号から順位を引く表で書き換える。64 個を超える塊は、値と添字の組を std::sort で並べて
 // から走査する。値の種類が 1024 個以下なら、ハッシュ表で順位を引く (self-sort-compress-u32 の _hash の手)。塊ごとに通る関数は
 // always_inline にする。作業用の配列は huge page にする。
+// 返り値の xs を huge page にした版は msd16_net32_fused_ph にある。
 #ifdef USE_SIMDE
 #include <simde/x86/avx2.h>
 #else
