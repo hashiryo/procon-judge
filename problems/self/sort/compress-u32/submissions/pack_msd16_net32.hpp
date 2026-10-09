@@ -5,6 +5,7 @@
 // argsort では並べたあと添字だけを返り値に書いたが、ここでは詰めた u64 を並べた順にスタックの 64 個の領域へ集めて塊に書き戻し、
 // 振り分けの作業用の配列 1 本の上で走査する。64 個を超える塊は、並んでいなければ std::sort で並べる。作業用の配列は huge page に
 // する。ほかの説明は argsort の pack_msd16_net32 にある。
+// 塊ごとに呼ぶ関数とネットワークの部品を always_inline にした版は pack_msd16_net32_ai にある。
 #ifdef USE_SIMDE
 #include <simde/x86/avx2.h>
 #else

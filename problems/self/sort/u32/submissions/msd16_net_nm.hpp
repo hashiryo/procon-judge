@@ -6,6 +6,7 @@
 // 上の 16 bit で 1 回振り分けてから、塊ごとにソーティングネットワークで並べる版 (self-sort-u64 の msd16_net を u32 にしたもの)。
 // 一様な 10^6 個なら塊は 65536 個で平均 15 個になり、全体をなめる振り分けは 1 回で済む (LSD は 3 回)。ネットワーク、vpmaskmovd での
 // 読み書き、64 個を超えた塊の分割は qsort_avx2_oop_all の部品を使う。u32 は 8 lane なので 64 個までのネットワークが安い。
+// 塊ごとに呼ぶ関数とネットワークの部品を always_inline にした版は msd16_net_nm_ai にある。
 #ifdef USE_SIMDE
 #include <simde/x86/avx2.h>
 #else
