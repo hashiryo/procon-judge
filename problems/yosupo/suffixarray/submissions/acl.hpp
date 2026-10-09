@@ -3,6 +3,7 @@
 // sa_naive、sa_doubling、sa_is を写したもの。中身は変えず、名前空間だけ acl_sa に移した。SA-IS は L 型と S 型を vector<bool> に持ち、
 // バケットの境界を L 型と S 型で分けて持つ。10 文字未満は素朴な比較、40 文字未満は prefix doubling (std::sort) に切り替え、再帰の
 // 途中で短くなったときも同じにする。
+// 接尾辞配列の実装を比べた記録は algo-notes の notes/suffix-array.md にある。
 #include <algorithm>
 #include <cassert>
 #include <numeric>
