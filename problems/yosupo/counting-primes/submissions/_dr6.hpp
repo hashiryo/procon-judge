@@ -406,6 +406,9 @@ inline u64 prime_pi(u64 x, double am = 1.5) {
         if (lo >= he) continue;
         const u64 s = isqrt(Nb), ilo = pt(lo), ihe = pt(he), imid = std::min(ihe, pt(std::max(lo, std::min(he, s))));
         auto acc = [&](u64 l, u64 r) -> i64 {  // π(Nb / q_i) の (l, r] の和
+#ifdef DR6_DIAG_NOEASY
+            return (i64)(r - l);  // 診断用: 表引きを抜く (答えは合わない)
+#endif
             i64 v = 0;
             for (u64 i = l + 1; i <= r; ++i) v += (i64)pt(qt(NbD, pd[i]));
             return v;
