@@ -125,7 +125,10 @@ inline char *put_int(char *p, long long x) {
 template <class T> inline void print_all(const vector<T> &v, char sep = '\n') {
   if (v.empty()) return;
   if constexpr (std::is_integral_v<T>) {
-    constexpr size_t cap = size_t(1) << 20;
+    // 小さい出力で 1 MB を確保しないよう、大きさに合わせる (1 要素 21 byte あれば足りる)。
+    constexpr size_t max_cap = size_t(1) << 20;
+    const size_t want = v.size() * 8 + 64;
+    const size_t cap = want < max_cap ? want : max_cap;
     auto buf = unique_ptr<char[]>(new char[cap]);
     char *b = buf.get(), *p = b, *lim = b + cap - 32;
     for (size_t i = 0; i + 1 < v.size(); ++i) {
