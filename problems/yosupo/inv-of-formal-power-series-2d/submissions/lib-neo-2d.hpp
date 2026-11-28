@@ -1,5 +1,5 @@
 #pragma once
-// NeoLibrary の inv_2d (全次数の Newton と多変数の畳み込み) を既定の核で回す。
+// NeoLibrary の inv_2d (平らな添字の Newton とランク 2 の巡回畳み込み) を既定の核で回す。
 #include <vector>
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/base/core/convolve/ntt.hpp"
