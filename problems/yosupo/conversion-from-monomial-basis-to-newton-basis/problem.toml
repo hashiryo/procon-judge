@@ -1,0 +1,16 @@
+id = "yosupo-conversion-from-monomial-basis-to-newton-basis"
+title = "Conversion from Monomial Basis to Newton Basis"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 1024
+
+[harness]
+kind = "base"
+
+[testdata]
+source = "library_checker"
+name = "polynomial/conversion_from_monomial_basis_to_newton_basis"
+
+[compare]
+kind = "checker"

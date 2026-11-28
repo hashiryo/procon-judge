@@ -1,0 +1,16 @@
+id = "yosupo-multipoint-evaluation-on-geometric-sequence"
+title = "Multipoint Evaluation (Geometric Sequence)"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 1024
+
+[harness]
+kind = "base"
+
+[testdata]
+source = "library_checker"
+name = "polynomial/multipoint_evaluation_on_geometric_sequence"
+
+[compare]
+kind = "checker"
