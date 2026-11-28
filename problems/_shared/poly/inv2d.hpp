@@ -11,11 +11,19 @@
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/base/core/convolve/multivariate.hpp"
 #include "neo/base/core/convolve/ntt.hpp"
+#include "neo/base/core/poly/fps.hpp"
 
 // f は行優先で n * m 個。1/f を行優先で n * m 個返す。
 template <class Ntt, class K>
 std::vector<K> inv_2d(const std::vector<K>& f, int n, int m) {
  assert(n >= 1 && m >= 1 && int(f.size()) == std::size_t(n) * m && f[0] != K());
+ // 1 変数の形は、そのまま 1 変数の逆元に落とす (全次数の Newton を回すより速い)。
+ if (n == 1) return fps::inv<Ntt>(f, m);
+ if (m == 1) {
+  std::vector<K> f1(n);
+  for (int i= 0; i < n; ++i) f1[i]= f[std::size_t(i) * m];
+  return fps::inv<Ntt>(f1, n);
+ }
  std::vector<K> g(1, f[0].inv());
  int gx= 1, gy= 1;
  for (int len= 1; len < n + m - 1; len<<= 1) {

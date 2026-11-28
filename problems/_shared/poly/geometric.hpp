@@ -44,10 +44,12 @@ std::vector<K> multipoint_eval_geometric(const std::vector<K>& c, K a, K r, int 
  for (int i= 0; i < n; ++i) f[i]*= pw, pw*= a;  // a を 1 に帰着
  const std::vector<K> A= binom_powers(n + m - 1, r);
  const std::vector<K> B= binom_powers(std::max(n, m), r.inv());
- std::vector<K> rev(n);
- for (int i= 0; i < n; ++i) rev[n - 1 - i]= f[i] * B[i];
- const std::vector<K> conv= convolve<Conv>(rev, A);
- for (int i= 0; i < m; ++i) res[i]= conv[n - 1 + i] * B[i];
+ // h_i = Σ_j f_j B_j A_{i+j} を middle_product で取る (反転した積を [n-1, n+m-1) だけ計算するので、
+ // 全体の積 (2n + m) より変換が短い)。
+ std::vector<K> g(n);
+ for (int i= 0; i < n; ++i) g[i]= f[i] * B[i];
+ const std::vector<K> h= middle_product<Conv>(A, g);
+ for (int i= 0; i < m; ++i) res[i]= h[i] * B[i];
  return res;
 }
 
