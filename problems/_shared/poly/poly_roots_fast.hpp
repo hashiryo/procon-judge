@@ -4,7 +4,7 @@
 // そうでない根に分け、それぞれを乱択の (x + a)^{(p-1)/2} の gcd で 1 次まで割る。
 // f を法とする剰余は Barrett の形 (rev(f)^{-1} を 1 回だけ fps::inv で作り、積の下半分 2 回)。
 // 積も割り算も核の convolve_range と poly_divmod_fast の上なので、次数 N で O(M(N) log p)。
-// 冪の段は指数の最上位 bit から回す (64 段を回さない)。
+// 冪の段は指数の最上位 bit から回す (64 段を回さない)。2 次の因子は判別式の平方根で直接解く。
 #include <algorithm>
 #include <cassert>
 #include <utility>
@@ -99,6 +99,15 @@ template <class Conv, class K> void split(const std::vector<K>& g, std::vector<K
  const int dg= int(g.size()) - 1;
  if (dg <= 0) return;
  if (dg == 1) return roots.push_back(-g[0]), void();
+ if (dg == 2) {  // x^2 + b x + c は判別式の平方根で直接解く (2 乗の段を回さない)
+  const K b= g[1], c= g[0];
+  const long long s= sqrt_mod((b * b - K(4) * c).val(), K::mod());
+  assert(s >= 0);
+  const K iv2= K(2).inv(), sr= K((unsigned long long)s);
+  roots.push_back((-b + sr) * iv2);
+  roots.push_back((-b - sr) * iv2);
+  return;
+ }
  const ModF<Conv, K> mf(g);
  const u64 e= (u64(K::mod()) - 1) / 2;
  while (true) {
