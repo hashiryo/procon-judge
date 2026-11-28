@@ -10,6 +10,9 @@
 //
 // 出力は問題文の形 (p_i r_i - 1 S_i) にハーネスが直す。頂点の番号は構築順で、
 // 問題文の p_i < i は満たさない (判定サイトの checker は番号を問わない)。
+//
+// 入出力が重い問題なので、読むのは FastScanner、書くのは put_int で桁を直接置く。
+// 8.5e5 頂点の出力で、to_string の連鎖の 1/3 ほどになる。
 #include "pj.hpp"
 
 #ifndef SUBMISSION_HPP
@@ -18,10 +21,10 @@
 #include SUBMISSION_HPP
 
 signed main() {
-  int n;
-  must_scan(scanf("%d", &n), 1);
+  FastScanner in;
+  int n = in.next_i32();
   vector<int> p(n);
-  for (auto &x : p) must_scan(scanf("%d", &x), 1);
+  for (auto &x : p) x = in.next_i32();
 
   Solver sol(n, p);
 
@@ -30,17 +33,23 @@ signed main() {
   auto t1 = chrono::steady_clock::now();
 
   const vector<Solver::Node> &nodes = sol.answer();
-  string out = to_string(nodes.size()) + '\n';
-  out.reserve(nodes.size() * 24 + 16);
+  // 1 頂点あたり親・l・r (各 6 桁) と "linear\n" で最大 28 byte。余裕を見て 32 byte 取る。
+  string out;
+  out.resize(nodes.size() * 32 + 24);
+  char *q = out.data();
+  q = put_int(q, (long long)nodes.size());
+  *q++ = '\n';
   for (const Solver::Node &v : nodes) {
-    out += to_string(v.parent);
-    out += ' ';
-    out += to_string(v.l);
-    out += ' ';
-    out += to_string(v.r - 1);
-    out += ' ';
-    out += v.linear ? "linear\n" : "prime\n";
+    q = put_int(q, v.parent);
+    *q++ = ' ';
+    q = put_int(q, v.l);
+    *q++ = ' ';
+    q = put_int(q, v.r - 1);
+    *q++ = ' ';
+    if (v.linear) memcpy(q, "linear\n", 7), q += 7;
+    else memcpy(q, "prime\n", 6), q += 6;
   }
+  out.resize(q - out.data());
   fwrite(out.data(), 1, out.size(), stdout);
 
   report_metrics((long long)chrono::duration_cast<chrono::nanoseconds>(t1 - t0).count());
