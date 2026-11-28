@@ -1,9 +1,9 @@
 #pragma once
-// 等比の窓の Lagrange で補間する (q-二項定理と middle_product)。既定の核で回す。
+// NeoLibrary の interpolate_geometric (等比の窓の Lagrange、q-二項定理と middle_product) を既定の核で回す。
 #include <vector>
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/base/core/convolve/ntt.hpp"
-#include "_shared/poly/geometric.hpp"
+#include "neo/base/core/poly/geometric.hpp"
 
 struct Solver {
  using Z= ZMod<998244353>;

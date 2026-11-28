@@ -1,9 +1,9 @@
 #pragma once
-// Lagrange 反転の道 (Bostan–Mori で [x^m] f^i をまとめて出す)。既定の核で回す。
+// NeoLibrary の compose_inv (Lagrange 反転の道、Bostan–Mori で [x^m] f^i をまとめて出す)。既定の核で回す。
 #include <vector>
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/base/core/convolve/ntt.hpp"
-#include "_shared/poly/compose_inv_lagrange.hpp"
+#include "neo/base/core/poly/compose_inv.hpp"
 
 struct Solver {
  using Z= ZMod<998244353>;
@@ -16,7 +16,7 @@ struct Solver {
  }
 
  void run() {
-  const std::vector<Z> g= compose_inv_lagrange(a, n);
+  const std::vector<Z> g= compose_inv(a, n);
   out.resize(n);
   for (int i= 0; i < n; ++i) out[i]= g[i].val();
  }

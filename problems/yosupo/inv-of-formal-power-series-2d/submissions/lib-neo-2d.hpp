@@ -1,9 +1,9 @@
 #pragma once
-// 2 変数の冪級数の逆元 (全次数の Newton と多変数の畳み込み)。既定の核で回す。
+// NeoLibrary の inv_2d (全次数の Newton と多変数の畳み込み) を既定の核で回す。
 #include <vector>
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/base/core/convolve/ntt.hpp"
-#include "_shared/poly/inv2d.hpp"
+#include "neo/base/core/poly/inv2d.hpp"
 
 struct Solver {
  using Z= ZMod<998244353>;

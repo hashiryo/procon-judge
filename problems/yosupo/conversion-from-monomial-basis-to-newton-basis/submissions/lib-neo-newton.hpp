@@ -1,9 +1,9 @@
 #pragma once
-// monomial 基底から Newton 基底へ (部分積木と転置の降下)。既定の核で回す。
+// NeoLibrary の monomial_to_newton (部分積木と転置の降下) を既定の核で回す。
 #include <vector>
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/base/core/convolve/ntt.hpp"
-#include "_shared/poly/newton_basis.hpp"
+#include "neo/base/core/poly/newton_basis.hpp"
 
 struct Solver {
  using Z= ZMod<998244353>;

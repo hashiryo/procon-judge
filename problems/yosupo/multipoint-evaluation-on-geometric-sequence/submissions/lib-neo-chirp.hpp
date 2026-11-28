@@ -1,9 +1,9 @@
 #pragma once
-// chirp-z で f(ar^i) をまとめて出す。既定の核で回す。
+// NeoLibrary の multipoint_eval_geometric (chirp-z) を既定の核で回す。
 #include <vector>
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/base/core/convolve/ntt.hpp"
-#include "_shared/poly/geometric.hpp"
+#include "neo/base/core/poly/geometric.hpp"
 
 struct Solver {
  using Z= ZMod<998244353>;
