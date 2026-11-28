@@ -1,0 +1,16 @@
+id = "yosupo-compositional-inverse-of-formal-power-series-large"
+title = "Compositional Inverse of Formal Power Series (Large)"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 1024
+
+[harness]
+kind = "base"
+
+[testdata]
+source = "library_checker"
+name = "polynomial/compositional_inverse_of_formal_power_series_large"
+
+[compare]
+kind = "checker"

@@ -1,0 +1,25 @@
+#pragma once
+// Newton 法の道 (合成 compose を f と f' の 2 回呼ぶ)。既定の核で回す。
+#include <vector>
+#include "neo/base/core/algebra/ZMod.hpp"
+#include "neo/base/core/convolve/ntt.hpp"
+#include "_shared/poly/compose_inv_newton.hpp"
+
+struct Solver {
+ using Z= ZMod<998244353>;
+ int n;
+ std::vector<Z> a;
+ std::vector<i64> out;
+
+ explicit Solver(const std::vector<i64>& src): n(int(src.size())), a(src.size()) {
+  for (size_t i= 0; i < src.size(); ++i) a[i]= Z::raw((unsigned)src[i]);
+ }
+
+ void run() {
+  const std::vector<Z> g= compose_inv_newton(a, n);
+  out.resize(n);
+  for (int i= 0; i < n; ++i) out[i]= g[i].val();
+ }
+
+ std::vector<i64> answer() const { return out; }
+};
