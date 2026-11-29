@@ -1,17 +1,17 @@
-// lib.cpp の Graph と Rerooting を NeoLibrary の Rerooting (木は辺の列で渡す) に替えたもの。約数ごとの値の列は今の Library の
-// ArrayOnDivisors と ModInt のまま (Rerooting に大きい型を渡す例になる)。
+// lib.cpp の Graph と Rerooting を NeoLibrary の Rerooting (木は辺の列で渡す) に替えたもの。約数ごとの値の列は
+// NeoLibrary の ArrayOnDivisors と ZMod (Rerooting に大きい型を渡す例になる)。
 #include <array>
 #include <iostream>
 #include <numeric>
 #include <vector>
-#include "mylib/algebra/ModInt.hpp"
-#include "mylib/number_theory/ArrayOnDivisors.hpp"
+#include "neo/base/core/algebra/ZMod.hpp"
+#include "neo/base/core/nt/ArrayOnDivisors.hpp"
 #include "neo/base/engine/tree/Rerooting.hpp"
 using namespace std;
 signed main() {
  cin.tie(0);
  ios::sync_with_stdio(0);
- using Mint= ModInt<998244353>;
+ using Mint= ZMod<998244353>;
  int n;
  cin >> n;
  vector<int> A(n);

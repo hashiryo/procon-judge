@@ -1,8 +1,8 @@
 // https://atcoder.jp/contests/abc275/tasks/abc275_h
 #include <iostream>
 #include <vector>
-#include "mylib/misc/CartesianTree.hpp"
 #include "neo/algo/optimize/slope/PiecewiseLinearConvex.hpp"
+#include "neo/base/ds/tree/CartesianTree.hpp"
 using namespace std;
 signed main() {
  cin.tie(0);
