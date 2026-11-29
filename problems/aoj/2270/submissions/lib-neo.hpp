@@ -1,13 +1,15 @@
 #pragma once
 #include <algorithm>
+#include <array>
 #include "pj.hpp"
 #include "neo/base/ds/range/PersistentSegmentTree.hpp"
 #include "neo/base/ds/tree/HeavyLightDecomposition.hpp"
 
 // common.hpp の PathSolver と同じ解き方を、木を NeoLibrary の HeavyLightDecomposition、根からの値の個数を NeoLibrary の
 // 永続セグメント木 (neo/base/ds/range/PersistentSegmentTree.hpp) にして書いたもの。根から順に版を作るところは、再帰の
-// DFS をやめて HLD の位置の順 (親が子より前) に回す。4 本の版を同時に降りる口は無いので、版の差の区間の積 (prod_diff) で
-// 値の順位を二分探索する。common.hpp は今の Library の HLD を読むので、名前がぶつからないようここでは読まない。
+// DFS をやめて HLD の位置の順 (親が子より前) に回す。4 本の版を同時に降りる max_right で、道の上の k 番目を 1 回の降下で
+// 引く (check は版 v + 版 w - 版 lca - 版 parent(lca) の先頭 r 個の個数が k 未満)。common.hpp は今の Library の HLD を
+// 読むので、名前がぶつからないようここでは読まない。
 struct Solver {
   struct CountSum {
     using T = int;
@@ -37,22 +39,16 @@ struct Solver {
       const int v = tree.to_vertex(i), p = tree.parent(v), k = idx(x[v]);
       segs[v] = segs[p].set(k, segs[p].get(k) + 1);
     }
-    auto sub = [](int b, int a) { return b - a; };
     ans.clear();
     ans.reserve(qs.size());
     for (auto &e : qs) {
-      const int v = e[0], w = e[1], l = e[2];
+      const int v = e[0], w = e[1], k = e[2];
       const int lca = tree.lca(v, w), lcap = tree.parent(lca);
-      // segs[v] + segs[w] - segs[lca] - segs[parent(lca)] が道の上の個数。値の小さい方から数えて l 番目 (1 始まり) の
-      // 値は、先頭 k 個の個数が l 以上になる最小の k を二分探索して xs[k - 1] で引く。
-      int lo = 0, hi = m;
-      while (hi - lo > 1) {
-        const int mid = (lo + hi) / 2;
-        const int cnt = Seg::prod_diff(segs[lca], segs[v], 0, mid, sub) + Seg::prod_diff(segs[lcap], segs[w], 0, mid, sub);
-        if (cnt >= l) hi = mid;
-        else lo = mid;
-      }
-      ans.push_back(xs[hi - 1]);
+      // segs[v] + segs[w] - segs[lca] - segs[parent(lca)] が道の上の個数。値の小さい方から数えて k 番目 (1 始まり) の
+      // 値は、先頭 r 個の個数が k 未満でいる最大の r の位置にある。
+      const std::array<Seg, 4> vs{segs[v], segs[w], segs[lca], segs[lcap]};
+      const int pos = Seg::max_right(vs, 0, [k](std::array<int, 4> c) { return c[0] + c[1] - c[2] - c[3] < k; });
+      ans.push_back(xs[pos]);
     }
   }
   const vector<i64> &answer() const { return ans; }
