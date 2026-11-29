@@ -4,7 +4,8 @@
 #include <iostream>
 #include <queue>
 #include <vector>
-#include "mylib/graph/Graph.hpp"
+#include "neo/base/ds/graph/EdgeList.hpp"
+#include "neo/base/ds/graph/adjacency.hpp"
 #include "neo/base/engine/tree/Rerooting.hpp"
 using namespace std;
 signed main() {
@@ -12,10 +13,10 @@ signed main() {
  ios::sync_with_stdio(0);
  int N;
  cin >> N;
- Graph g(N, N - 1);
+ EdgeList g(N, N - 1);
  vector<int> C(N - 1), D(N - 1);
- for(int i= 0; i < N - 1; ++i) cin >> g[i] >> C[i] >> D[i], --g[i];
- auto adje= g.adjacency_edge(0);
+ for(int i= 0; i < N - 1; ++i) cin >> g.es[i].u >> g.es[i].v >> C[i] >> D[i], --g.es[i].u, --g.es[i].v;
+ auto adje= adjacency_edge(N, g.es, Dir::both);
  vector<int> deg(N);
  for(int v= N; v--;) deg[v]= adje[v].size();
  priority_queue<pair<long long, int>> pq;
@@ -23,8 +24,8 @@ signed main() {
   if(deg[v] == 1) {
    deg[v]= 0;
    int e= adje[v][0];
-   long long x= g[e].first == v ? D[e] : C[e];
-   pq.emplace(-x, g[e].to(v));
+   long long x= g.es[e].u == v ? D[e] : C[e];
+   pq.emplace(-x, g.es[e].to(v));
   }
  vector<long long> ans(N + 1);
  while(pq.size() > 2) {
@@ -33,16 +34,16 @@ signed main() {
   if(--deg[v] == 1) {
    deg[v]= 0;
    for(int e: adje[v]) {
-    int u= g[e].to(v);
+    int u= g.es[e].to(v);
     if(deg[u] == 0) continue;
-    long long x= g[e].first == v ? D[e] : C[e];
+    long long x= g.es[e].u == v ? D[e] : C[e];
     pq.emplace(-c - x, u);
     break;
    }
   } else ans[pq.size()]= ans[pq.size() + 1] + c;
  }
  vector<array<int, 2>> es(N - 1);
- for(int i= 0; i < N - 1; ++i) es[i]= {g[i].first, g[i].second};
+ for(int i= 0; i < N - 1; ++i) es[i]= {g.es[i].u, g.es[i].v};
  auto put_edge= [&](int v, int e, long long x) { return x + (es[e][0] == v ? C[e] : D[e]); };
  auto op= [](long long l, long long r) { return l + r; };
  auto put_vertex= [](int, long long x) { return x; };

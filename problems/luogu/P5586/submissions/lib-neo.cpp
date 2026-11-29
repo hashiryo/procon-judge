@@ -4,7 +4,7 @@
 #include <sstream>
 #include <string>
 #include <cassert>
-#include "mylib/algebra/ModInt.hpp"
+#include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/base/ds/seq/WeightBalancedTree.hpp"
 using namespace std;
 bool test(int (*solve)(stringstream&, stringstream&), string in, string expected) {
@@ -14,7 +14,7 @@ bool test(int (*solve)(stringstream&, stringstream&), string in, string expected
 }
 namespace TEST {
 constexpr int MOD= 1e9 + 7;
-using Mint= ModInt<MOD>;
+using Mint= ZMod<MOD>;
 struct Mono {
  using T= Mint;
  static T ti() { return T(); }

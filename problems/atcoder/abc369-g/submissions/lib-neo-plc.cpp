@@ -1,6 +1,7 @@
 #include <iostream>
 #include <vector>
-#include "mylib/graph/Graph.hpp"
+#include "neo/base/ds/graph/EdgeList.hpp"
+#include "neo/base/ds/graph/adjacency.hpp"
 #include "neo/algo/optimize/slope/PiecewiseLinearConvex.hpp"
 using namespace std;
 signed main() {
@@ -9,14 +10,14 @@ signed main() {
  using PLC= PiecewiseLinearConvex<long long>;
  int N;
  cin >> N;
- Graph g(N, N - 1);
+ EdgeList g(N, N - 1);
  vector<long long> L(N - 1);
- for(int i= 0; i < N - 1; ++i) cin >> g[i] >> L[i], --g[i], L[i]*= 2;
- auto adj= g.adjacency_edge(0);
+ for(int i= 0; i < N - 1; ++i) cin >> g.es[i].u >> g.es[i].v >> L[i], --g.es[i].u, --g.es[i].v, L[i]*= 2;
+ auto adj= adjacency_edge(N, g.es, Dir::both);
  auto dfs= [&](auto&& dfs, int v, int p) -> PLC {
   PLC f;
   for(auto e: adj[v]) {
-   int u= g[e].to(v);
+   int u= g.es[e].to(v);
    if(u == p) continue;
    PLC fu= dfs(dfs, u, v);
    fu.add_linear(-1);

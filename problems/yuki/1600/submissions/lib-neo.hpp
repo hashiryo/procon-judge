@@ -2,14 +2,14 @@
 #include <algorithm>
 #include <utility>
 #include "pj.hpp"
-#include "mylib/data_structure/SegmentTree_2D.hpp"
-#include "mylib/data_structure/UnionFind.hpp"
+#include "neo/base/ds/2d/SegTree2D.hpp"
+#include "neo/base/ds/set/UnionFind.hpp"
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/base/ds/tree/HeavyLightDecomposition.hpp"
 
 // common.hpp の DetourSolver と同じ解き方を、木を NeoLibrary の HeavyLightDecomposition に、剰余を ZMod にして書いたもの。最小
-// 全域木の Kruskal は今の Library の UnionFind、木に無い辺の点の長方形の最小は lib-segtree-2d と同じ今の Library の 2 次元
-// セグメント木 (NeoLibrary に長方形の最小はまだ無い)。common.hpp は今の Library の HLD を読むので、名前がぶつからないよう
+// 全域木の Kruskal は NeoLibrary の UnionFind、木に無い辺の点の長方形の最小は lib-segtree-2d と同じ NeoLibrary の 2 次元
+// セグメント木 (SegTree2D)。common.hpp は今の Library の HLD を読むので、名前がぶつからないよう
 // ここでは読まない。
 struct Solver {
   using Z = ZMod<1000000007>;
@@ -33,7 +33,7 @@ struct Solver {
     UnionFind uf(n);
     for (int i = 0; i < m; ++i) {
       w += w;
-      if (uf.unite(edges[i][0], edges[i][1])) used[i] = 1, te.push_back(edges[i]), tw.push_back(w);
+      if (!uf.same(edges[i][0], edges[i][1])) uf.unite(edges[i][0], edges[i][1]), used[i] = 1, te.push_back(edges[i]), tw.push_back(w);
     }
     HeavyLightDecomposition tree(n, te);
     // 根からの距離。辺の長さを子の側の頂点に置き、位置の順 (親が子より前) に足す。
@@ -45,14 +45,14 @@ struct Solver {
     }
     auto dist = [&](int u, int v) { return dep[u] + dep[v] - dep[tree.lca(u, v)] * 2; };
     // 木に無い辺は、両端を列の位置に直した点として持ち、値は辺の番号。
-    vector<array<int, 3>> xyw;
+    vector<int> px, py, pv;
     for (int i = 0; i < m; ++i) {
       if (used[i]) continue;
       int a = tree.to_seq(edges[i][0]), b = tree.to_seq(edges[i][1]);
       if (a > b) std::swap(a, b);
-      xyw.push_back({a, b, i});
+      px.push_back(a), py.push_back(b), pv.push_back(i);
     }
-    SegmentTree_2D<int, MinMonoid> idx(xyw);
+    SegTree2D<MinMonoid> idx(px, py, pv);
     ans.clear();
     for (auto &q : qs) {
       int u = q[0], v = q[1], e = q[2];

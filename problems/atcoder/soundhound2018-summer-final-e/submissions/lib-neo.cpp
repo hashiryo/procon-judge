@@ -4,7 +4,7 @@
 #include <sstream>
 #include <string>
 #include <cassert>
-#include "mylib/algebra/ModInt.hpp"
+#include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/base/ds/seq/Sequence.hpp"
 using namespace std;
 bool test(int (*solve)(stringstream&, stringstream&), string in, string expected) {
@@ -13,7 +13,7 @@ bool test(int (*solve)(stringstream&, stringstream&), string in, string expected
  return scout.str() == expected;
 }
 namespace TEST {
-using Mint= ModInt<int(1e9 + 7)>;
+using Mint= ZMod<1000000007>;
 struct Mono {
  struct T {
   Mint val;

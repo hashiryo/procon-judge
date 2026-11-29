@@ -3,11 +3,11 @@
 
 #include <iostream>
 #include <array>
-#include "mylib/algebra/ModInt.hpp"
+#include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/base/ds/seq/Sequence.hpp"
 using namespace std;
 
-using Mint= ModInt<998244353>;
+using Mint= ZMod<998244353>;
 struct Mono {
  struct T {
   Mint val, coef[2];

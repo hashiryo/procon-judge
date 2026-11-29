@@ -1,16 +1,16 @@
-// lib.cpp の Period を NeoLibrary の FunctionalGraph に替えたもの。to を作る線形漸化式 (法 10000) は今の Library の
-// linear_recurrence と ModInt のまま。
+// lib.cpp の Period を NeoLibrary の FunctionalGraph に替えたもの。to を作る線形漸化式 (法 10000) は NeoLibrary の
+// linear_recurrence と ZMod にした。
 #include <iostream>
 #include <string>
-#include "mylib/algebra/ModInt.hpp"
-#include "mylib/algebra/bostan_mori.hpp"
+#include "neo/base/core/algebra/ZMod.hpp"
+#include "neo/algo/compute/poly/linear_recurrence.hpp"
 #include "neo/base/ds/tree/FunctionalGraph.hpp"
 using namespace std;
 signed main() {
  cin.tie(0);
  ios::sync_with_stdio(0);
  constexpr int N= 10000;
- using Mint= ModInt<N>;
+ using Mint= ZMod<N>;
  string s;
  cin >> s;
  int a= stoi(s);

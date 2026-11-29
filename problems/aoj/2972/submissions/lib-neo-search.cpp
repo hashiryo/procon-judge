@@ -3,12 +3,11 @@
 #include <algorithm>
 #include <iomanip>
 #include "neo/algo/optimize/search/golden_search.hpp"
-#include "mylib/geometry/Point.hpp"
+#include "neo/base/core/geo/Point.hpp"
 using namespace std;
 signed main() {
  cin.tie(0);
  ios::sync_with_stdio(false);
- using namespace geo;
  using R= long double;
  int N, K;
  cin >> N >> K;

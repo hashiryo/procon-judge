@@ -2,7 +2,7 @@
 #include <algorithm>
 #include <climits>
 #include "pj.hpp"
-#include "mylib/data_structure/SegmentTree.hpp"
+#include "neo/base/ds/range/SegmentTree.hpp"
 #include "neo/algo/optimize/line/LiChaoTree.hpp"
 
 // NeoLibrary の LiChaoTreePoints を最大で使い、切り口 j ごとの「i を動かしたときの dp[j] + max(a[j..i))」を 1 つの関数と

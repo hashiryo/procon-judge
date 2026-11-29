@@ -1,12 +1,12 @@
 #include <iostream>
 #include <array>
-#include "mylib/algebra/ModInt_Runtime.hpp"
+#include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/algo/compute/DiscreteLogAction.hpp"
 using namespace std;
 signed main() {
  cin.tie(0);
  ios::sync_with_stdio(0);
- using Mint= ModInt_Runtime<int>;
+ using Mint= ZMod<0>;
  using Aff= array<Mint, 2>;
  auto mp= [](Aff f, Mint x) { return f[0] * x + f[1]; };
  auto op= [](Aff l, Aff r) { return Aff{l[0] * r[0], l[0] * r[1] + l[1]}; };

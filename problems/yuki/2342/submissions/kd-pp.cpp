@@ -3,21 +3,21 @@
 #include <iostream>
 #include <tuple>
 #include <vector>
-#include "mylib/algebra/ModInt.hpp"
-#include "mylib/graph/Graph.hpp"
-#include "mylib/graph/HeavyLightDecomposition.hpp"
+#include "neo/base/core/algebra/ZMod.hpp"
+#include "neo/base/ds/graph/EdgeList.hpp"
+#include "neo/base/ds/tree/HeavyLightDecomposition.hpp"
 #include "neo/base/ds/kd/KdDual.hpp"
 using namespace std;
-using Mint = ModInt<998244353>;
+using Mint = ZMod<998244353>;
 
 signed main() {
   cin.tie(0);
   ios::sync_with_stdio(0);
   int N, Q;
   cin >> N >> Q;
-  Graph g(N, N - 1);
-  for (int i = 0; i < N - 1; ++i) cin >> g[i], --g[i];
-  HeavyLightDecomposition tree(g, 0);
+  EdgeList g(N, N - 1);
+  for (int i = 0; i < N - 1; ++i) cin >> g.es[i].u >> g.es[i].v, --g.es[i].u, --g.es[i].v;
+  HeavyLightDecomposition tree(N, g.es, 0);
   vector<array<int, 2>> pt(N);
   vector<unsigned> init(N);
   for (int v = 0; v < N; ++v) {
@@ -56,10 +56,10 @@ signed main() {
     } else {
       int U, V, C, D;
       cin >> U >> V >> C >> D, --U, --V;
-      for (auto [a, b] : tree.path(U, V)) {
+      tree.path(U, V, [&](int a, int b) {
         if (a > b) swap(a, b);
         kd.apply({a, 0}, {b + 1, N + 1}, (unsigned)C, (unsigned)D);
-      }
+      });
     }
   }
   return 0;

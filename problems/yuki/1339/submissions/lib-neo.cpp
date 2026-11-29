@@ -1,11 +1,11 @@
 #include <iostream>
-#include "mylib/algebra/ModInt_Runtime.hpp"
+#include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/algo/compute/DiscreteLogAction.hpp"
 using namespace std;
 signed main() {
  cin.tie(0);
  ios::sync_with_stdio(0);
- using Mint= ModInt_Runtime<int>;
+ using Mint= ZMod<0>;
  auto f= [](Mint a, Mint b) { return a * b; };
  DiscreteLogAction log(f, f, [](Mint x) { return x.val(); }, 1e9);
  int T;

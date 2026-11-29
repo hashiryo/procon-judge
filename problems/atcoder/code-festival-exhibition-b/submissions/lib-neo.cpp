@@ -4,7 +4,6 @@
 #include <sstream>
 #include <string>
 #include <cassert>
-#include "mylib/algebra/ModInt.hpp"
 #include "neo/base/ds/seq/Sequence.hpp"
 using namespace std;
 bool test(int (*solve)(stringstream&, stringstream&), string in, string expected) {

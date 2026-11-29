@@ -1,16 +1,16 @@
-// lib.cpp の Graph と Rerooting を NeoLibrary の Rerooting (木は辺の列で渡す) に替えたもの。2x2 行列は今の Library の Matrix と
-// ModInt のまま。
+// lib.cpp の Graph と Rerooting を NeoLibrary の Rerooting (木は辺の列で渡す) に替えたもの。2x2 行列は NeoLibrary の
+// Matrix、剰余は ZMod にした。
 #include <array>
 #include <iostream>
 #include <vector>
-#include "mylib/algebra/Matrix.hpp"
-#include "mylib/algebra/ModInt.hpp"
+#include "neo/base/core/linalg/Matrix.hpp"
+#include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/base/engine/tree/Rerooting.hpp"
 using namespace std;
 signed main() {
  cin.tie(0);
  ios::sync_with_stdio(0);
- using Mint= ModInt<int(1e9 + 7)>;
+ using Mint= ZMod<1000000007>;
  using Mat= Matrix<Mint>;
  long long N, D;
  cin >> N >> D;

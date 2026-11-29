@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <limits>
 #include "pj.hpp"
-#include "mylib/string/z_algorithm.hpp"
+#include "neo/base/ds/string/z_algorithm.hpp"
 #include "neo/algo/optimize/line/LiChaoTree.hpp"
 
 // 接尾辞の一致は Z 配列 (lib-z-algorithm と同じ)。列を繋ぐ費用の DP は、NeoLibrary の LiChaoTree で回す。

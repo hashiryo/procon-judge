@@ -3,7 +3,8 @@
 #include <string>
 #include <cassert>
 #include "neo/algo/optimize/slope/PiecewiseLinearConvex.hpp"
-#include "mylib/graph/Graph.hpp"
+#include "neo/base/ds/graph/EdgeList.hpp"
+#include "neo/base/ds/graph/adjacency.hpp"
 using namespace std;
 bool test(int (*solve)(stringstream&, stringstream&), string in, string expected) {
  stringstream scin(in), scout;
@@ -20,14 +21,14 @@ signed main(stringstream& scin, stringstream& scout) {
   scin >> N;
   vector<int> W(N);
   for(int i= 0; i < N; ++i) scin >> W[i];
-  Graph g(N, N - 1);
+  EdgeList g(N, N - 1);
   vector<int> R(N - 1);
-  for(int e= 0; e < N - 1; ++e) scin >> g[e] >> R[e], --g[e];
-  auto adj= g.adjacency_edge(0);
+  for(int e= 0; e < N - 1; ++e) scin >> g.es[e].u >> g.es[e].v >> R[e], --g.es[e].u, --g.es[e].v;
+  auto adj= adjacency_edge(N, g.es, Dir::both);
   auto dfs= [&](auto&& dfs, int v, int p) -> pair<PLC, PLC> {
    PLC f1, f2;
    for(int e: adj[v]) {
-    int u= g[e].to(v);
+    int u= g.es[e].to(v);
     if(u == p) continue;
     auto [g1, g2]= dfs(dfs, u, v);
     g1.chmin_cum();
