@@ -4,7 +4,7 @@
 #include <vector>
 #include <cmath>
 #include "neo/algo/optimize/search/fibonacci_search.hpp"
-#include "mylib/algebra/Rational.hpp"
+#include "neo/base/core/algebra/Rational.hpp"
 using namespace std;
 signed main() {
  cin.tie(0);
