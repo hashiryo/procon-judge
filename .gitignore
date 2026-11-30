@@ -11,3 +11,5 @@
 .venv/
 __pycache__/
 *.pyc
+# Zed の clangd の設定。探索パスを手元の絶対パスで書くので、各自の手元にだけ置く。
+/.clangd
