@@ -8,6 +8,7 @@
 //   - 手元と arm は USE_SIMDE で immintrin.h の代わりに simde/x86/avx2.h を読む。
 //   - __v8su と __v4du は clang に無いので、vector_size(32) の typedef に置き換えた。
 //   - std::__lg は libc++ に無いので __builtin_clzll の lg_portable に置き換えた。
+//   - #pragma GCC target("avx2") は arm の g++ が受け付けないので、x86 のときだけ読む。
 //   - 入力の std::cin と出力の std::cout は must_scan と print_all に置き換えた。
 //     時間を stderr に出す auto_timer と、使っていない print 系の補助は消した。
 // NTT の核 (P_R_Tab、ntt_info_base4x8、raw_ntt) と Bostan–Mori の部分は元のまま。
@@ -28,7 +29,11 @@
 #include <type_traits>
 #include <utility>
 #include <vector>
+// arm の g++ は target(avx2) を pragma として受け付けない (error: pragma or attribute
+// 'target("avx2")' is not valid) ので、x86 のときだけ宣言する。
+#if defined(__x86_64__) || defined(__i386__)
 #pragma GCC target("avx2")
+#endif
 #ifdef USE_SIMDE
 #include <simde/x86/avx2.h>
 #else
