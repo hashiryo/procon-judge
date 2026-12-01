@@ -1,0 +1,16 @@
+id = "yosupo-consecutive-terms-of-linear-recurrent-sequence"
+title = "Consecutive Terms of Linear Recurrent Sequence"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 1024
+
+[harness]
+kind = "raw"
+
+[testdata]
+source = "library_checker"
+name = "other/consecutive_terms_of_linear_recurrent_sequence"
+
+[compare]
+kind = "checker"
