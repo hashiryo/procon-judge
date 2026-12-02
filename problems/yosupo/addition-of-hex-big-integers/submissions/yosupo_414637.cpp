@@ -33,6 +33,8 @@
 #include <functional>
 #include <iostream>
 #include <limits>
+#include <memory>
+#include <new>
 #include <numbers>
 #include <numeric>
 #include <ostream>
