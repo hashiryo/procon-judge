@@ -322,7 +322,7 @@ void concat(vc<T> &first, const Vectors &... others) {
   vc<T> &res = first;
   (res.insert(res.end(), others.begin(), others.end()), ...);
 }
-#define FASTIO
+// FASTIO を定義すると、使わない debug() が std::print を探して libstdc++ 15 で CE になるので定義しない。
 
 // 入出力を pj.hpp の must_scan に置き換えた。名前 (rd、read) は元の io.hpp に合わせてある。
 namespace fastio {
