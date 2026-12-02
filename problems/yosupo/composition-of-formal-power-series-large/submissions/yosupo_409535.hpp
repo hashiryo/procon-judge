@@ -6,11 +6,11 @@
 // 変えた所:
 //   - 入出力 (同梱の io と fields) を外し、base.cpp の Solver の口にした。入力の変換は
 //     構築子、計算は run() に置く。
-//   - x86 でないと組めないので、#else に sol/correct.cpp の写しを置いた (O(N log^2 N)、
+//   - x86 以外と SIMDe のビルドではこの枝を組めないので、#else に sol/correct.cpp の写しを置いた (O(N log^2 N)、
 //     スカラー)。arm でも答えは同じで、速さは CI の値を見る。
 //   - .preinit_array で io より先に走らせる仕掛けは、io を外したので落とした。
 
-#if defined(__x86_64__)
+#if (defined(__x86_64__) || defined(__i386__)) && !defined(USE_SIMDE)
 #include <immintrin.h>
 #include <sys/mman.h>
 
