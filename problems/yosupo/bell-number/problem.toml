@@ -1,0 +1,16 @@
+id = "yosupo-bell-number"
+title = "Bell Number"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 1024
+
+[harness]
+kind = "raw"
+
+[testdata]
+source = "library_checker"
+name = "enumerative_combinatorics/bell_number"
+
+[compare]
+kind = "checker"
