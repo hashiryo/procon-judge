@@ -1,0 +1,16 @@
+id = "yosupo-chromatic-polynomial"
+title = "Chromatic Polynomial"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 1024
+
+[harness]
+kind = "raw"
+
+[testdata]
+source = "library_checker"
+name = "graph/chromatic_polynomial"
+
+[compare]
+kind = "checker"
