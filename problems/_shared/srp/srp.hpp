@@ -1,0 +1,162 @@
+#pragma once
+// 静的な列の区間積の口の試作。名前と口は仮で、採るかどうかは未定。
+// 中の構造は、具体的な型の特殊化、宣言した法則、汎用の順に選ぶ。
+//   具体的な型: monoid::Min<unsigned> は RangeMin。RangeMin が受ける値の型は std::vector<unsigned> だけなので、
+//               signed の int や 64 bit の型は法則の道に回す。
+//   冪等:       M が using idempotent = void; を名乗れば SparseTable。op(a, a) = a の印。
+//   群:         M が inv と commute を名乗れば接頭辞の積。区間は inv(pre[l]) と pre[r] の積で出す。
+//   汎用:       どれも無ければ DisjointSparseTable。結合法則だけで使える。
+// 多重集合の M (Multiset<Value, Weight>) は prod を持たず、range(l, r) が view を返す。
+// 重みの型を省くと WaveletMatrix、省かなければ WaveletMatrixSum を中で使う。
+// 設計の考え方は algo-notes の notes/neo-library-algebra.md の「区間クエリの口と view」。
+#include <cstddef>
+#include <type_traits>
+#include <utility>
+#include <vector>
+#include "neo/base/core/algebra/concepts.hpp"
+#include "neo/base/ds/range/DisjointSparseTable.hpp"
+#include "neo/base/ds/range/RangeMin.hpp"
+#include "neo/base/ds/range/SparseTable.hpp"
+#include "neo/base/ds/range/WaveletMatrix.hpp"
+#include "neo/base/ds/range/WaveletMatrixSum.hpp"
+#include "neo/base/ds/range/segtree/Min.hpp"
+namespace srp {
+// 冪等の印 (op(a, a) = a)。NeoLibrary の Commutative と同じく、型の有無だけを見る。
+template <class M>
+concept Idempotent= requires { typename M::idempotent; };
+// 値の多重集合のモノイド。Weight を省くと重みなし。
+template <class Value, class Weight= void> struct Multiset {
+ using value_type= Value;
+ using weight_type= Weight;
+};
+template <class M> struct IsMultiset: std::false_type {};
+template <class V, class W> struct IsMultiset<Multiset<V, W>>: std::true_type {};
+template <class M> inline constexpr bool is_multiset_v= IsMultiset<M>::value;
+namespace impl {
+struct UseRangeMin {};
+struct UseSparseTable {};
+struct UsePrefix {};
+struct UseDisjoint {};
+struct UseWavelet {};
+struct UseWaveletSum {};
+}
+// RangeMin が受けられる値の型か。RangeMin は std::vector<unsigned> を受け、unsigned で比べる。
+template <class V> inline constexpr bool range_min_value_v= std::is_same_v<V, unsigned>;
+template <class M> struct IsMin: std::false_type {};
+template <class V> struct IsMin<monoid::Min<V>>: std::bool_constant<range_min_value_v<V>> {};
+// M で選ばれる構造の札。static_assert で振り分けを見るために外から読めるようにしてある。
+template <class M> struct Choice {
+ using type= std::conditional_t<IsMin<M>::value, impl::UseRangeMin,
+  std::conditional_t<Idempotent<M>, impl::UseSparseTable,
+   std::conditional_t<Commutative<M> && Group<M>, impl::UsePrefix, impl::UseDisjoint>>>;
+};
+template <class V, class W> struct Choice<Multiset<V, W>> {
+ using type= std::conditional_t<std::is_void_v<W>, impl::UseWavelet, impl::UseWaveletSum>;
+};
+template <class M> using ChoiceType= typename Choice<M>::type;
+namespace impl {
+// モノイドの M を、札の構造で持つ。prod だけを出す。
+template <class M, class Choice> class Storage;
+template <class M> class Storage<M, UseRangeMin> {
+ public:
+  using element_type= typename M::T;
+  explicit Storage(const std::vector<element_type>& a): rm(a) {}
+  [[gnu::always_inline]] element_type prod(int l, int r) const { return rm.min(l, r); }
+ private:
+  RangeMin rm;
+};
+template <class M> class Storage<M, UseSparseTable> {
+ public:
+  using element_type= typename M::T;
+  explicit Storage(const std::vector<element_type>& a): st(a) {}
+  [[gnu::always_inline]] element_type prod(int l, int r) const { return st.prod(l, r); }
+ private:
+  SparseTable<M> st;
+};
+template <class M> class Storage<M, UsePrefix> {
+ public:
+  using element_type= typename M::T;
+  explicit Storage(const std::vector<element_type>& a): pre(a.size() + 1, M::ti()) {
+   for (std::size_t i= 0; i < a.size(); ++i) pre[i + 1]= M::op(pre[i], a[i]);
+  }
+  [[gnu::always_inline]] element_type prod(int l, int r) const { return M::op(M::inv(pre[l]), pre[r]); }
+ private:
+  std::vector<element_type> pre;
+};
+template <class M> class Storage<M, UseDisjoint> {
+ public:
+  using element_type= typename M::T;
+  explicit Storage(const std::vector<element_type>& a): st(a) {}
+  [[gnu::always_inline]] element_type prod(int l, int r) const { return st.prod(l, r); }
+ private:
+  DisjointSparseTable<M> st;
+};
+}
+// 多重集合の view。静的な構造なので、変数に取っておいて何度問いてもよい。
+// 構造への参照を持つので、構造より長くは持たない。
+// T にも数にも暗黙に変わらない (operator T を持たない)。
+template <class Value, class Weight= void> class MultisetView;
+template <class Value> class MultisetView<Value, void> {
+ public:
+  MultisetView(const WaveletMatrix<Value>* wm, int l, int r): wm(wm), l(l), r(r) {}
+  // [l, r) のうち x 未満の個数。
+  [[gnu::always_inline]] int count_less(Value x) const { return wm->count_lt(l, r, x); }
+  // [l, r) のうち x 以下の個数。
+  [[gnu::always_inline]] int count_le(Value x) const { return wm->count_le(l, r, x); }
+  // [l, r) のうち x に等しい個数。
+  [[gnu::always_inline]] int count(Value x) const { return wm->freq(l, r, x); }
+  // [l, r) の小さい方から k 番目 (0 始まり)。
+  [[gnu::always_inline]] Value kth(int k) const { return wm->kth_smallest(l, r, k); }
+ private:
+  const WaveletMatrix<Value>* wm;
+  int l, r;
+};
+template <class Value, class Weight> class MultisetView {
+ public:
+  MultisetView(const WaveletMatrixSum<Value, Weight>* wm, int l, int r): wm(wm), l(l), r(r) {}
+  [[gnu::always_inline]] int count_less(Value x) const { return wm->count_sum_lt(l, r, x).first; }
+  [[gnu::always_inline]] int count_le(Value x) const { return wm->count_sum_le(l, r, x).first; }
+  [[gnu::always_inline]] Weight sum_less(Value x) const { return wm->count_sum_lt(l, r, x).second; }
+  [[gnu::always_inline]] Weight sum_le(Value x) const { return wm->count_sum_le(l, r, x).second; }
+  [[gnu::always_inline]] std::pair<int, Weight> count_sum_less(Value x) const { return wm->count_sum_lt(l, r, x); }
+  [[gnu::always_inline]] std::pair<int, Weight> count_sum_le(Value x) const { return wm->count_sum_le(l, r, x); }
+  [[gnu::always_inline]] Value kth(int k) const { return wm->kth_smallest(l, r, k); }
+ private:
+  const WaveletMatrixSum<Value, Weight>* wm;
+  int l, r;
+};
+namespace impl {
+template <class M, bool= is_multiset_v<M>> class Product;
+template <class M> class Product<M, false>: public Storage<M, ChoiceType<M>> {
+ using Base= Storage<M, ChoiceType<M>>;
+ public:
+  using element_type= typename Base::element_type;
+  explicit Product(const std::vector<element_type>& a): Base(a) {}
+};
+template <class V> class Product<Multiset<V, void>, true> {
+ public:
+  explicit Product(const std::vector<V>& a): wm(a) {}
+  [[gnu::always_inline]] MultisetView<V, void> range(int l, int r) const { return MultisetView<V, void>(&wm, l, r); }
+  // 多重集合の M に prod は無い。値を取りたいときは range(l, r) の view の問いを使う。
+  template <class Dummy= void> void prod(int, int) const {
+   static_assert(!std::is_void_v<Dummy>, "多重集合の M に prod は無い。range(l, r).kth(k) など view の問いを使う。");
+  }
+ private:
+  WaveletMatrix<V> wm;
+};
+template <class V, class W> class Product<Multiset<V, W>, true> {
+ public:
+  // 重みを省くと、値そのものを重みにする。
+  explicit Product(const std::vector<V>& a): wm(a) {}
+  Product(const std::vector<V>& a, const std::vector<W>& w): wm(a, w) {}
+  [[gnu::always_inline]] MultisetView<V, W> range(int l, int r) const { return MultisetView<V, W>(&wm, l, r); }
+  template <class Dummy= void> void prod(int, int) const {
+   static_assert(!std::is_void_v<Dummy>, "多重集合の M に prod は無い。range(l, r).kth(k) など view の問いを使う。");
+  }
+ private:
+  WaveletMatrixSum<V, W> wm;
+};
+}
+// 列から作り、prod(l, r) で T を返す。多重集合の M では prod が無く、range(l, r) が view を返す。
+template <class M> using StaticRangeProduct= impl::Product<M>;
+}
