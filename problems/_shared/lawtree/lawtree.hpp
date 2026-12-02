@@ -36,8 +36,9 @@ template <class T> struct AllocNoInit: alloc_internal::Alloc<T> {
 // 可換な群 M の 8 分の接頭辞積の木 (NeoLibrary の Sum.hpp の Wide と同じ形で、値と演算を M から取る)。
 // 段 h の表の f 番目には、f と同じ塊 (8 個ずつ) の中で f より前にある子の積を持ち、[0, r) の積は
 // 段ごとに表の (r >> 3h) 番目を 1 つずつ掛けて足す。1 点の積み込みは、段ごとに塊の後ろ側の接頭辞へ x を掛ける。
-// 値は M::T のまま持ち、積は M::op、差は M::inv で出す。T が i64 のときは、足し算の桁あふれを避ける
-// ために u64 で持っていた Wide と違い、値そのものを持つので、部分和が T の範囲を超える入力では odr の外になる。
+// 値は M::T のまま持ち、積は M::op、差は M::inv で出す。和の Wide は u64 の桁あふれのまま足して差で戻すが、
+// こちらは値そのものを持つので、途中の積が T の範囲を超える入力では M::op のあふれのままになる
+// (符号付きの足し算なら未定義。T の範囲に収まる答えが出るのは、途中の積も T に収まるときだけ)。
 template <class M> class GroupWide {
  using T= typename M::T;
  int n= 0, H= 0;
@@ -106,16 +107,16 @@ public:
  T get(int i) const { return prod(i, i + 1); }
  T operator[](int i) const { return get(i); }
  [[gnu::always_inline]] void set(int i, T x) { mul(i, M::op(M::inv(get(i)), x)); }
- // a[i] = a[i] * x (この木では積み込み)。塊の中で後ろの接頭辞へ x を掛ける。8 個のレーンを全部回して
- // 中で条件を付ける形にすると、x86_64 の gcc 15 が vpmaskmovq と vpaddq で組む (始まりだけ動くループの形では
- // スカラーの 2 倍展開になり、ベクトル化されなかった)。AVX2 の intrinsics は書かない。
+ // a[i] = a[i] * x (この木では積み込み)。塊の中で後ろの接頭辞へ x を掛ける。選択を op の第 2 引数の側に置く
+ // (前のレーンは ti を掛けるだけで値が変わらない) と、x86_64 の gcc 15 では vpand/vpandn と vpaddq の
+ // 4 レーン 2 組、arm の clang では add.2d の 2 レーンになり、どちらも分岐が消える。塊の 8 個を条件つきで
+ // 回す形は x86_64 で vpmaskmovq と分岐になった (arm ではベクトル化されなかった)。AVX2 の intrinsics は書かない。
  [[gnu::always_inline]] void mul(int p, T x) {
   for(int h= 0; h < H; ++h) {
    const std::size_t c= std::size_t(p) >> (h * detail::LB);
    T* blk= L(h) + ((c >> detail::LB) << detail::LB);
    const int j0= int(c & (detail::B - 1));
-   for(int j= 0; j < detail::B; ++j)
-    if(j > j0) blk[j]= M::op(blk[j], x);
+   for(int j= 0; j < detail::B; ++j) blk[j]= M::op(blk[j], j > j0 ? x : M::ti());
   }
  }
  // [l, r) の積。2 つの接頭辞を同じループで読む。
