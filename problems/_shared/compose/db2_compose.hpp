@@ -15,13 +15,15 @@
 //   P_t(z) = z^bt * P_{t+1}(z^2) * Q_t(-z^{-1})   (mod z^{Lc} - 1)
 // になる (Q_t(-z^{-1}) の係数は、Q_t の係数を z の指数の符号を反転して (-1)^c を掛けたもの)。
 // 変換の上では、P_{t+1}(z^2) の変換は長さ 2m の順変換の値の対を 4m の位置に配れば作れ、
-// Q_t(-z^{-1}) の変換は、評価点 p を -p^{-1} に移す位置の置換 (perm、一度作って使い回す) で
-// qhat[t] を引けばよい。よって 1 段は
+// Q_t(-z^{-1}) は積全体を反転 (z -> z^{-1}) してしまえば Q_t(-z) になり、その変換は qhat[t] の
+// 位置の入れ替え (i^1 か i^2) で引ける。反転は入力の並びの反転 (長さ 2m の配列を 1 回ひっくり返す)
+// に移るので、qhat は順に読める。よって 1 段は
 //   dft(2m) -> 位置の配りと点ごとの積 -> idft(4m) -> 段の窓を取り出す
 // の 2 本の変換で済む (今の形は段ごとに長さ 4m の畳み込みを 3 本の変換で組み直していた)。
 // 長さ 2m の変換の位置 j は、4m の位置 i から「even_dft が対にする bit」を落としたもの
-// (ctz(Lc) が奇数なら bit 0、偶数なら bit 1)。段の窓は、P_t[k] = R[k - bt] (R は idft の
-// 出力) で、k = b * S_t + a (a <= (n-1)>>t, b < 2^t) の所だけ取り、ほかは 0 にする。
+// (ctz(Lc) が奇数なら bit 0、偶数なら bit 1)。段の窓は、反転を戻した積 R~ から
+// P_t[k] = R~[(bt - k) mod Lc] で、k = b * S_t + a (a <= (n-1)>>t, b < 2^t) の所だけ取り、
+// ほかは 0 にする。
 // 作業の領域は 1 回だけ確保して段で使い回す (段ごとの vector の確保と 0 埋めをしない)。
 #include <algorithm>
 #include <cassert>
@@ -100,37 +102,6 @@ template <class Conv, class K> std::vector<K> compose_doubling2(const std::vecto
  const bool adjacent= ((levels + 2) & 1) != 0;  // ctz(Lc) の奇偶
  // 各段の変換 dft(Q_t, Lc)。
  std::vector<K> qhat(std::size_t(levels) * Lc);
- // 評価点 p を -p^{-1} に移す位置の置換。perm[i] の位置の値が、位置 i の評価点での Q_t(-z^{-1}) の値。
- std::vector<unsigned> perm(Lc);
- {
-  const int e= levels + 2, D= (e & 1) ? (e - 1) / 2 : e / 2, top= 1 << (2 * D);
-  // 位置 i の評価点の指数 (基数 4 の桁を逆順にした数。2 の指数が奇数なら最上位は 1 bit)。
-  auto expo= [&](int x) {
-   if (e & 1) {
-    int b= x & 1, j= x >> 1, r= 0;
-    for (int s= 0; s < D; ++s) r= (r << 2) | (j & 3), j>>= 2;
-    return b * top + r;
-   }
-   int r= 0;
-   for (int s= 0; s < D; ++s) r= (r << 2) | (x & 3), x>>= 2;
-   return r;
-  };
-  // 指数 q の評価点の位置 (expo の逆)。
-  auto position= [&](int q) {
-   if (e & 1) {
-    int b= q / top, r= q % top, j= 0;
-    for (int s= 0; s < D; ++s) j= (j << 2) | (r & 3), r>>= 2;
-    return 2 * j + b;
-   }
-   int j= 0;
-   for (int s= 0; s < D; ++s) j= (j << 2) | (q & 3), q>>= 2;
-   return j;
-  };
-  for (int i= 0; i < Lc; ++i) {
-   const int q= expo(i);
-   perm[i]= unsigned(position((half - q + Lc) % Lc));
-  }
- }
  // 作業の領域。build の A、W を、転置の段では W を入力の配列 (2m) と窓、A を idft の出力に使う。
  std::vector<K> work(std::size_t(2) * Lc);
  K* const A= work.data();
@@ -164,29 +135,29 @@ template <class Conv, class K> std::vector<K> compose_doubling2(const std::vecto
  for (int b= 0; b < n && b < m && b < int(f.size()); ++b) cur[2 * b]= f[b];
  for (int t= levels - 1; t >= 0; --t) {
   const int mt= (n - 1) >> t, bt= mt & 1;
+  // 入力の反転 (P(z) -> P(z^{-1}))。位置 0 はそのまま、1..2m-1 をひっくり返す。
+  std::reverse(cur + 1, cur + half);
   Conv::dft(cur, half);
   const K* const qt= qhat.data() + std::size_t(t) * Lc;
+  const int neg= adjacent ? 1 : 2;
   for (int i= 0; i < Lc; ++i) {
    const int j= adjacent ? (i >> 1) : (((i >> 2) << 1) | (i & 1));
-   A[i]= cur[j] * qt[perm[i]];
+   A[i]= cur[j] * qt[i ^ neg];
   }
   Conv::idft(A, Lc);
+  // 積の反転を戻して読む: P_t[k] = R~[(bt - k) mod Lc]、k = b * S + a。
   const std::size_t S= std::size_t(1) << (levels - t + 1), rows= std::size_t(1) << t;
   for (std::size_t b= 0; b < rows; ++b) {
    const std::size_t base= b * S;
-   if (bt) {  // P_t[k] = R[k - 1] (k = base + a。a = 0 で 1 つ前の位置に巻き戻る)
-    cur[base]= base ? A[base - 1] : A[Lc - 1];
-    std::copy(A + base, A + base + mt, cur + base + 1);
-   } else {
-    std::copy(A + base, A + base + (mt + 1), cur + base);
-   }
+   int idx= bt - int(base);  // a = 0
+   for (int a= 0; a <= mt; ++a, --idx) cur[base + a]= A[idx < 0 ? idx + Lc : idx];
    std::fill(cur + base + (mt + 1), cur + base + S, K());
   }
  }
  std::vector<K> res(n);
  const int bt0= (n - 1) & 1;
  for (int k= 0; k < n; ++k) {
-  int idx= n - 1 - k - bt0;
+  int idx= bt0 - (n - 1 - k);
   if (idx < 0) idx+= Lc;
   res[k]= A[idx];
  }
