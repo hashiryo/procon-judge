@@ -1,0 +1,16 @@
+id = "yosupo-montmort-number-mod"
+title = "Montmort Number"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 1024
+
+[harness]
+kind = "raw"
+
+[testdata]
+source = "library_checker"
+name = "enumerative_combinatorics/montmort_number_mod"
+
+[compare]
+kind = "checker"
