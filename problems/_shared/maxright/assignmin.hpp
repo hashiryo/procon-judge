@@ -9,8 +9,9 @@
 #include "common.hpp"
 // 区間代入と区間最小の木 (NeoLibrary の neo/base/ds/range/segtree/Assign.hpp の AssignMin の写し)。
 // 違いは max_right だけで、prod を使った二分探索の O(log^2 n) を、代入の残った部分木が一定になることを使い、
-// l への道の代入を配ってから根から下りる O(log n) の形に替えた。型の決まった述語 ge(x) を受ける多重定義も
-// 足してあり、こちらは段ごとに 16 個の子を AVX2 で x と比べる。それ以外は元のまま。
+// 根から l を含む節を下りて右の兄弟を左から見る O(log n) の形に替えた (木を書き換えないので const のまま)。
+// 型の決まった述語 ge(x) を受ける多重定義も足してあり、こちらは段ごとに 16 個の子を AVX2 で x と比べる。
+// それ以外は元のまま。
 namespace maxright {
 namespace assignmin_detail {
 using i64= long long;
@@ -201,10 +202,6 @@ template <class V, Kind K> class Tree {
   Ln::put(B.t, c & 15, NONE);
   assign_lanes(h - 1, c, 0, 16, x);
  }
- // 葉 l の祖先の代入を根から配る。max_right は読みの前にこれを呼び、読む節の値を今にする。
- void push_path(int p) {
-  for(int i= H - 1; i >= 1; --i) push(i, p >> (4 * i));
- }
  // 段 h の子 (l を含む) から下の、[l, 子の終わり) の値。
  W left_path(int h, int l) const {
   W acc= PAD;
@@ -302,53 +299,91 @@ template <class V, Kind K> class Tree {
      LV(h)[b].s[j]= c < cnt[h - 1] ? block_agg(h - 1, c) : PAD, LV(h)[b].t[j]= NONE;
     }
  }
- // 代入の残った節 c (段 h) の中で、check(agg(m, 値)) が最初に偽になる位置を左から探す。
- template <class C> int descend(int h, int c, W m, const C& check) const {
-  while(h >= 1) {
-   const W t= tag(h, c);
-   if(t != NONE) return int(i64(c) << (4 * h));  // 部分木が一定なので、先頭で偽になる
-   if(h == 1) {
-    // 子は葉 (位置そのもの)。
-    for(int j= 0; j < 16; ++j) {
-     const int p= (c << 4) + j;
-     if(p >= n) return n;
-     const W v= agg(m, V0()[p]);
-     if(!check(V(v))) return p;
-     m= v;
-    }
+ // 段 h (1..H) の節 c。h == H は仮想の根 (段 H-1 の節 0..15 を子に持つ)。h == 1 の子は葉。
+ // l を含む節の、l から節の終わりまでを左から見る。m はそこまでの最小。
+ template <class C> int partial(int l, int h, int c, W& m, const C& check) const {
+  if(h < H)
+   if(const W t= tag(h, c); t != NONE) {
+    const W v= agg(m, t);
+    if(!check(V(v))) return l;  // この節は l から先が全部 t
+    m= v;
     return n;
    }
-   // 子は段 h - 1 の節。要素の無い節は PAD で、偽にならない。
-   int nc= -1;
-   for(int j= 0; j < 16; ++j) {
-    const int cc= (c << 4) + j;
-    if(cc >= cnt[h - 2]) break;
-    const W v= agg(m, node_value(h - 1, cc));
-    if(!check(V(v))) {
-     nc= cc;
-     break;
-    }
+  const int jl= (l >> (4 * (h - 1))) & 15;
+  if(h == 1) {
+   // 子は葉 (位置そのもの)。
+   for(int j= jl; j < 16; ++j) {
+    const int p= (c << 4) + j;
+    if(p >= n) return n;
+    const W v= agg(m, V0()[p]);
+    if(!check(V(v))) return p;
     m= v;
    }
-   if(nc < 0) return n;  // ここへは来ない
-   c= nc, --h;
+   return n;
+  }
+  if(const int r= partial(l, h - 1, (c << 4) + jl, m, check); r != n) return r;
+  for(int j= jl + 1; j < 16; ++j) {
+   const int cc= (c << 4) + j;
+   const W v= agg(m, node_value(h - 1, cc));
+   if(!check(V(v))) return full(h - 1, cc, m, check);
+   m= v;
   }
   return n;
  }
- // ge(x) の版。節 c (段 h) の全体が x 未満なので、最初に x 未満になる位置へ下りる。
- int descend_less(int h, int c, W x) const {
-  while(h >= 1) {
-   const W t= tag(h, c);
-   if(t != NONE) return int(i64(c) << (4 * h));  // 部分木が一定なので、先頭が答え
-   if(h == 1) {
-    const int j= Ln::first_less(V0() + (std::size_t(c) << 4), 0, x);
-    return j < 0 ? n : (c << 4) + j;
+ // 節 (段 h) の全体が l より右。check(agg(m, 節)) は偽。最初に偽になる位置を返す。h は 1 以上。
+ template <class C> int full(int h, int c, W& m, const C& check) const {
+  if(const W t= tag(h, c); t != NONE) {
+   const W v= agg(m, t);
+   if(!check(V(v))) return int(i64(c) << (4 * h));
+   m= v;
+   return n;
+  }
+  if(h == 1) {
+   // 子は葉 (位置そのもの)。
+   for(int j= 0; j < 16; ++j) {
+    const int p= (c << 4) + j;
+    if(p >= n) return n;
+    const W v= agg(m, V0()[p]);
+    if(!check(V(v))) return p;
+    m= v;
    }
-   const int j= Ln::first_less(LV(h - 1)[c].s, 0, x);
-   if(j < 0) return n;  // ここへは来ない
-   c= (c << 4) + j, --h;
+   return n;
+  }
+  for(int j= 0; j < 16; ++j) {
+   const int cc= (c << 4) + j;
+   const W v= agg(m, node_value(h - 1, cc));
+   if(!check(V(v))) return full(h - 1, cc, m, check);
+   m= v;
   }
   return n;
+ }
+ // ge(x) の版。l を含む節から下り、右の兄弟を x と比べる。h は 1 以上。
+ int partial_less(int l, int h, int c, W x) const {
+  if(h < H)
+   if(const W t= tag(h, c); t != NONE) return t < x ? l : n;
+  const int jl= (l >> (4 * (h - 1))) & 15;
+  if(h == 1) {
+   const int j= Ln::first_less(V0() + (std::size_t(c) << 4), jl, x);
+   if(j < 0) return n;
+   const int p= (c << 4) + j;
+   return p >= n ? n : p;
+  }
+  if(const int r= partial_less(l, h - 1, (c << 4) + jl, x); r != n) return r;
+  const int j= Ln::first_less(LV(h - 1)[c].s, jl + 1, x);
+  return j < 0 ? n : full_less(h - 1, (c << 4) + j, x);
+ }
+ // ge(x) の版。節 (段 h) の全体が l より右で、最小が x 未満。最初に x 未満になる位置を返す。h は 1 以上。
+ int full_less(int h, int c, W x) const {
+  if(const W t= tag(h, c); t != NONE) return t < x ? int(i64(c) << (4 * h)) : n;
+  if(h == 1) {
+   const int j= Ln::first_less(V0() + (std::size_t(c) << 4), 0, x);
+   if(j < 0) return n;
+   const int p= (c << 4) + j;
+   return p >= n ? n : p;
+  }
+  const int j= Ln::first_less(LV(h - 1)[c].s, 0, x);
+  if(j < 0) return n;
+  return full_less(h - 1, (c << 4) + j, x);
  }
 public:
  Tree()= default;
@@ -379,25 +414,14 @@ public:
  [[gnu::always_inline]] void apply(int l, int r, V x) {
   if(l < r) range_assign(l, r, W(x));
  }
- // check(prod(l, r)) が真になる最大の r。最小のときは、l への道の代入を配ってから、
- // 根から境目を広げ、偽になる節が見つかったら、代入の残った部分木は一定であることを使って下りる。
- template <class C> int max_right(int l, const C& check) {
+ // check(prod(l, r)) が真になる最大の r。最小のときは、根から l を含む節を下り、右の兄弟を左から
+ // 見る。代入の残った節は一定なので、その先頭か n で決まる。木を書き換えない (const)。
+ template <class C> int max_right(int l, const C& check) const {
   assert(0 <= l && l <= n && check(TI));
   if constexpr(K == MIN) {
    if(l == n) return n;
-   push_path(l);
    W m= PAD;
-   for(int h= 0; h < H; ++h) {
-    const int sh= 4 * h, b= l >> (sh + 4);
-    for(int j= ((l >> sh) & 15) + (h > 0); j < 16; ++j) {
-     const int c= (b << 4) + j;
-     if((i64(c) << sh) >= n) return n;
-     const W v= agg(m, node_value(h, c));
-     if(!check(V(v))) return h == 0 ? c : descend(h, c, m, check);
-     m= v;
-    }
-   }
-   return n;
+   return partial(l, H, 0, m, check);
   } else {
    int lo= l, hi= n + 1;
    while(hi - lo > 1) {
@@ -407,24 +431,12 @@ public:
    return lo;
   }
  }
- // 形の決まった述語 ge(x) を受ける max_right。最小のときだけ。段ごとに 16 個の子を AVX2 で x と比べ、
- // 代入の残った部分木は一定であることを使って下りる。
- int max_right(int l, ge<V> g) {
+ // 形の決まった述語 ge(x) を受ける max_right。最小のときだけ。段ごとに 16 個の子を AVX2 で x と比べる。
+ int max_right(int l, ge<V> g) const {
   static_assert(K == MIN, "ge を受ける max_right は最小のときだけ");
   assert(0 <= l && l <= n);
   if(l == n) return n;
-  const W x= W(g.x);
-  push_path(l);
-  if(const int j= Ln::first_less(V0() + ((l >> 4) << 4), l & 15, x); j >= 0) return ((l >> 4) << 4) + j;
-  for(int h= 1; h < H; ++h) {
-   const int sh= 4 * h, b= l >> (sh + 4);
-   const int j0= ((l >> sh) & 15) + 1;
-   if(const int j= Ln::first_less(LV(h)[b].s, j0, x); j >= 0) {
-    const int c= (b << 4) + j;
-    return (i64(c) << sh) >= n ? n : descend_less(h, c, x);
-   }
-  }
-  return n;
+  return partial_less(l, H, 0, W(g.x));
  }
  template <class C> int min_left(int r, const C& check) const {
   assert(0 <= r && r <= n && check(TI));
