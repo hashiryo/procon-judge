@@ -3488,7 +3488,7 @@ enum class FastIoStatus { Ok, Eof, Invalid, Overflow, Error };
 namespace fastio_detail {
     // TAIL + 32 - k + len: the k-byte mask (k = 16 or 32) of a right-aligned token of len <= k bytes, 0 before it and 0xFF on it.
     alignas(64) inline constexpr char TAIL[64] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
+        char(-1), char(-1), char(-1), char(-1), char(-1), char(-1), char(-1), char(-1), char(-1), char(-1), char(-1), char(-1), char(-1), char(-1), char(-1), char(-1), char(-1), char(-1), char(-1), char(-1), char(-1), char(-1), char(-1), char(-1), char(-1), char(-1), char(-1), char(-1), char(-1), char(-1), char(-1), char(-1)};
     // T: O(1), M: O(1); whether the eight bytes of w (memory order) are all decimal digits.
     constexpr bool decWord(ulng w) { return ((w & 0xF0F0F0F0F0F0F0F0ULL) | (((w + 0x0606060606060606ULL) & 0xF0F0F0F0F0F0F0F0ULL) >> 4)) == 0x3333333333333333ULL; }
     // T: O(1), M: O(1); the value of the eight decimal digits of w (memory order, most significant first).
