@@ -1,0 +1,16 @@
+id = "yosupo-multivariate-convolution-cyclic"
+title = "Multidimensional Convolution (Circular)"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 1024
+
+[harness]
+kind = "raw"
+
+[testdata]
+source = "library_checker"
+name = "convolution/multivariate_convolution_cyclic"
+
+[compare]
+kind = "checker"
