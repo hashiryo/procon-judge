@@ -1,0 +1,16 @@
+id = "yosupo-chromatic-number"
+title = "Chromatic Number"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 1024
+
+[harness]
+kind = "raw"
+
+[testdata]
+source = "library_checker"
+name = "graph/chromatic_number"
+
+[compare]
+kind = "checker"
