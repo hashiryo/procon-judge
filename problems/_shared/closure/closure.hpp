@@ -66,6 +66,42 @@ template <class M, bool FAST> [[gnu::noinline]] void row(typename M::T* __restri
   for(int j= 0; j < n; ++j) di[j]= M::add(di[j], M::mul(dik, dk[j]));
  }
 }
+// 2 行分 a[i][*] と a[i2][*] を、a[k][*] の読みを 1 回にして ⊕= する。行が 2 本なので、a[k][*] の読みが
+// 1 要素あたり 1 回で済む (1 行ずつの道は 2 行で 2 回)。3 つの行は重ならない (i、i2、k は別) ので restrict を付ける。
+template <class M, bool FAST> [[gnu::noinline]] void row2(typename M::T* __restrict di, typename M::T* __restrict di2, const typename M::T* __restrict dk, typename M::T dik, typename M::T di2k, int n) {
+ if constexpr(FAST && has_fast<M>) {
+  for(int j= 0; j < n; ++j) {
+   const typename M::T b= dk[j];
+   di[j]= M::add(di[j], M::fast_mul(dik, b));
+   di2[j]= M::add(di2[j], M::fast_mul(di2k, b));
+  }
+ } else {
+  for(int j= 0; j < n; ++j) {
+   const typename M::T b= dk[j];
+   di[j]= M::add(di[j], M::mul(dik, b));
+   di2[j]= M::add(di2[j], M::mul(di2k, b));
+  }
+ }
+}
+template <class M, bool FAST> void inplace_pairs_impl(int n, typename M::T* a, std::size_t stride) {
+ using T= typename M::T;
+ for(int k= 0; k < n; ++k) {
+  T* dk= a + std::size_t(k) * stride;
+  int i= 0;
+  for(; i + 1 < n; i+= 2) {
+   T* d1= a + std::size_t(i) * stride;
+   if(i != k && i + 1 != k) row2<M, FAST>(d1, d1 + stride, dk, d1[k], d1[stride + k], n);
+   else {
+    T* d2= i == k ? d1 + stride : d1;
+    row<M, FAST>(d2, dk, d2[k], n);
+   }
+  }
+  if(i < n && i != k) {
+   T* d1= a + std::size_t(i) * stride;
+   row<M, FAST>(d1, dk, d1[k], n);
+  }
+ }
+}
 template <class M, bool FAST, bool DIAG> void inplace_impl(int n, typename M::T* a, std::size_t stride) {
  using T= typename M::T;
  for(int k= 0; k < n; ++k) {
@@ -98,6 +134,14 @@ template <class M, bool DIAG> void run(int n, typename M::T* a, std::size_t stri
 // 入力の値は M の範囲にあること (MinPlus なら −INF 以上 INF 以下)。n × n の外 (j >= n や、stride > n の詰め物) は
 // 読み書きしない。
 template <class M> void inplace(int n, typename M::T* a, std::size_t stride) { internal::run<M, false>(n, a, stride); }
+
+// 同じ閉包を 2 行ずつ進める道。値の範囲の判定と道の選び方は inplace と同じ。
+template <class M> void inplace_pairs(int n, typename M::T* a, std::size_t stride) {
+ using T= typename M::T;
+ for(int i= 0; i < n; ++i) a[std::size_t(i) * stride + i]= M::add(a[std::size_t(i) * stride + i], M::one());
+ if(internal::all_one_sided<M>(a, n, stride)) internal::inplace_pairs_impl<M, true>(n, a, stride);
+ else internal::inplace_pairs_impl<M, false>(n, a, stride);
+}
 
 // bool の推移閉包 (到達)。行は 64 bit の語で、1 行 W = ⌈n / 64⌉ 語。n 列目より上の bit は 0 であること (最初に落とす)。
 // 対角は必ず 1 にする (長さ 0 の歩道。閉包 A* の 1 にあたる)。k ごとに、k に届く行 i に行 k を OR する。
