@@ -1,0 +1,16 @@
+id = "yosupo-st-numbering"
+title = "st-Numbering"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 1024
+
+[harness]
+kind = "raw"
+
+[testdata]
+source = "library_checker"
+name = "graph/st_numbering"
+
+[compare]
+kind = "checker"
