@@ -1,0 +1,16 @@
+id = "yosupo-rooted-tree-topological-order-with-minimum-inversions"
+title = "Rooted Tree Topological Order with Minimum Inversions"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 1024
+
+[harness]
+kind = "raw"
+
+[testdata]
+source = "library_checker"
+name = "tree/rooted_tree_topological_order_with_minimum_inversions"
+
+[compare]
+kind = "checker"
