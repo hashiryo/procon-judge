@@ -11,8 +11,8 @@ class UndoableUnionFindSum {
  std::vector<int> p;
  std::vector<long long> s;
  struct Entry {
-  int v;        // 合併: 子の頂点。加算: 加算したときの根。
   long long x;  // 合併: 合併前の p[v] (負の大きさ)。加算: 加算した値。
+  int v;        // 合併: 子の頂点。加算: 加算したときの根。
   bool merge;
  };
  std::vector<Entry> his;
@@ -29,14 +29,14 @@ class UndoableUnionFindSum {
   a= find(a), b= find(b);
   if(a == b) return false;
   if(p[a] > p[b]) std::swap(a, b);
-  his.push_back(Entry{b, p[b], true});
+  his.push_back(Entry{p[b], b, true});
   p[a]+= p[b], p[b]= a, s[a]+= s[b];
   return true;
  }
  // 頂点 v に x を足す。
  [[gnu::always_inline]] void add(int v, long long x) {
   const int r= find(v);
-  his.push_back(Entry{r, x, false});
+  his.push_back(Entry{x, r, false});
   s[r]+= x;
  }
  // v の成分の和。
