@@ -1,0 +1,16 @@
+id = "yosupo-point-set-tree-path-composite-sum"
+title = "Point Set Tree Path Composite Sum"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 1024
+
+[harness]
+kind = "raw"
+
+[testdata]
+source = "library_checker"
+name = "tree/point_set_tree_path_composite_sum"
+
+[compare]
+kind = "checker"
