@@ -1,0 +1,16 @@
+id = "yosupo-prefix-sum-of-binomial-coefficient"
+title = "Prefix Sum of Binomial Coefficient"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 1024
+
+[harness]
+kind = "raw"
+
+[testdata]
+source = "library_checker"
+name = "enumerative_combinatorics/prefix_sum_of_binomial_coefficient"
+
+[compare]
+kind = "checker"
