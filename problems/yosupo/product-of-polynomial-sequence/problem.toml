@@ -1,0 +1,16 @@
+id = "yosupo-product-of-polynomial-sequence"
+title = "Product of Polynomial Sequence"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 1024
+
+[harness]
+kind = "raw"
+
+[testdata]
+source = "library_checker"
+name = "polynomial/product_of_polynomial_sequence"
+
+[compare]
+kind = "checker"
