@@ -1,0 +1,16 @@
+id = "yosupo-tree-decomposition-width-2"
+title = "Tree Decomposition (Width 2)"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 1024
+
+[harness]
+kind = "raw"
+
+[testdata]
+source = "library_checker"
+name = "graph/tree_decomposition_width_2"
+
+[compare]
+kind = "checker"
