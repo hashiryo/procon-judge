@@ -1,4 +1,4 @@
-// 時間の上のセグ木の試作 (problems/_shared/offline/) で、動的連結性の成分和を答える。
+// NeoLibrary の時間の上のセグ木 (neo/base/engine/query/offline_lifetimes.hpp) で、動的連結性の成分和を答える。
 // 辺の link と cut を寿命 [link の時刻, cut の時刻) の要素にし、頂点への加算は、以後ずっと効くので
 // 寿命 [加算の時刻, q) の要素にする。どちらも UndoableUnionFindSum に載せ、DFS の節の出入りで
 // 足して戻す。初期値は全時刻で生きるので、DFS の前に 1 回だけ足す。
@@ -6,7 +6,7 @@
 #include <utility>
 #include <vector>
 #include "pj.hpp"
-#include "_shared/offline/offline.hpp"
+#include "neo/base/engine/query/offline_lifetimes.hpp"
 #include "_shared/offline/undoable_union_find_sum.hpp"
 
 namespace {
@@ -84,19 +84,19 @@ signed main() {
   if(kind[t] == 0) tab.insert(LinkTable::edge_key(uu[t], vv[t]), t);
   else if(kind[t] == 1) death[tab.erase(LinkTable::edge_key(uu[t], vv[t]))] = t;
  }
- vector<offline::Timed<Event>> items;
+ vector<Timed<Event>> items;
  items.reserve(links + adds);
  for(int t = 0; t < q; ++t) {
   if(kind[t] == 0) items.push_back({t, death[t], Event{0, (int)uu[t], (int)vv[t]}});
   else if(kind[t] == 2) items.push_back({t, q, Event{1, (int)uu[t], (int)vv[t]}});
  }
- vector<offline::TimedAsk<int>> asks;
+ vector<TimedAsk<int>> asks;
  asks.reserve(q - links - adds);
  for(int t = 0; t < q; ++t)
   if(kind[t] == 3) asks.push_back({t, (int)uu[t]});
  SegTimeSum seg(n);
  // 初期値は全時刻で生きているので、DFS の前に足しておく (rollback は DFS の中の分しか戻さない)。
  for(int i = 0; i < n; ++i) seg.add(Event{1, i, (int)a[i]});
- auto ans = offline_lifetimes(q, seg, items, asks, [](const SegTimeSum &st, int v) { return st.component_sum(v); });
+ auto ans = offline_lifetimes(q, seg, [](SegTimeSum &st, const Event &e) { st.add(e); }, items, asks, [](const SegTimeSum &st, int v) { return st.component_sum(v); });
  print_all(ans);
 }
