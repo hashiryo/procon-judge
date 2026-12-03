@@ -2,7 +2,7 @@ id = "yosupo-rooted-tree-topological-order-with-minimum-inversions"
 title = "Rooted Tree Topological Order with Minimum Inversions"
 
 [limits]
-tle_sec = 10.0
+tle_sec = 5.0
 mle_mb = 1024
 
 [harness]

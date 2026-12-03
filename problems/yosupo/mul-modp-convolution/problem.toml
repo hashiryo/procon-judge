@@ -1,8 +1,8 @@
 id = "yosupo-mul-modp-convolution"
-title = "Convolution on the Multiplicative Monoid of mathbbZ / PmathbbZ"
+title = "Convolution on the Multiplicative Monoid of $\\mathbb{Z} / P\\mathbb{Z}$"
 
 [limits]
-tle_sec = 10.0
+tle_sec = 5.0
 mle_mb = 1024
 
 [harness]

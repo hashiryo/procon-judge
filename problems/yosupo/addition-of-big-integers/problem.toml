@@ -2,7 +2,7 @@ id = "yosupo-addition-of-big-integers"
 title = "Addition of Big Integers"
 
 [limits]
-tle_sec = 10.0
+tle_sec = 5.0
 mle_mb = 1024
 
 [harness]

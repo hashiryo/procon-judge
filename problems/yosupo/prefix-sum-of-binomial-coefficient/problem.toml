@@ -2,7 +2,7 @@ id = "yosupo-prefix-sum-of-binomial-coefficient"
 title = "Prefix Sum of Binomial Coefficient"
 
 [limits]
-tle_sec = 10.0
+tle_sec = 5.0
 mle_mb = 1024
 
 [harness]

@@ -1,5 +1,5 @@
 id = "yosupo-nim-product-64"
-title = "Nim Product (mathbbF2^64)"
+title = "Nim Product ($\\mathbb{F}_{2^{64}}$)"
 
 [limits]
 tle_sec = 10.0
