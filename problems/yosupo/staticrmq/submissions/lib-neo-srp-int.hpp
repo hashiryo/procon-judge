@@ -1,11 +1,11 @@
 #pragma once
-// problems/_shared/srp/srp.hpp の StaticRangeProduct に monoid::Min<int> を渡す。RangeMin は unsigned の列しか
-// 受けないので、srp.hpp が構築子で符号の bit を反転した写しを当て、prod の答えを逆の写しで戻す。
+// NeoLibrary の StaticRangeProduct (neo/base/ds/range/StaticRangeProduct.hpp) に monoid::Min<int> を渡す。
+// RangeMin は unsigned の列しか受けないので、口が構築子で符号の bit を反転した写しを当て、prod の答えを逆の写しで戻す。
 // 直に RangeMin を呼ぶ lib-neo.hpp と同じ束で比べる (入力の u32 から int への写しの分だけ重い)。
 #include "pj.hpp"
-#include "_shared/srp/srp.hpp"
+#include "neo/base/ds/range/StaticRangeProduct.hpp"
 struct Solver {
- srp::StaticRangeProduct<monoid::Min<int>> rm;
+ StaticRangeProduct<monoid::Min<int>> rm;
  explicit Solver(const vector<u32>& a): rm(to_int(a)) {}
  u32 query(int l, int r) const { return u32(rm.prod(l, r)); }
  private:
