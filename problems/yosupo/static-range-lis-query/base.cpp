@@ -2,15 +2,13 @@
 //
 // 提出は次を実装する。
 //   struct Solver {
-//     // 構築。計測区間の外。p は 0..n-1 の順列、queries は Q 個のクエリ。
-//     Solver(const vector<int> &p, const vector<array<int, 2>> &queries);
-//     void run();                          // ここだけ測る。
-//     const vector<int> &answers() const;  // クエリの答えを聞かれた順に
+//     explicit Solver(const vector<int> &p);  // 順列から作る。計測区間の中。
+//     int query(int l, int r);                // P[l, r) の最長増加部分列の長さ。0 <= l <= r <= N
 //   };
 //
-// queries[i] は i 番目のクエリで、e[0] = l、e[1] = r (0 <= l <= r <= n)。
-// 答えるのは (P_l, ..., P_{r-1}) の最長増加部分列の長さ。
-// n, q は 10^5 以下、P は 0..n-1 の順列。値はすべて int で渡す。
+// 構築とクエリの両方を計測区間に入れる。クエリは 1 つずつ渡し、その場で答えさせる。先のクエリを読んで
+// まとめて解く実装 (右端の順に並べて掃くなど) はここでは比べない。n, q は 10^5 以下、P は 0..n-1 の順列。
+// 設計は algo-notes の notes/neo-library-algebra.md の末尾と、区間 LIS の記録。
 #include "pj.hpp"
 
 #ifndef SUBMISSION_HPP
@@ -26,14 +24,14 @@ signed main() {
   vector<array<int, 2>> qs(q);
   for (auto &e : qs) must_scan(scanf("%d %d", &e[0], &e[1]), 2);
 
-  Solver sol(p, qs);
+  vector<int> ans(q);
 
   auto t0 = chrono::steady_clock::now();
-  sol.run();
+  Solver s(p);
+  for (int i = 0; i < q; ++i) ans[i] = s.query(qs[i][0], qs[i][1]);
   auto t1 = chrono::steady_clock::now();
 
-  print_all(sol.answers());
+  print_all(ans);
 
-  report_metrics(
-      (long long)chrono::duration_cast<chrono::nanoseconds>(t1 - t0).count());
+  report_metrics((long long)chrono::duration_cast<chrono::nanoseconds>(t1 - t0).count());
 }

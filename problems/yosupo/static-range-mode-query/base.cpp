@@ -2,15 +2,14 @@
 //
 // 提出は次を実装する。
 //   struct Solver {
-//     // 構築。計測区間の外。a は長さ N の列、queries は Q 個のクエリ。
-//     Solver(const vector<int> &a, const vector<array<int, 2>> &queries);
-//     void run();                                    // ここだけ測る。
-//     const vector<array<int, 2>> &answers() const;  // {最頻値, その出現回数} をクエリの順に
+//     explicit Solver(const vector<int> &a);      // 列から作る。計測区間の中。
+//     array<int, 2> query(int l, int r);          // {a[l, r) の最頻値, その出現回数}。0 <= l < r <= N
 //   };
 //
-// queries[i] は {l, r} で、a[l, r) の最頻値とその出現回数を出す。0 <= l < r <= N。
-// 最頻値が複数あるときはどれを出してもよい。a_i は 0 以上 10^9 以下で int に収まる。
-// 出力は 1 クエリ 1 行で "x freq"。Q = 0 なら何も書かない。
+// 構築とクエリの両方を計測区間に入れる。クエリは 1 つずつ渡し、その場で答えさせる。先のクエリを読んで
+// まとめて解く実装 (Mo など) はここでは比べない。最頻値が複数あるときはどれを出してもよい。a_i は
+// 0 以上 10^9 以下で int に収まる。出力は 1 クエリ 1 行で "x freq"。Q = 0 なら何も書かない。
+// 設計は algo-notes の notes/neo-library-algebra.md の末尾と、区間最頻値の記録。
 #include "pj.hpp"
 
 #ifndef SUBMISSION_HPP
@@ -26,13 +25,13 @@ signed main() {
   vector<array<int, 2>> qs(q);
   for (auto &e : qs) must_scan(scanf("%d %d", &e[0], &e[1]), 2);
 
-  Solver sol(a, qs);
+  vector<array<int, 2>> ans(q);
 
   auto t0 = chrono::steady_clock::now();
-  sol.run();
+  Solver s(a);
+  for (int i = 0; i < q; ++i) ans[i] = s.query(qs[i][0], qs[i][1]);
   auto t1 = chrono::steady_clock::now();
 
-  const auto &ans = sol.answers();
   string out;
   out.reserve(ans.size() * 24);
   for (const auto &p : ans) {
@@ -43,6 +42,5 @@ signed main() {
   }
   fwrite(out.data(), 1, out.size(), stdout);
 
-  report_metrics(
-      (long long)chrono::duration_cast<chrono::nanoseconds>(t1 - t0).count());
+  report_metrics((long long)chrono::duration_cast<chrono::nanoseconds>(t1 - t0).count());
 }
