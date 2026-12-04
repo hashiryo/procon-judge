@@ -1,5 +1,5 @@
 // lib.cpp の OrderFp と ArrayOnDivisors を NeoLibrary の OrderFp と ArrayOnDivisors に替えたもの。
-// NeoLibrary の OrderFp は素因数を外に出さないので、ArrayOnDivisors には P - 1 をそのまま渡す (同じ分解になる)。
+// OrderFp::factors() が P - 1 の素因数分解を返すので、ArrayOnDivisors にはそれを渡す (P - 1 の分解は 1 回で済む)。
 #include <iostream>
 #include <vector>
 #include "neo/algo/compute/nt/order_fp.hpp"
@@ -17,7 +17,7 @@ signed main() {
   cin >> A;
   a[i]= ord(A);
  }
- ArrayOnDivisors<long long, long long> x(P - 1);
+ ArrayOnDivisors<long long, long long> x(P - 1, ord.factors());
  for(int i= 0; i < N; ++i) ++x[a[i]];
  x.divisor_zeta();
  long long ans= 0;
