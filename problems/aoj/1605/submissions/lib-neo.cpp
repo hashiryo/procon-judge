@@ -4,7 +4,7 @@
 #include <vector>
 #include <array>
 #include "neo/algo/optimize/matroid/matroid_intersection.hpp"
-#include "neo/algo/optimize/matroid/matroids.hpp"
+#include "neo/base/core/matroid/matroids.hpp"
 using namespace std;
 int main() {
  cin.tie(0);

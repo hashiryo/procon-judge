@@ -1,7 +1,7 @@
 #pragma once
 // NeoLibrary の matroid_union と GraphicMatroid を使う。
 #include "neo/algo/optimize/matroid/matroid_union.hpp"
-#include "neo/algo/optimize/matroid/matroids.hpp"
+#include "neo/base/core/matroid/matroids.hpp"
 
 struct Solver {
   int n, k;

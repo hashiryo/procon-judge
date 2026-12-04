@@ -1,7 +1,7 @@
 #pragma once
 // NeoLibrary の matroid_union と GraphicMatroid (3 本の森の和) を使う。使った辺が 3(N - 1) 本なら、3 本とも全域木。
 #include "neo/algo/optimize/matroid/matroid_union.hpp"
-#include "neo/algo/optimize/matroid/matroids.hpp"
+#include "neo/base/core/matroid/matroids.hpp"
 
 struct Solver {
   int n;

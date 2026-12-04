@@ -21,7 +21,7 @@
 #include <vector>
 
 #include "neo/algo/optimize/matroid/matroid_intersection.hpp"
-#include "neo/algo/optimize/matroid/matroids.hpp"
+#include "neo/base/core/matroid/matroids.hpp"
 
 namespace mu {
 // グラフ的マトロイド。NeoLibrary の GraphicMatroid (e1f86af) に add、fresh_reset、circuit_fresh を足したもの。
@@ -277,7 +277,7 @@ public:
   }
   bool can_add(int z) { return ms_[z / n_].can_add(z % n_); }
   bool can_exchange(int y, int x)
-    requires matroid_internal::HasExchange<M>
+    requires Exchange<M>
   {
     const int jy= y / n_, jx= x / n_;
     return jy == jx ? ms_[jx].can_exchange(y % n_, x % n_) : ms_[jx].can_add(x % n_);
@@ -318,7 +318,7 @@ public:
     m_.add(x);
   }
   template <class F> void circuit(int x, F&& f) {
-    if constexpr(matroid_internal::HasCircuit<M>) m_.circuit(x, f);
+    if constexpr(Circuit<M>) m_.circuit(x, f);
     else
       for(int y: *I_)
         if(m_.can_exchange(y, x)) f(y);
