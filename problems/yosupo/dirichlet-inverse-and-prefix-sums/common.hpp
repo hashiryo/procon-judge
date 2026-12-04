@@ -1,4 +1,5 @@
 #pragma once
+#include <cmath>
 // 商の列 Q_N = { floor(N/i) } を昇順に持つ。添字は x <= K なら x-1、そうでなければ len - N/x。
 #include "pj.hpp"
 
