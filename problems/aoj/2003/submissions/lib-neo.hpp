@@ -2,12 +2,9 @@
 // NeoLibrary の geometry (neo/base/core/geo/ の Point、Segment、cross_points) と
 // Rational (neo/base/core/algebra/Rational.hpp) で、線分 AB と交わる線分の交点を並べ、
 // A から B へ辿って向きが変わる回数を数える。
-// 今の Library の提出 (lib-rational.hpp と common.hpp の GeoSolver<Rational<long long, false>>)
-// と同じ算法を、Neo の型でこの提出の中に書き直した。common.hpp は mylib の geometry を
-// include しているので、提出からは差し替えられない。
-// 座標の型だけは long long ではなく __int128 にした。long long では、交わる線分が多い
-// ケースで交点の分母が育って和と比較があふれ、今の Library の提出と答えが変わる。
-// ここでは約分ありの __int128 で正確に計算する。
+// 今の Library の提出 (lib-rational.hpp と common.hpp の GeoSolver<Rational<__int128_t>>) と同じ算法で、座標の型も同じ約分ありの __int128 にした。
+// common.hpp は mylib の geometry を include していて提出からは差し替えられないので、同じ手順を Neo の型でこの提出の中に書き直した。
+// long long の座標では、交わる線分が多いケースで交点の分母が育ち、和と比較があふれる。
 #include <algorithm>
 #include <array>
 #include <utility>

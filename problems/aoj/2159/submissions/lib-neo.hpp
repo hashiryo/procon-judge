@@ -1,14 +1,9 @@
 #pragma once
 // NeoLibrary の geometry (neo/base/core/geo/ の Point、Line、line_through、bisector、reflect) と
 // Rational (neo/base/core/algebra/Rational.hpp) で、線対称の軸があるかを確かめる。
-// 今の Library の提出 (lib-rational.hpp と common.hpp の GeoSolver<Rational<long long, false>>)
-// と同じ算法を、Neo の型でこの提出の中に書き直した。common.hpp は mylib の geometry を
-// include しているので、提出からは差し替えられない。
-// 座標の型だけは long long ではなく __int128 にした。long long では、reflect の分母が
-// 2.5e18 まで育って足し算の num * r.den が 2.5e19 であふれる。今の Library の提出は、
-// あふれた値どうしの比較が偶然一致して AC になっている (testcase_07 の -10000 0 など)。
-// Neo の Point は比較の書き方が mylib と違う (x != p.x と sgn(x - p.x)) ため、同じあふれでも
-// 答えが変わる。ここでは約分ありの __int128 で正確に計算する。
+// 今の Library の提出 (lib-rational.hpp と common.hpp の GeoSolver<Rational<__int128_t>>) と同じ算法で、座標の型も同じ約分ありの __int128 にした。
+// common.hpp は mylib の geometry を include していて提出からは差し替えられないので、同じ手順を Neo の型でこの提出の中に書き直した。
+// long long の座標では、reflect の分母が 2.5e18 まで育ち、足し算の num * r.den が 2.5e19 であふれる。
 #include <array>
 #include <set>
 #include <utility>
