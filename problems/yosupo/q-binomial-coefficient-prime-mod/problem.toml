@@ -1,5 +1,5 @@
 id = "yosupo-q-binomial-coefficient-prime-mod"
-title = "q-Binomial Coefficient (Prime Mod)"
+title = "$q$-Binomial Coefficient (Prime Mod)"
 
 [limits]
 tle_sec = 10.0

@@ -4,6 +4,8 @@
 移植のときに AOJ の 36 問のうち 24 問と yukicoder の 3 問がそうなっていた。
 判定サイトから取れるものは取って揃える。local や manual や none の問題には
 判定サイトの名前が無いので見ない。LOJ は問題の API から取る (多くは zh_CN しか無い)。
+Library Checker の題名の数式 ($...$ の TeX) は落とさずにそのまま持ち、サイトの KaTeX で描く。
+TeX を落とすと mathbbF2 のように崩れる。
 
 AOJ の旧 API (judgeapi.u-aizu.ac.jp) は 410 Gone で消えている。新しいサイトの
 一覧の API を 1000 件ずつ舐めて、id から名前を引く。
@@ -79,11 +81,6 @@ def _get_json(url: str):
         raise TitleError(f"{url}: JSON を読めません: {e}") from e
 
 
-def plain(title: str) -> str:
-    """Library Checker の題名の TeX を落とす。`$\\#_p$ Subset Sum` は `#p Subset Sum`。"""
-    return re.sub(r"[$\\_{}]", "", title).strip()
-
-
 class Titles:
     """取得元ごとの題名。AOJ の一覧は 1 回だけ取って使い回す。"""
 
@@ -105,7 +102,7 @@ class Titles:
                 raise TitleError(f"yukicoder #{name} の Title が読めません")
             return title
         if source == "library_checker":
-            return plain(_library_checker_title(name))
+            return _library_checker_title(name)
         if source == "loj":
             from .fetch import FetchError, loj
 

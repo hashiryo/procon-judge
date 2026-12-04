@@ -21,6 +21,23 @@ function link(href, text) {
   return a;
 }
 
+// 題名の $...$ (Library Checker の題名の TeX) を KaTeX で描く。
+// KaTeX は head で defer で読むので、まだ読めていなければ load のあとに描く。
+// KaTeX が読めなかったときは、TeX の文字のまま残る。
+function renderMath(node) {
+  if (!node.textContent.includes("$")) return node;
+  const run = () => {
+    if (window.renderMathInElement)
+      window.renderMathInElement(node, {
+        delimiters: [{ left: "$", right: "$", display: false }],
+        throwOnError: false,
+      });
+  };
+  if (window.renderMathInElement || document.readyState === "complete") run();
+  else window.addEventListener("load", run, { once: true });
+  return node;
+}
+
 // 現行 / 全枠。分子は現行だけで、参考は測り直し待ちなので埋まっている数に数えない。
 function covered(p) {
   return p.measured - (p.stale || 0);
@@ -39,7 +56,7 @@ const COLUMNS = [
     cell: (p) => {
       const td = el("td");
       td.append(link("problems/" + encodeURIComponent(p.id) + ".html", p.id));
-      if (p.title) td.append(el("div", p.title, "dim"));
+      if (p.title) td.append(renderMath(el("div", p.title, "dim")));
       return td;
     },
   },

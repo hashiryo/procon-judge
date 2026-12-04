@@ -354,7 +354,7 @@ def _item(problem_id, members, *, titles, library_checker_dir) -> Item:
         )
         return Item(
             id=problem_id,
-            title=titles_mod.plain(str(info.get("title", origin.name))),
+            title=str(info.get("title", origin.name)),
             source="library_checker",
             name=directory.relative_to(repo).as_posix(),
             compare="checker" if (directory / "checker.cpp").is_file() else "tokens",

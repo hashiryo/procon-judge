@@ -80,7 +80,7 @@ def test_library_checker_title_comes_from_the_local_clone(tmp_path, monkeypatch)
         tmp_path, pid="yosupo-sharp-p-subset-sum", title="x",
         source="library_checker", name="math/sharp_p_subset_sum",
     )
-    assert titles_mod.Titles().official(p) == "#p Subset Sum"
+    assert titles_mod.Titles().official(p) == "$\\#_p$ Subset Sum"
 
 
 def test_loj_title_comes_from_its_api(tmp_path, monkeypatch):
@@ -98,11 +98,6 @@ def test_other_sources_have_no_official_title(tmp_path):
         tmp_path, pid="gf2-64", title="mine", source="none", name="", compare="compile_only"
     )
     assert titles_mod.Titles().official(p) is None
-
-
-def test_plain_strips_tex():
-    assert titles_mod.plain("$\\#_p$ Subset Sum") == "#p Subset Sum"
-    assert titles_mod.plain("Point Add Range Sum") == "Point Add Range Sum"
 
 
 def test_rewrite_touches_only_the_title_line(tmp_path):

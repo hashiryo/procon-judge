@@ -104,13 +104,14 @@ def test_a_single_implementation_becomes_lib_cpp(tmp_path, lc_repo):
     assert item.submissions == (("lib.cpp", src),)
 
 
-def test_the_title_loses_its_tex_and_the_time_limit_is_the_official_one(tmp_path, lc_repo):
+def test_the_title_keeps_its_tex_and_the_time_limit_is_the_official_one(tmp_path, lc_repo):
     src = write_test(
         tmp_path, "inv_of_FPS.test.cpp",
         "https://judge.yosupo.jp/problem/inv_of_formal_power_series",
     )
     item = migrate.plan([src], existing=set(), library_checker_dir=lc_repo)[0]
-    assert item.title == "Inv of F(x)"
+    # 題名の TeX は落とさない。サイトの KaTeX で描く。
+    assert item.title == "Inv of $F(x)$"
     assert item.tle_sec == 10.0
     # checker.cpp が無い問題はトークン比較。
     assert item.compare == "tokens"

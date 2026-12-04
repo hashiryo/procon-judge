@@ -8,6 +8,23 @@ function el(tag, text, className) {
   return node;
 }
 
+// 題名の $...$ (Library Checker の題名の TeX) を KaTeX で描く。
+// KaTeX は head で defer で読むので、まだ読めていなければ load のあとに描く。
+// KaTeX が読めなかったときは、TeX の文字のまま残る。
+function renderMath(node) {
+  if (!node.textContent.includes("$")) return node;
+  const run = () => {
+    if (window.renderMathInElement)
+      window.renderMathInElement(node, {
+        delimiters: [{ left: "$", right: "$", display: false }],
+        throwOnError: false,
+      });
+  };
+  if (window.renderMathInElement || document.readyState === "complete") run();
+  else window.addEventListener("load", run, { once: true });
+  return node;
+}
+
 // 列幅に収める。秒と UTC は落として、元の値は title に残す。
 function stamp(iso) {
   return iso ? iso.slice(0, 16).replace("T", " ") : "";
@@ -574,7 +591,9 @@ function renderNote() {
 
 async function main() {
   DATA = await (await fetch(document.body.dataset.src)).json();
-  document.getElementById("title").textContent = DATA.title || DATA.id;
+  const heading = document.getElementById("title");
+  heading.textContent = DATA.title || DATA.id;
+  renderMath(heading);
   document.getElementById("sub").textContent = DATA.id;
   const meta = [
     el("span", "取得元 " + (DATA.source_label || DATA.source)),
