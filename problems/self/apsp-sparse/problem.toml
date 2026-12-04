@@ -1,0 +1,31 @@
+id = "self-apsp-sparse"
+title = "全点対最短路 (疎な有向グラフ)"
+
+[limits]
+# 手元 (M2 Max) の n=4096、出次数 8 で、基本の R&R が 10.4 秒、Dijkstra (priority_queue) が
+# 3.0 秒だった。CI の Xeon はもっと遅いので、基本の R&R が最後まで走れるよう 30 秒にする。
+tle_sec = 30.0
+mle_mb = 1024
+
+# 疎な有向グラフ (重みは 0 以上 10^9 以下の整数) の全点対最短路を、方式の違う実装どうしで比べる。
+# Kawarabayashi と Kohara の Report-and-Run (arXiv 2612.03886) は、比較と足し算の回数が
+# Dijkstra より少ないと主張するが、実時間の比べは論文に無い。基本の R&R と、塊 (B = 32) と
+# 辺のキャッシュを使う R&R を、std::priority_queue の Dijkstra と RadixHeap の Dijkstra に対して測る。
+# 入力は n、m、続いて m 行の有向辺 (u, v, w)。run は n * n の距離 (届かなければ -1) を返し、
+# ハーネスが計測区間の外で短い要約を出す。参照実装は Dijkstra を n 回回す dijkstra-pq。
+# ケースの形は gen.py の seed の並びを参照 (乱択 3 種の大きさ x 4 種の出次数、格子、道に戻り辺、星、ほか)。
+[harness]
+kind = "base"
+
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 22
+reference = "submissions/dijkstra-pq.hpp"
+
+[compare]
+kind = "tokens"
+
+# ケースの形ごとの時間を記録に残す (形ごとの比べは report とサイトで見る)。
+[record]
+case_times = true
