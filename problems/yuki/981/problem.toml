@@ -12,5 +12,6 @@ kind = "raw"
 source = "yukicoder"
 name = "981"
 
+# 答えが一意でない (x^k ≡ a (mod p) の根はどれでもよい) ので、checker.cpp で根の条件を見る。
 [compare]
-kind = "tokens"
+kind = "checker"

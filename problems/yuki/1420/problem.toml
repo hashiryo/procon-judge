@@ -12,5 +12,6 @@ kind = "raw"
 source = "yukicoder"
 name = "1420"
 
+# 答えが一意でない (XOR の報告を満たす組はどれでもよい) ので、checker.cpp で全ての報告を見る。
 [compare]
-kind = "tokens"
+kind = "checker"
