@@ -5,7 +5,10 @@
 // 重みの和を持つ union-find で辺の両端を合併する。合併のたびに、成分をまたぐ組の
 // x_u * x_v を足し、時刻ごとの和を出す。
 // 写し (yosupo_403183.cpp、canard) も同じオフラインの分割統治で、併合の列から和を出す。
+// 入出力は NeoLibrary の Scanner と Printer (neo/base/core/io/) で行う。
 #include "neo/algo/decide/graph/incremental_scc.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 
 namespace {
 
@@ -41,16 +44,18 @@ class WeightedUnionFind {
 }  // namespace
 
 signed main() {
+  Scanner in;
+  Printer out;
   int n, m;
-  must_scan(scanf("%d %d", &n, &m), 2);
+  in >> n >> m;
   std::vector<uint32_t> x(n);
   for(auto& v: x) {
    int a;
-   must_scan(scanf("%d", &a), 1);
+   in >> a;
    v= uint32_t(a);
   }
   std::vector<std::pair<int, int>> es(m);
-  for(auto& [a, b]: es) must_scan(scanf("%d %d", &a, &b), 2);
+  for(auto& [a, b]: es) in >> a >> b;
   const std::vector<int> t= incremental_scc_times(n, es);
   // 時刻の順に辺を並べる (counting sort)。時刻 m の辺は最後まで合併しないので入れない。
   std::vector<int> start(m + 1, 0), order(m);
@@ -72,5 +77,5 @@ signed main() {
    }
    ans[j]= uf.total();
   }
-  print_all(ans);
+  for(int j= 0; j < m; ++j) out << ans[j] << (j + 1 < m ? ' ' : '\n');
 }
