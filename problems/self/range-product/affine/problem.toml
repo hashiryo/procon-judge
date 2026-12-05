@@ -1,0 +1,23 @@
+id = "self-range-product-affine"
+title = "1 次関数の合成の区間の積 (N = Q = 5 × 10^5 まで)"
+
+# 前計算は計測区間の中に入れる (base.cpp の冒頭の決め)。比べたいのは前計算の重さと問いの速さの
+# 兼ね合いで、外に出すと表を大きく持つ実装ほど得をする。yosupo/staticrmq と同じ決め。
+[limits]
+tle_sec = 5.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 10
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
+
+[record]
+case_times = true
