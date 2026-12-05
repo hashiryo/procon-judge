@@ -9,7 +9,7 @@
 #include <vector>
 
 #include "neo/base/core/algebra/ZMod.hpp"
-#include "neo/base/engine/tree/StaticTopTree.hpp"
+#include "neo/base/engine/tree/StaticTopTreeReroot.hpp"
 
 using Z = ZMod<998244353>;
 
