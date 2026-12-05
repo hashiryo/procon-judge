@@ -1,0 +1,16 @@
+id = "yuki-187"
+title = "中華風 (Hard)"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 512
+
+[harness]
+kind = "raw"
+
+[testdata]
+source = "yukicoder"
+name = "187"
+
+[compare]
+kind = "tokens"
