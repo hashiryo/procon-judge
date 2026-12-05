@@ -1,0 +1,18 @@
+id = "yuki-1774"
+title = "Love Triangle (Hard)"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# テストデータは yukicoder の公式のものを使う (95 ケース)。1 ケースだけのときの答え (1773) ではなく、
+# k = 1, ..., M の前置きごとの答えを M 行に出す問題。
+[testdata]
+source = "yukicoder"
+name = "1774"
+
+[compare]
+kind = "tokens"
