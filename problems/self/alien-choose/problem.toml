@@ -1,0 +1,25 @@
+id = "self-alien-choose"
+title = "ちょうど K 個を距離 3 以上で選ぶ (Alien Trick)"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# 選ぶ個数をちょうど K に固定すると O(NK) の DP になり、N = 2*10^5 では間に合わない。1 個あたりの
+# 罰金 λ を足して個数を自由にすると O(N) の DP になり、λ を二分すれば O(N log(N maxA)) で解ける
+# (Alien Trick、WQS 二分探索)。出題の元は AtCoder のアルゴリズム講座の Alien Trick の回の例題
+# (「ABC 462 F の改題」) で、テストデータは自作する。f(k) の凸性は、選ぶ添字をソートして 2 つの解を
+# 交互に分けると示せる。期待出力は、個数を返さずに λ について Fibonacci 探索する参照実装が作る。
+# 枠組みを使う提出と手書きの二分の提出を測る。
+
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 10
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
