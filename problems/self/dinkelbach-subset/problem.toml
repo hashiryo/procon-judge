@@ -1,0 +1,24 @@
+id = "self-dinkelbach-subset"
+title = "ちょうど K 個選んで比を最大に (Dinkelbach)"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# n 個の (価値 v, 費用 c) からちょうど k 個を選び、(和 v) / (和 c) を最大にする分数計画。比 t を固定すると
+# v - t c の大きい順に k 個とればよいので、二分探索で 50 回前後、Dinkelbach の方法なら数回で止まる。
+# 期待出力は、比 t を 2^40 分の 1 刻みの整数にして、2^40 (和 v) - T (和 c) >= 0 を exact に判定する
+# 二分探索の参照実装が作る (Dinkelbach とは別の解き方)。枠組みを使う提出と手書きの提出を測る。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 10
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "float"
+abs_tol = 1e-09
+rel_tol = 1e-09
