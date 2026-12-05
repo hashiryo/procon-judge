@@ -1,0 +1,20 @@
+id = "self-degree-sequence"
+title = "次数列の判定と構成"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 512
+
+# 非負整数の列が単純無向グラフの次数列になるかを判定し、なるときは辺を 1 つ構成する。
+# Erdős–Gallai の判定と Havel–Hakimi の構成を、NeoLibrary の部品と手書きで比べる。
+[harness]
+kind = "base"
+
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 22
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "checker"
