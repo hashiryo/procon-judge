@@ -1,0 +1,28 @@
+id = "cf-1009-f"
+title = "Dominant Indices"
+url = "https://codeforces.com/problemset/problem/1009/F"
+
+# 問題文は Codeforces が Cloudflare で読めないので、hydro.ac の写し (codeforces#P1009F) で読んだ。頂点 1 が根の木が
+# n 頂点 (1 ≤ n ≤ 10^6) と n - 1 本の辺 (無向、1 始まり) で与えられ、各頂点 v について、v の部分木で v からの距離が
+# d の頂点の数が最大になる最小の d を答える。もとの制限は 4 秒、512 MB。
+[limits]
+tle_sec = 10.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# Codeforces はテストケースを公開していないので、自作する (gen.py と、DSU on tree で書いた submissions/reference.hpp)。
+# ケースは問題文の例、n = 1 と 2、n = 10^6 の道、星、ほうき、毛虫、完全二分木、完全 3 分木、乱択 (深い割合 90、50、0)、
+# 番号を付け直して辺の順と向きを混ぜた道。木の部品 (長さ優先の分解) を確かめるために足した。
+[testdata]
+source = "local"
+count = 15
+generator = "gen.py"
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
+
+[record]
+case_times = true
