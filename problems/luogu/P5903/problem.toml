@@ -1,0 +1,30 @@
+id = "luogu-P5903"
+title = "【模板】树上 K 级祖先"
+url = "https://www.luogu.com.cn/problem/P5903"
+
+# 問題文は洛谷が Cloudflare で開けないので、hydro.ac の写し (luogu-P5903) で読んだ。木が n 頂点と親の列 f_1..f_n で
+# 与えられ (f_i = 0 なら i が根)、問いはプログラムの中で xorshift で作る。x_i = ((get xor ans_{i-1}) mod n) + 1、
+# k_i = ((get xor ans_{i-1}) mod d_{x_i}) で (d は根を 1 とする深さ)、ans_i は x_i の k_i 個上の祖先。
+# xor_{i=1..q} i * ans_i を答える。制限は 2 <= n <= 5 * 10^5、1 <= q <= 5 * 10^6、1 <= s < 2^32 で、
+# もとの制限は 3000 ms、500 MiB (hydro.ac の写し)。
+[limits]
+tle_sec = 10.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# 洛谷はテストケースを公開していないので、自作する (gen.py と、手書きの長さ優先の分解で書いた submissions/reference.hpp)。
+# ケースは問題文の例、n = 2、3 の角、小さな木、n = 5 * 10^5 と q = 5 * 10^6 の道、星、乱択 (深い割合 90、0)、
+# 完全二分木、毛虫、ほうき、3 分木、番号を付け直した道。k 番目の祖先の形 (骨格の la、ladder と飛び先の表) を比べる。
+[testdata]
+source = "local"
+count = 15
+generator = "gen.py"
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
+
+[record]
+case_times = true
