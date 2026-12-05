@@ -1,0 +1,21 @@
+id = "luogu-P2495"
+title = "[SDOI2011] 消耗战"
+url = "https://www.luogu.com.cn/problem/P2495"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 1024
+
+[harness]
+kind = "raw"
+
+# 洛谷はテストケースを公開していないので、自作する (gen.py と、手書きの補助木と DP で書いた reference.cpp)。
+# クエリごとに補助木を組む問題として、補助木を使う提出を並べる。
+[testdata]
+source = "local"
+count = 19
+generator = "gen.py"
+reference = "reference.cpp"
+
+[compare]
+kind = "tokens"
