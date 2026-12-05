@@ -1,0 +1,20 @@
+id = "atcoder-abc351-g"
+title = "G - Hash on Tree"
+url = "https://atcoder.jp/contests/abc351/tasks/abc351_g"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 1024
+
+[harness]
+kind = "raw"
+
+# AtCoder はテストケースを公開していないので、自作する (gen.py と、HLD と道の合成のセグメント木で書いた reference.cpp)。
+[testdata]
+source = "local"
+count = 24
+generator = "gen.py"
+reference = "reference.cpp"
+
+[compare]
+kind = "tokens"
