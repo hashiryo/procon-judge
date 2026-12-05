@@ -1,0 +1,16 @@
+id = "yuki-1320"
+title = "Two Type Min Cost Cycle"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+[testdata]
+source = "yukicoder"
+name = "1320"
+
+[compare]
+kind = "tokens"
