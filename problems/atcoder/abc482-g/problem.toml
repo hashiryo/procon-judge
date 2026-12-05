@@ -1,0 +1,21 @@
+id = "atcoder-abc482-g"
+title = "G - Degree Harmony 2"
+url = "https://atcoder.jp/contests/abc482/tasks/abc482_g"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 1024
+
+[harness]
+kind = "base"
+
+# AtCoder はテストケースを公開していないので、自作する (gen.py と、lib-direct.hpp を固定した reference.hpp)。
+# 頂点 i に A_i 次元の区画を割り当てて辺の両端を組にすると、最大 b-マッチングが線形マトロイドのパリティになる。
+[testdata]
+source = "local"
+count = 16
+generator = "gen.py"
+reference = "reference.hpp"
+
+[compare]
+kind = "tokens"

@@ -1,0 +1,17 @@
+id = "yuki-1773"
+title = "Love Triangle"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# テストデータは yukicoder の公式のものを使う (91 ケース)。
+[testdata]
+source = "yukicoder"
+name = "1773"
+
+[compare]
+kind = "tokens"
