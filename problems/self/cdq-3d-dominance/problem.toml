@@ -1,0 +1,20 @@
+id = "self-cdq-3d-dominance"
+title = "3 次元の半順序 (dominance counting)"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# 期待出力は、x で並べて 2 次元の Fenwick 木 (y の Fenwick の各節に z の Fenwick) で数える参照実装が作る。
+# CDQ 分割統治を使わない別の数え方で、愚直解 (brute.hpp) と小さい入力で突き合わせる。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 10
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"

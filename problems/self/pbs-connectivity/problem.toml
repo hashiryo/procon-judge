@@ -1,0 +1,20 @@
+id = "self-pbs-connectivity"
+title = "辺を足して連結になる最初の時刻 (全体二分)"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# 期待出力は、辺を足す順に合併木を作って LCA で答える参照実装が作る。全体二分を使わない別の解き方で、
+# 問いごとに辺を足し直す愚直解 (brute.hpp) と小さい入力で突き合わせる。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 10
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
