@@ -1,0 +1,20 @@
+id = "self-stable-matching"
+title = "安定マッチング (提案する側に最適)"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 512
+
+# 両側 n 人の完全な希望の順位から、提案する側に最適な安定マッチングを Gale–Shapley で求める。
+# NeoLibrary の部品と手書きの実装で比べる。
+[harness]
+kind = "base"
+
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 15
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
