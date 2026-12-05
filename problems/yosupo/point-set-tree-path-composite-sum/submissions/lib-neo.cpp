@@ -33,7 +33,9 @@ int main() {
   std::vector<int> eu(n - 1), ev(n - 1);
   for (int i = 0; i + 1 < n; ++i) {
     eu[i] = in.read_int(), ev[i] = in.read_int();
-    a[n + i] = PathSumAffine::edge(in.read_u32(), in.read_u32());
+    // 引数の中で read を 2 回呼ぶと、g++ は右から評価するので (b, c) が入れ替わる。
+    unsigned b = in.read_u32(), c = in.read_u32();
+    a[n + i] = PathSumAffine::edge(b, c);
   }
   TopTree<PathSumAffine> tt(a);
   for (int i = 0; i + 1 < n; ++i) tt.link(n + i, eu[i]), tt.link(n + i, ev[i]);
