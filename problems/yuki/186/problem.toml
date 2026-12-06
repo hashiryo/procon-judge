@@ -1,0 +1,16 @@
+id = "yuki-186"
+title = "中華風 (Easy)"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 512
+
+[harness]
+kind = "raw"
+
+[testdata]
+source = "yukicoder"
+name = "186"
+
+[compare]
+kind = "tokens"
