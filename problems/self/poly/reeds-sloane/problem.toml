@@ -1,0 +1,21 @@
+id = "self-poly-reeds-sloane"
+title = "線形漸化式の復元 (法が合成数、長さごとのケース)"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 1024
+
+[harness]
+kind = "base"
+
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 18
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
+
+[record]
+case_times = true
