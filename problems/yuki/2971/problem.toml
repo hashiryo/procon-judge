@@ -1,0 +1,18 @@
+id = "yuki-2971"
+title = "無理積分"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+[testdata]
+source = "yukicoder"
+name = "2971"
+
+[compare]
+kind = "float"
+abs_tol = 1e-03
+rel_tol = 1e-09
