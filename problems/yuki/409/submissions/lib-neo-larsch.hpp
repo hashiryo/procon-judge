@@ -1,7 +1,7 @@
 #pragma once
 #include <algorithm>
 #include "common.hpp"
-#include "neo/algo/optimize/monge/larsch.hpp"
+#include "neo/algo/optimize/monge/larsch_dp.hpp"
 
 // 費用行列が Monge であることを使う LARSCH (NeoLibrary の larsch_dp)。費用関数を O(N log N) 回しか
 // 呼ばない。

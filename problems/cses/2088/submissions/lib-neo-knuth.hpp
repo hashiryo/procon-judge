@@ -1,6 +1,6 @@
 #pragma once
 #include "pj.hpp"
-#include "neo/algo/optimize/monge/knuth.hpp"
+#include "neo/algo/optimize/monge/knuth_dp.hpp"
 
 // NeoLibrary の knuth_dp に、費用 w(l, r) = 区間和 を渡す。dp[l][r] =
 // min_{l <= k < r} dp[l][k] + dp[k+1][r] + w(l, r)、返り値は dp[0][n-1]。

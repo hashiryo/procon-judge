@@ -1,7 +1,7 @@
 #pragma once
 #include "pj.hpp"
 #include "neo/base/core/algebra/PlusTimes.hpp"
-#include "neo/base/core/algebra/monoid.hpp"
+#include "neo/base/core/algebra/monoid/Additive.hpp"
 #include "neo/base/ds/tree/ContourAdd.hpp"
 
 // NeoLibrary の ContourAdd (neo/base/ds/tree/ContourAdd.hpp)。値は long long の和の群。

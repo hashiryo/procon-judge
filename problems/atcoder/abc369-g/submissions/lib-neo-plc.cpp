@@ -1,7 +1,7 @@
 #include <iostream>
 #include <vector>
-#include "neo/base/ds/graph/EdgeList.hpp"
-#include "neo/base/ds/graph/adjacency.hpp"
+#include "neo/base/core/graph/EdgeList.hpp"
+#include "neo/base/core/graph/adjacency.hpp"
 #include "neo/algo/optimize/slope/PiecewiseLinearConvex.hpp"
 using namespace std;
 signed main() {

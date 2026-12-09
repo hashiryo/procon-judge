@@ -3,7 +3,7 @@
 // sps::convolve と sps::exp の中身で、lib-neo との差を見るための提出。
 #include "pj.hpp"
 #include "neo/base/core/algebra/semiring.hpp"
-#include "neo/base/core/set_fps/convolve.hpp"
+#include "neo/base/core/set_fps/subset_convolve.hpp"
 #include "neo/base/core/set_fps/exp.hpp"
 struct Solver {
   using A = MinPlus<int>;

@@ -1,7 +1,7 @@
 #pragma once
 #include "pj.hpp"
 #include "neo/base/core/util/predicate.hpp"
-#include "neo/base/ds/range/segtree/Assign.hpp"
+#include "neo/base/ds/range/segtree/assign.hpp"
 
 // NeoLibrary の SegmentTree に monoid::AssignMin<long long> を渡し、max_right に Ge<long long> を渡す。
 // 代入の残った節は部分木が一定なので、根から l を含む節を下りながら、段ごとに 16 個の子を AVX2 の

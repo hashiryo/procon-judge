@@ -1,9 +1,9 @@
 #pragma once
-// NeoLibrary の sps::online_subset_zeta (neo/base/core/set_fps/relaxed.hpp) で解く。値は (G, F^2) の組で、phi が受け取る和は
+// NeoLibrary の sps::online_subset_zeta (neo/base/core/set_fps/subset_relaxed.hpp) で解く。値は (G, F^2) の組で、phi が受け取る和は
 // (真の部分集合の G の和、真の部分集合の F^2 の和)。N が 2 冪でないときは、先は 0 の組を入れる。
 #include "pj.hpp"
 #include "neo/base/core/algebra/ZMod.hpp"
-#include "neo/base/core/set_fps/relaxed.hpp"
+#include "neo/base/core/set_fps/subset_relaxed.hpp"
 struct Solver {
  using Z= ZMod<1000000007>;
  struct Pair {

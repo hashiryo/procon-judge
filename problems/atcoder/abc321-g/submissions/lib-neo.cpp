@@ -2,7 +2,7 @@
 #include <numeric>
 #include <vector>
 #include "neo/base/core/algebra/ZMod.hpp"
-#include "neo/base/core/set_fps/convolve.hpp"
+#include "neo/base/core/set_fps/subset_convolve.hpp"
 #include "neo/base/core/set_fps/log.hpp"
 #include "neo/base/core/set_fps/zeta.hpp"
 using namespace std;

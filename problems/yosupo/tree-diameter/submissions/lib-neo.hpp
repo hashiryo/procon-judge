@@ -1,8 +1,8 @@
 #pragma once
 #include <algorithm>
 #include "pj.hpp"
-#include "neo/base/ds/graph/EdgeList.hpp"
-#include "neo/base/ds/graph/adjacency.hpp"
+#include "neo/base/core/graph/EdgeList.hpp"
+#include "neo/base/core/graph/adjacency.hpp"
 // 木の直径。隣接は NeoLibrary の adjacency_arc (both) で組み、重みは辺の番号で引く別の配列に持つ。
 // 頂点 0 から最も遠い頂点 u を求め、u から最も遠い頂点 v までを直径とする。2 回の幅優先と、
 // 親をたどる経路の復元は提出の中に書く (NeoLibrary の木の型には直径を返す口が無い)。

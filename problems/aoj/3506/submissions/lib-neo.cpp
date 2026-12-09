@@ -7,7 +7,7 @@
 #include <vector>
 #include "neo/base/core/util/compress.hpp"
 #include "neo/base/ds/graph/RangeToRangeGraph.hpp"
-#include "neo/base/ds/graph/adjacency.hpp"
+#include "neo/base/core/graph/adjacency.hpp"
 #include "neo/base/ds/set/UnionFind.hpp"
 using namespace std;
 signed main() {

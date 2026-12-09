@@ -15,7 +15,7 @@ signed main() {
  sps::Edges es;
  for(int i= 0, u, v; i < m; ++i) cin >> u >> v, es.push_back({u - 1, v - 1});
  auto tree= sps::tree<Z>(n, es);
- auto f= sps::egf_T(tree);
+ auto f= sps::egf_transposed(tree);
  Z fact= 1, iv= Z(1) / m, pw= 1;
  for(int i= 1; i < n; i++) cout << f[n - i] * (fact*= i) * (pw*= iv) << '\n';
  return 0;

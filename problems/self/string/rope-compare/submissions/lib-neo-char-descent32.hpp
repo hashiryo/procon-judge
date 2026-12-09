@@ -3,7 +3,7 @@
 // monoid::PolyHash61Char を載せた提出。部分列の大小は、同じ木の 2 つの区間を直接降りる lcp_descent で比べる。
 // 区間を切り出さずに先頭がそろった節をハッシュごとに飛ばすので、切り出して 2 本の木を降りる形より速い。
 // 葉の大きさは D = 32 (葉の表を持つので、葉の一部の積も軽い)。
-#include "neo/base/ds/range/segtree/PolyHash61.hpp"
+#include "neo/base/ds/string/PolyHash61.hpp"
 #include "neo/base/ds/seq/PackedSequence.hpp"
 
 struct Solver {

@@ -1,6 +1,6 @@
 #pragma once
 // NeoLibrary の hurwitz::convolve を、実験中の単独の NTT の核 (3 本目、AVX2) と、それを中で回す
-// 多素数の核 (crt_engine<NttAvx2>) で回す。
+// 多素数の核 (CrtEngine<NttAvx2>) で回す。
 #include <vector>
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/base/core/convolve/ntt.hpp"
@@ -10,7 +10,7 @@
 
 struct Kernel {
  using Z= ZMod<998244353>;
- using Crt= crt_engine<NttAvx2>;
+ using Crt= CrtEngine<NttAvx2>;
  static void convolve(const u32* a, int n, const u32* b, int m, u32* c) {
   static std::vector<Z> va, vb;
   va.resize(n);

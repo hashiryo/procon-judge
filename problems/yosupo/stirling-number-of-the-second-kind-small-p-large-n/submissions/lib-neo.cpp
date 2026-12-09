@@ -1,5 +1,5 @@
 #include <iostream>
-#include "neo/algo/compute/nt/stirling.hpp"
+#include "neo/algo/compute/nt/StirlingNumber.hpp"
 
 signed main() {
  std::cin.tie(nullptr);

@@ -2,8 +2,8 @@
 // 頂点 v の隣接の数が 1 より大きいかを見る所も変えない。
 #include <iostream>
 #include "neo/algo/decide/graph/block_cut_tree.hpp"
-#include "neo/base/ds/graph/EdgeList.hpp"
-#include "neo/base/ds/graph/adjacency.hpp"
+#include "neo/base/core/graph/EdgeList.hpp"
+#include "neo/base/core/graph/adjacency.hpp"
 using namespace std;
 signed main() {
  cin.tie(0);

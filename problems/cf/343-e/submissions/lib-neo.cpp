@@ -3,7 +3,7 @@
 #include <vector>
 #include "common.hpp"
 #include "neo/algo/optimize/flow/gomory_hu.hpp"
-#include "neo/base/ds/graph/EdgeList.hpp"
+#include "neo/base/core/graph/EdgeList.hpp"
 int main() {
  CF343E p;
  if(!p.read()) return 1;

@@ -2,7 +2,7 @@
 #include <algorithm>
 #include <numeric>
 #include "pj.hpp"
-#include "neo/base/ds/graph/EdgeList.hpp"
+#include "neo/base/core/graph/EdgeList.hpp"
 #include "neo/base/ds/set/UnionFind.hpp"
 // 無向の最小全域木を Kruskal で解く。辺は NeoLibrary の EdgeList に入れ、合併は UnionFind で行う。
 // MST の算法は NeoLibrary に閉じ込めないと決めているので、重みの小さい順に辺を並べて

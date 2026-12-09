@@ -4,7 +4,7 @@
 // 葉を D = 32 文字まで大きくしても、区間の積が葉の一部に当たるときの手間が少ない。切り捨ては truncate。
 // コピー＆ペーストは split3 と merge で、部分列の大小は s.compare (区間の積の二分探索) で比べる。compare は
 // ます全体が一致するかを見て、短い長さは積を作らずに要素を直接比べる。
-#include "neo/base/ds/range/segtree/PolyHash61.hpp"
+#include "neo/base/ds/string/PolyHash61.hpp"
 #include "neo/base/ds/seq/PackedSequence.hpp"
 
 struct Solver {

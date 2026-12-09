@@ -1,5 +1,5 @@
 #include <iostream>
-#include "neo/algo/compute/nt/binomial.hpp"
+#include "neo/algo/compute/nt/BinomialCoefficient.hpp"
 
 int main() {
  std::cin.tie(nullptr);

@@ -12,7 +12,7 @@
 #include <utility>
 #include <vector>
 
-#include "neo/base/ds/graph/adjacency.hpp"
+#include "neo/base/core/graph/adjacency.hpp"
 #include "neo/base/ds/range/SegmentTree.hpp"
 #include "neo/base/ds/range/segtree/AddMin.hpp"
 #include "neo/base/ds/set/DaryHeap.hpp"

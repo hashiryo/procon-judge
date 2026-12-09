@@ -7,7 +7,7 @@
 #include <type_traits>
 #include <vector>
 #include "common.hpp"
-// 区間代入と区間最小の木 (NeoLibrary の neo/base/ds/range/segtree/Assign.hpp の AssignMin の写し)。
+// 区間代入と区間最小の木 (NeoLibrary の neo/base/ds/range/segtree/assign.hpp の AssignMin の写し)。
 // 違いは max_right だけで、prod を使った二分探索の O(log^2 n) を、代入の残った部分木が一定になることを使い、
 // 根から l を含む節を下りて右の兄弟を左から見る O(log n) の形に替えた (木を書き換えないので const のまま)。
 // 型の決まった述語 ge(x) を受ける多重定義も足してあり、こちらは段ごとに 16 個の子を AVX2 で x と比べる。

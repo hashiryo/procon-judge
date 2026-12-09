@@ -12,7 +12,7 @@
 #include <utility>
 #include <vector>
 
-#include "neo/base/ds/graph/adjacency.hpp"
+#include "neo/base/core/graph/adjacency.hpp"
 #include "neo/base/ds/set/DaryHeap.hpp"
 #include "neo/base/ds/set/UnionFind.hpp"
 #include "neo/base/engine/tree/StaticTopTree.hpp"

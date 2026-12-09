@@ -1,6 +1,6 @@
 #pragma once
 // 二項係数 (合成数 mod) の、n / pp と n / q を runtime の 64 bit 割り算のままにした版。
-// neo/algo/compute/nt/binomial.hpp が p = 2 のときシフトに替えたのと書き比べるために置く。
+// neo/algo/compute/nt/BinomialCoefficient.hpp が p = 2 のときシフトに替えたのと書き比べるために置く。
 #include <cassert>
 #include <cstddef>
 #include <utility>

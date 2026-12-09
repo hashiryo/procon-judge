@@ -2,7 +2,7 @@
 // 二重連結成分の塊の番号の付け方が今の Library と違うが、元の頂点どうしの道の長さは変わらない。
 #include <iostream>
 #include "neo/algo/decide/graph/block_cut_tree.hpp"
-#include "neo/base/ds/graph/EdgeList.hpp"
+#include "neo/base/core/graph/EdgeList.hpp"
 #include "neo/base/ds/tree/HeavyLightDecomposition.hpp"
 using namespace std;
 signed main() {

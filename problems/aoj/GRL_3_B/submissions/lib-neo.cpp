@@ -4,7 +4,7 @@
 #include <iostream>
 #include <utility>
 #include <vector>
-#include "neo/base/ds/graph/EdgeList.hpp"
+#include "neo/base/core/graph/EdgeList.hpp"
 #include "neo/base/ds/graph/IncrementalBridgeConnectivity.hpp"
 using namespace std;
 signed main() {

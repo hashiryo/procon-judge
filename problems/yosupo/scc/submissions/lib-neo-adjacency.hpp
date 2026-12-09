@@ -1,11 +1,11 @@
 #pragma once
-// yosupo-scc の提出。NeoLibrary の neo/base/ds/graph/adjacency.hpp を、using namespace std のある提出の形で
+// yosupo-scc の提出。NeoLibrary の neo/base/core/graph/adjacency.hpp を、using namespace std のある提出の形で
 // 組めることと、答えが合うことを見るためのもの。速さは比べない。
 // 核は 1 回目の試作 (scc_csr_vertex.hpp) と同じで、入次数 0 の剥がしと path-based の DFS、成分の番号の付け方も
 // 同じ。隣接の組み立てだけを adjacency_vertex (頂点の CSR) に替える。作業領域は vector で取り、huge page は頼まない。
 #include "pj.hpp"
-#include "neo/base/ds/graph/EdgeList.hpp"
-#include "neo/base/ds/graph/adjacency.hpp"
+#include "neo/base/core/graph/EdgeList.hpp"
+#include "neo/base/core/graph/adjacency.hpp"
 
 namespace scc_adjacency_internal {
 using u32= unsigned;

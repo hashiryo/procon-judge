@@ -5,7 +5,7 @@
 #include <vector>
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/algo/count/graph/graph.hpp"
-#include "neo/base/core/set_fps/relaxed.hpp"
+#include "neo/base/core/set_fps/subset_relaxed.hpp"
 using namespace std;
 using Z= ZMod<998244353>;
 signed main() {

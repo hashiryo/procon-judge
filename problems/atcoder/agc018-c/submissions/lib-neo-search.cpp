@@ -1,6 +1,6 @@
 #include <iostream>
 #include <algorithm>
-#include "neo/algo/optimize/search/min_Lconvex.hpp"
+#include "neo/algo/optimize/search/min_lconvex.hpp"
 using namespace std;
 // O(MAX_A log log MAX_A)
 signed main() {
@@ -17,6 +17,6 @@ signed main() {
   for(int j= 0; j < 3; j++) ret+= 1LL * x[j] * q[j];
   return ret;
  };
- cout << min_Lconvex<int, long long>(f, {0, 0, 0}, 1 << 29).first << '\n';
+ cout << min_lconvex<int, long long>(f, {0, 0, 0}, 1 << 29).first << '\n';
  return 0;
 }

@@ -1,8 +1,8 @@
 #pragma once
 #include <utility>
 #include "pj.hpp"
-#include "neo/base/ds/graph/EdgeList.hpp"
-#include "neo/base/ds/graph/adjacency.hpp"
+#include "neo/base/core/graph/EdgeList.hpp"
+#include "neo/base/core/graph/adjacency.hpp"
 // 有向グラフの閉路を 1 つ見つける。隣接は NeoLibrary の adjacency_arc (辺の向きは forward) で組み、
 // 深さ優先の走査は提出の中に書く。いま道の上にある頂点 (未訪問でなく、まだ戻っていない頂点) へ戻る辺を
 // 見つけたら、その頂点から今の頂点までの木の辺を逆順に並べ、最後にその辺を足す。

@@ -1,6 +1,6 @@
 #pragma once
 #include "common.hpp"
-#include "neo/algo/optimize/monge/larsch.hpp"
+#include "neo/algo/optimize/monge/larsch_dp.hpp"
 
 // 費用行列が Monge であることを使う LARSCH (NeoLibrary の larsch_dp)。行を 1 つずつ確定させながら
 // 降りるので、費用関数を O(N log N) 回しか呼ばない。

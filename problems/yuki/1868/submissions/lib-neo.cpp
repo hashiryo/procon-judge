@@ -4,7 +4,7 @@
 #include <vector>
 #include <algorithm>
 #include <deque>
-#include "neo/base/ds/graph/adjacency.hpp"
+#include "neo/base/core/graph/adjacency.hpp"
 #include "neo/base/ds/graph/RangeToRangeGraph.hpp"
 using namespace std;
 signed main() {

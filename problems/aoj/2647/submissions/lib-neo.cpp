@@ -4,7 +4,7 @@
 #include <iostream>
 #include <vector>
 #include "neo/algo/optimize/spanning/minimum_spanning_arborescence.hpp"
-#include "neo/base/ds/graph/EdgeList.hpp"
+#include "neo/base/core/graph/EdgeList.hpp"
 using namespace std;
 signed main() {
  cin.tie(0);

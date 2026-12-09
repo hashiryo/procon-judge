@@ -3,7 +3,7 @@
 #include <iostream>
 #include <numeric>
 #include <vector>
-#include "neo/base/ds/graph/EdgeList.hpp"
+#include "neo/base/core/graph/EdgeList.hpp"
 #include "neo/algo/optimize/spanning/minimum_spanning_arborescence.hpp"
 using namespace std;
 signed main() {

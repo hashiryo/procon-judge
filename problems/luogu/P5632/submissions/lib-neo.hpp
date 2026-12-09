@@ -1,7 +1,7 @@
 #pragma once
 // NeoLibrary の global_min_cut で答える。
 #include "neo/algo/optimize/cut/global_min_cut.hpp"
-#include "neo/base/ds/graph/EdgeList.hpp"
+#include "neo/base/core/graph/EdgeList.hpp"
 
 struct Solver {
   int n;

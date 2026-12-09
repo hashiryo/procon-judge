@@ -1,12 +1,12 @@
 #pragma once
-// NeoLibrary の sps::online_subset_zeta (neo/base/core/set_fps/relaxed.hpp) で解く。Genie を除いた m - 1 人の集合 S' の補集合 U の小さい順に、
+// NeoLibrary の sps::online_subset_zeta (neo/base/core/set_fps/subset_relaxed.hpp) で解く。Genie を除いた m - 1 人の集合 S' の補集合 U の小さい順に、
 // dp[S'] (S' に着く確率) を求める。Genie が正解する質問 (g = 1) の q' (Genie を除いた集合) で S' → S' ∩ q' (S' ⊄ q') と進むので、
 // U ∪ V の OR 畳み込み (W[U] = dp / eff、C[V] = cnt1[~V]、重なりを許す) から S' = T' の項を除いたものが dp[T']。
 //   dp[U] = C^[U] sum_{X ⊊ U} W[X] - sum_{X ⊊ U} H[X] (U = 0 は 1)、H[X] = dp[X] - [X = 0] + W[X] C^[X]、W = dp / eff
 // (C^[U] = #{g = 1、q' ⊇ S'} は上位集合の和)。値は (W, H) の組で、phi が受け取る和は真の部分集合の (sum W, sum H)。引き算で桁が落ちるので
 // long double で持つ。eff(S') = #{g = 1、q' ⊉ S'} + #{g = 0、q' ∩ S' ≠ ∅}。eff = 0 の S' の dp を答えに足す。
 #include "pj.hpp"
-#include "neo/base/core/set_fps/relaxed.hpp"
+#include "neo/base/core/set_fps/subset_relaxed.hpp"
 #include "neo/base/core/set_fps/zeta.hpp"
 struct Solver {
  using R= long double;

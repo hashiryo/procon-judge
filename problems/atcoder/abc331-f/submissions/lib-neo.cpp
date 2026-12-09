@@ -5,7 +5,7 @@
 #include <iostream>
 #include <string>
 #include "neo/base/ds/range/SegmentTree.hpp"
-#include "neo/base/ds/range/segtree/PolyHash61.hpp"
+#include "neo/base/ds/string/PolyHash61.hpp"
 using namespace std;
 signed main() {
  cin.tie(0);

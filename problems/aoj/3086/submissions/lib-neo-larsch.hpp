@@ -1,7 +1,7 @@
 #pragma once
 #include "pj.hpp"
 #include "neo/base/ds/range/SegmentTree.hpp"
-#include "neo/algo/optimize/monge/larsch.hpp"
+#include "neo/algo/optimize/monge/larsch_dp.hpp"
 
 // コスト行列が concave Monge であることを使う LARSCH (NeoLibrary の larsch_dp)。行を 1 つずつ確定
 // させながら降りるので、コスト関数を O(N log N) 回しか呼ばない。

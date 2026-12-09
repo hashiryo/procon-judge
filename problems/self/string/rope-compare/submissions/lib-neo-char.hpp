@@ -3,7 +3,7 @@
 // monoid::PolyHash61Char を載せた提出。葉は char、節はハッシュの値 (24 byte) を持つので、要素の型がハッシュの値の
 // ときより置き場が小さくなる。切り捨ては truncate。
 // コピー＆ペーストは split3 と merge で、部分列の大小は区間の積の二分探索 (lcp) で比べ、次の 1 文字は char の大小で見る。
-#include "neo/base/ds/range/segtree/PolyHash61.hpp"
+#include "neo/base/ds/string/PolyHash61.hpp"
 #include "neo/base/ds/seq/PackedSequence.hpp"
 
 struct Solver {

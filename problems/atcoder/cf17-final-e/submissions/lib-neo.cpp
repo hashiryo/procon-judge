@@ -6,7 +6,7 @@
 #include <vector>
 #include "neo/algo/compute/graph/incidence_matrix_equation.hpp"
 #include "neo/base/core/algebra/ZMod.hpp"
-#include "neo/base/ds/graph/EdgeList.hpp"
+#include "neo/base/core/graph/EdgeList.hpp"
 using namespace std;
 signed main() {
  ios::sync_with_stdio(0);

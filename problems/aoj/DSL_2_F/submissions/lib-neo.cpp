@@ -1,6 +1,6 @@
 #include <iostream>
 #include "neo/base/ds/range/SegmentTree.hpp"
-#include "neo/base/ds/range/segtree/Assign.hpp"
+#include "neo/base/ds/range/segtree/assign.hpp"
 using namespace std;
 signed main() {
  cin.tie(0);

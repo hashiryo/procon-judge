@@ -2,7 +2,7 @@
 // lib-minimum-spanning-arborescence.hpp の Graph と minimum_spanning_aborescence を NeoLibrary のものにした。
 // 辺は EdgeList に積み、辺の並びと辺の番号で引く重みの並びを minimum_spanning_arborescence に渡す。
 #include "pj.hpp"
-#include "neo/base/ds/graph/EdgeList.hpp"
+#include "neo/base/core/graph/EdgeList.hpp"
 #include "neo/algo/optimize/spanning/minimum_spanning_arborescence.hpp"
 
 struct Solver {

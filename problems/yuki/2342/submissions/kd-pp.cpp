@@ -4,7 +4,7 @@
 #include <tuple>
 #include <vector>
 #include "neo/base/core/algebra/ZMod.hpp"
-#include "neo/base/ds/graph/EdgeList.hpp"
+#include "neo/base/core/graph/EdgeList.hpp"
 #include "neo/base/ds/tree/HeavyLightDecomposition.hpp"
 #include "neo/base/ds/kd/KdDual.hpp"
 using namespace std;

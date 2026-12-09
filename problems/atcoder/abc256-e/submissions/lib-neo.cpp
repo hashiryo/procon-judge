@@ -5,7 +5,7 @@
 #include <iostream>
 #include <vector>
 #include "neo/algo/decide/graph/strongly_connected_components.hpp"
-#include "neo/base/ds/graph/EdgeList.hpp"
+#include "neo/base/core/graph/EdgeList.hpp"
 using namespace std;
 signed main() {
  cin.tie(0);

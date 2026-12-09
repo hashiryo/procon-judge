@@ -1,7 +1,7 @@
 #pragma once
 // NeoLibrary の neo/base/ds/seq/PackedSequence.hpp (葉に要素を詰めた永続の列の木) に、monoid::PolyHash61 を載せた提出。
 // コピー＆ペーストは split3 と merge で、部分列の大小は区間の積の二分探索 (lcp) で比べる。
-#include "neo/base/ds/range/segtree/PolyHash61.hpp"
+#include "neo/base/ds/string/PolyHash61.hpp"
 #include "neo/base/ds/seq/PackedSequence.hpp"
 
 namespace rope_compare {

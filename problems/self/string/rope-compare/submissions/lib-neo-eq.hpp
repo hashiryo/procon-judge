@@ -2,7 +2,7 @@
 // NeoLibrary の neo/base/ds/seq/PackedSequence.hpp (葉に要素を詰めた永続の列の木) に、monoid::PolyHash61 をそのまま載せた提出。
 // 値の型 T が == を持つので、薄い型をかぶせずに equal と compare が使える。切り捨ては truncate。
 // コピー＆ペーストは split3 と merge で、部分列の大小は区間の積の二分探索 (lcp) で比べる。
-#include "neo/base/ds/range/segtree/PolyHash61.hpp"
+#include "neo/base/ds/string/PolyHash61.hpp"
 #include "neo/base/ds/seq/PackedSequence.hpp"
 
 struct Solver {

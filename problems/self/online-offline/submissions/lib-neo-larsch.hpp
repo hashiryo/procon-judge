@@ -2,7 +2,7 @@
 // NeoLibrary の LARSCH (larsch_dp)。費用行列が Monge なので、行を 1 つずつ確定させながら
 // 最良の列を絞っていける。費用関数の評価は O(N log N) 回。
 #include "common.hpp"
-#include "neo/algo/optimize/monge/larsch.hpp"
+#include "neo/algo/optimize/monge/larsch_dp.hpp"
 
 struct Solver {
   int n;

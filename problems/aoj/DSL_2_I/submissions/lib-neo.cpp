@@ -1,7 +1,7 @@
 // 遅延伝搬のverify
 #include <iostream>
 #include "neo/base/ds/range/DynamicSegmentTree.hpp"
-#include "neo/base/ds/range/segtree/Assign.hpp"
+#include "neo/base/ds/range/segtree/assign.hpp"
 using namespace std;
 signed main() {
  cin.tie(0);

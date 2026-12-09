@@ -1,6 +1,6 @@
 #include <vector>
 #include "_shared/dyntree/io.hpp"
-#include "neo/base/ds/tree/AntiMonopolyTree.hpp"
+#include "neo/base/ds/tree/anti_monopoly_tree.hpp"
 
 int main() {
  FastIn in;

@@ -7,7 +7,7 @@
 #include "neo/algo/decide/graph/block_cut_tree.hpp"
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/base/core/nt/factorial.hpp"
-#include "neo/base/ds/graph/adjacency.hpp"
+#include "neo/base/core/graph/adjacency.hpp"
 using namespace std;
 signed main() {
  cin.tie(0);

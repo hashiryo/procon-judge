@@ -2,7 +2,7 @@
 // NeoLibrary の neo/base/ds/seq/PackedSequence.hpp (葉に要素を詰めた永続の列の木) に、葉へ文字を詰める形の
 // monoid::PolyHash61Char を載せた提出。部分列の大小は、区間を切り出して 2 本の木を同時に降りる lcp_descent で比べる。
 // コピー＆ペーストは split3 と merge で、切り捨ては truncate。葉の大きさは D = 8 (lcp が D = 32 より速い)。
-#include "neo/base/ds/range/segtree/PolyHash61.hpp"
+#include "neo/base/ds/string/PolyHash61.hpp"
 #include "neo/base/ds/seq/PackedSequence.hpp"
 
 struct Solver {

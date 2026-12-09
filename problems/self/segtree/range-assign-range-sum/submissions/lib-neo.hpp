@@ -1,6 +1,6 @@
 #pragma once
 #include "pj.hpp"
-#include "neo/base/ds/range/segtree/Assign.hpp"
+#include "neo/base/ds/range/segtree/assign.hpp"
 
 // NeoLibrary の SegmentTree に monoid::AssignSum<i64> を渡す。中身は子を 16 個持つ遅延セグ木。
 struct Solver {

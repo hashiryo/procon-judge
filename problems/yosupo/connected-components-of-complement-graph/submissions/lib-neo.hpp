@@ -1,7 +1,7 @@
 #pragma once
 #include "pj.hpp"
-#include "neo/base/ds/graph/EdgeList.hpp"
-#include "neo/base/ds/graph/adjacency.hpp"
+#include "neo/base/core/graph/EdgeList.hpp"
+#include "neo/base/core/graph/adjacency.hpp"
 // 補グラフの連結成分。元のグラフの隣接は NeoLibrary の adjacency_vertex (both) で組む。
 // 未訪問の頂点を双方向リストに持ち、幅優先の各頂点で元のグラフの隣を印してからリストを 1 回なめ、
 // 印の付いていない頂点を取る。取り出す回数は N 回、飛ばす回数は辺の本数の 2 倍までなので、

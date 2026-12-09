@@ -1,9 +1,9 @@
 #pragma once
-// NeoLibrary の sps::online_subset_zeta (neo/base/core/set_fps/relaxed.hpp) で解く。h[S] = phi(S, sum_{T ⊊ S} h[T]) の phi が
+// NeoLibrary の sps::online_subset_zeta (neo/base/core/set_fps/subset_relaxed.hpp) で解く。h[S] = phi(S, sum_{T ⊊ S} h[T]) の phi が
 // dp[S] = f(c_S) (1 + 和) で、答えは dp の合計。
 #include "pj.hpp"
 #include "neo/base/core/algebra/ZMod.hpp"
-#include "neo/base/core/set_fps/relaxed.hpp"
+#include "neo/base/core/set_fps/subset_relaxed.hpp"
 struct Solver {
  using Z= ZMod<1000000007>;
  int m;

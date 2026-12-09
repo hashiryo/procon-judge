@@ -7,7 +7,7 @@
 #include <utility>
 #include <vector>
 #include "neo/base/ds/graph/RangeToRangeGraph.hpp"
-#include "neo/base/ds/graph/adjacency.hpp"
+#include "neo/base/core/graph/adjacency.hpp"
 using namespace std;
 signed main() {
  cin.tie(0);

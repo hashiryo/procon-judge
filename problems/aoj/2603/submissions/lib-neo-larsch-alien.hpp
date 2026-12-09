@@ -1,6 +1,6 @@
 #pragma once
 #include "common.hpp"
-#include "neo/algo/optimize/monge/larsch.hpp"
+#include "neo/algo/optimize/monge/larsch_dp.hpp"
 #include "neo/algo/optimize/search/fibonacci_search.hpp"
 
 // 組の数の制約を罰金 p に置き換えて外し、p を凸性のある 1 変数として探索する
