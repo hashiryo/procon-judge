@@ -10,7 +10,7 @@ kind = "base"
 
 # 数列 a を連続する区間に分ける。区間 [i, j) の費用は (S_j - S_i - L)^2 (S は累積和、L は目標の和)。
 # 費用の和の最小を求める。dp[j] = min_{i<j} dp[i] + (S_j - S_i - L)^2 で、費用は Monge なので、
-# オンラインの Monge DP を解く LARSCH (neo/algo/optimize/monge/larsch.hpp) と、オンライン・
+# オンラインの Monge DP を解く LARSCH (neo/algo/optimize/monge/larsch_dp.hpp) と、オンライン・
 # オフライン変換 + 単調な行最小 (neo/base/engine/query/online_offline_dp.hpp) の両方で解ける。
 # 手書きの分割統治 (reference) と、枠組みに手書きの核を渡す形 (lib-neo-online-offline-hand) を
 # 並べ、枠組みそのものの値段と、核の口の値段を分けて見る。テストデータは自作する。

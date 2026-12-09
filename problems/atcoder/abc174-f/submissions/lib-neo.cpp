@@ -13,7 +13,7 @@ signed main() {
  while(Q--) {
   int l, r;
   cin >> l >> r, l--;
-  cout << dq.count(l, r) << '\n';
+  cout << dq.query(l, r) << '\n';
  }
  return 0;
 }

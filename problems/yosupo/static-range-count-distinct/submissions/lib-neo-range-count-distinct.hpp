@@ -6,5 +6,5 @@
 struct Solver {
  RangeCountDistinct rcd;
  explicit Solver(const vector<int>& a): rcd(a) {}
- int count_distinct(int l, int r) { return rcd.count(l, r); }
+ int count_distinct(int l, int r) { return rcd.query(l, r); }
 };
