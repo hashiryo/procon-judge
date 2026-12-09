@@ -4,7 +4,6 @@
 // 多変数は核の dft と idft を直接使う。3 本目の dft は 2026-11-28 にひねりの表の正規化を直した。
 #include <vector>
 #include "neo/base/core/algebra/ZMod.hpp"
-#include "neo/base/core/convolve/ntt.hpp"
 #include "neo/base/core/convolve/multivariate.hpp"
 #include "_shared/ntt/ntt_avx2_splat.hpp"
 

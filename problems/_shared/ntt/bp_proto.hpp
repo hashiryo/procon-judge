@@ -17,7 +17,7 @@
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/base/core/convolve/ntt.hpp"
 
-#if !defined(NEO_NTT_SCALAR) && (defined(__AVX2__) || defined(SIMDE_ENABLE_NATIVE_ALIASES))
+#if defined(NEO_SIMD)
 #define NEO_BP_SIMD 1
 #endif
 

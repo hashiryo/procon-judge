@@ -5,7 +5,7 @@
 //  口 4 (pruned の逆変換): 出力の bit b が立った位置を書かない逆変換 (idft_bit_clear)。
 //    合成の倍々の道の idft は、行の前半 (x <= mn) しか使わない (bit b = log2(歩幅/2) が 0 の列だけ)。
 // 並びと値の表現は核の dft / idft と同じ (4 進の桁の逆、入口で Montgomery、出口で戻す)。
-// AVX2 か SIMDe が無いときは、Ntt::idft を呼ぶだけの正しい版に落ちる。
+// NEO_SIMD はどのビルドでも立つので、Ntt::idft を呼ぶだけの正しい版には入らない。
 #include <algorithm>
 #include <cassert>
 #include <cstdint>
@@ -14,7 +14,7 @@
 #include "neo/base/core/convolve/ntt.hpp"
 #include "_shared/ntt/bp_proto.hpp"
 
-#if !defined(NEO_NTT_SCALAR) && (defined(__AVX2__) || defined(SIMDE_ENABLE_NATIVE_ALIASES))
+#if defined(NEO_SIMD)
 #define NEO_BP2_SIMD 1
 #endif
 
