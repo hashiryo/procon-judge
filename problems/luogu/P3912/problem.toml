@@ -1,0 +1,20 @@
+id = "luogu-P3912"
+title = "素数个数"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 256
+
+[harness]
+kind = "base"
+
+# 洛谷 P3912。1 <= N <= 10^8 で π(N) を出す。テストデータは自作 (公式のケースは
+# 公開されていない)。例は 10 で 4。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 10
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
