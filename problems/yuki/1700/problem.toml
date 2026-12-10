@@ -1,0 +1,18 @@
+id = "yuki-1700"
+title = "floor X"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# yukicoder 1700。1 <= T <= 10^4 件の N (1 <= N <= 10^18) を読み、各件の floor(sqrt(N)) を
+# 出す。テストデータは yukicoder の API から取る。
+[testdata]
+source = "yukicoder"
+name = "1700"
+
+[compare]
+kind = "tokens"
