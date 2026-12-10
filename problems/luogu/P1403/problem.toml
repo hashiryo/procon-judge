@@ -1,0 +1,20 @@
+id = "luogu-P1403"
+title = "[AHOI2005] 约数研究"
+
+[limits]
+tle_sec = 1.0
+mle_mb = 256
+
+[harness]
+kind = "base"
+
+# 洛谷 P1403。n <= 10^6 で、D(n) = Σ_{i<=n} d(i) を出す。テストデータは公式の範囲
+# (20% は n <= 5000) を真似て作る。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 10
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
