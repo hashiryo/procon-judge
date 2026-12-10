@@ -1,0 +1,18 @@
+id = "yuki-2940"
+title = "Sigma Sigma Div Floor Problem"
+
+[limits]
+tle_sec = 6.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# yukicoder 2940。N <= 1.2*10^6 で、Σ_{i<=N} Σ_{j<=i} ⌊i/j⌋ mod 998244353 を出す。
+# evil ケースは N <= 10^15。テストデータは yukicoder の API から取る。
+[testdata]
+source = "yukicoder"
+name = "2940"
+
+[compare]
+kind = "tokens"
