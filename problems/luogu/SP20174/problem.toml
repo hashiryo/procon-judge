@@ -1,0 +1,21 @@
+id = "luogu-SP20174"
+title = "Counting Divisors (cube)"
+
+[limits]
+tle_sec = 20.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# 洛谷 SP20174 は SPOJ DIVCNT3 の写し。テストデータは公式の 5 ファイルの T と N の上限を
+# 真似て作る (10^4 で T = 10^4、10^8/10^9/10^10/10^11 で T = 300/75/15/2)。
+# 答えは 64 bit に収まる。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 8
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
