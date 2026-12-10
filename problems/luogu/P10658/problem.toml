@@ -1,0 +1,24 @@
+id = "luogu-P10658"
+title = "长跑"
+
+# 問題は BZOJ 2959 (THU の合宿 2012-2013) の洛谷への写し。問題文は Hydro の写し
+# https://hydro.ac/p/bzoj-P2959 で読んだ (m <= 5n、n <= 1.5e5、値は 1e4 以下、最初は辺が無い)。
+[limits]
+tle_sec = 5.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# テストデータは自作する。参照実装は LCT と DSU で、辺を足す構造とは別に書いたもの。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 10
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
+
+[record]
+case_times = true
