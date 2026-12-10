@@ -1,0 +1,21 @@
+id = "luogu-P4195"
+title = "【模板】扩展 BSGS / exBSGS"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# 洛谷 P4195 (SPOJ3105 Mod の写し)。a^x ≡ b (mod p) の最小の非負の x を、複数ケースで出す。
+# p は合成数でもよい。1 <= a, p, b <= 10^9 で、0 0 0 で終わる。Σ sqrt(p) <= 5*10^6。
+# テストデータは自作。例は (5, 58, 33) で 9、(2, 4, 3) で No Solution。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 12
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
