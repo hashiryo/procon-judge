@@ -1,16 +1,20 @@
 id = "kattis-conquertheworld"
-title = "kattis-conquertheworld"
-url = "https://icpc.kattis.com/problems/conquertheworld"
+title = "Conquer The World"
+url = "https://open.kattis.com/problems/conquertheworld"
 
 [limits]
-tle_sec = 5.0
-mle_mb = 512
+tle_sec = 6.0
+mle_mb = 2048
 
 [harness]
 kind = "raw"
 
+# Kattis はテストケースを公開していないので、自作する (gen.py と、lib.cpp を固定した reference.cpp)。
 [testdata]
-source = "none"
+source = "local"
+count = 17
+generator = "gen.py"
+reference = "reference.cpp"
 
 [compare]
-kind = "exit_code"
+kind = "tokens"
