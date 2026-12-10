@@ -1,5 +1,5 @@
 id = "ojuz-APIO16_fireworks"
-title = "ojuz-APIO16_fireworks"
+title = "Fireworks"
 url = "https://oj.uz/problem/view/APIO16_fireworks"
 
 [limits]
@@ -9,8 +9,12 @@ mle_mb = 512
 [harness]
 kind = "raw"
 
+# oj.uz はテストケースを公開していないので、自作する (gen.py と、lib.cpp を固定した reference.cpp)。
 [testdata]
-source = "none"
+source = "local"
+count = 14
+generator = "gen.py"
+reference = "reference.cpp"
 
 [compare]
-kind = "exit_code"
+kind = "tokens"
