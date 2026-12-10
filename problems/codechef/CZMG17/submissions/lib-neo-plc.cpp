@@ -1,5 +1,6 @@
 // https://www.codechef.com/problems/CZMG17
 #include <sstream>
+#include <iostream>
 #include <string>
 #include <cassert>
 #include "neo/algo/optimize/slope/PiecewiseLinearConvex.hpp"
@@ -53,8 +54,11 @@ signed main(stringstream& scin, stringstream& scout) {
 }
 }
 signed main() {
- assert(test(TEST::main, "3\n2 3 2\n1 2 5\n2 3 1\n1 1\n", "14\n"));
-
- assert(test(TEST_conj::main, "3\n2 3 2\n1 2 5\n2 3 1\n1 1\n", "14\n"));
+ cin.tie(0);
+ ios::sync_with_stdio(false);
+ stringstream scin, scout;
+ scin << cin.rdbuf();
+ TEST::main(scin, scout);
+ cout << scout.str();
  return 0;
 }

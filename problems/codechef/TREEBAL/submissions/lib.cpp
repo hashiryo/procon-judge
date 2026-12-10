@@ -1,5 +1,6 @@
 // https://www.codechef.com/problems/TREEBAL
 #include <sstream>
+#include <iostream>
 #include <string>
 #include <cassert>
 #include "mylib/optimization/PiecewiseLinearConvex.hpp"
@@ -68,6 +69,11 @@ signed main(stringstream& scin, stringstream& scout) {
 }
 }
 signed main() {
- assert(test(TEST::main, "1\n5\n1 2 5 4\n1 3 15 15\n2 4 3 2\n2 5 5 1\n", "19\n5\n15\n10\n10\n"));
+ cin.tie(0);
+ ios::sync_with_stdio(false);
+ stringstream scin, scout;
+ scin << cin.rdbuf();
+ TEST::main(scin, scout);
+ cout << scout.str();
  return 0;
 }

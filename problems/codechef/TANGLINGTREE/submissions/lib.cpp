@@ -1,5 +1,6 @@
 // https://www.codechef.com/problems/TANGLINGTREE
 #include <sstream>
+#include <iostream>
 #include <string>
 #include <cassert>
 #include "mylib/optimization/PiecewiseLinearConvex.hpp"
@@ -52,25 +53,11 @@ signed main(stringstream& scin, stringstream& scout) {
 }
 }
 signed main() {
- assert(test(TEST::main,
-             "3\n"
-             "3\n"
-             "6 9 4\n"
-             "1 2 2\n"
-             "2 3 1\n"
-             "6\n"
-             "1 2 2 6 100 100\n"
-             "1 2 9\n"
-             "2 3 17\n"
-             "2 4 3\n"
-             "3 5 1\n"
-             "3 6 4\n"
-             "3\n"
-             "120734269 1000000000 1\n"
-             "1 2 300000000\n"
-             "2 3 300000000\n",
-             "16\n"
-             "527\n"
-             "300000000000000000\n"));
+ cin.tie(0);
+ ios::sync_with_stdio(false);
+ stringstream scin, scout;
+ scin << cin.rdbuf();
+ TEST::main(scin, scout);
+ cout << scout.str();
  return 0;
 }

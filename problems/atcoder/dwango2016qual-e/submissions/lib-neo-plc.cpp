@@ -1,5 +1,6 @@
 // https://atcoder.jp/contests/dwango2016-prelims/tasks/dwango2016qual_e
 #include <sstream>
+#include <iostream>
 #include <string>
 #include <cassert>
 #include "neo/algo/optimize/slope/PiecewiseLinearConvex.hpp"
@@ -41,12 +42,11 @@ signed main(stringstream& scin, stringstream& scout) {
 }
 }
 signed main() {
- assert(test(TEST::main, "5 10\n1 2\n1 4\n3 8\n4 7\n5 1\n", "9\n"));
- assert(test(TEST::main, "4 10\n1 4\n1 4\n2 1\n3 9\n", "3\n"));
- assert(test(TEST::main, "10 20\n2 15\n3 4\n3 14\n4 11\n6 0\n7 7\n8 8\n8 8\n8 12\n9 10\n", "33\n"));
-
- assert(test(TEST_conj::main, "5 10\n1 2\n1 4\n3 8\n4 7\n5 1\n", "9\n"));
- assert(test(TEST_conj::main, "4 10\n1 4\n1 4\n2 1\n3 9\n", "3\n"));
- assert(test(TEST_conj::main, "10 20\n2 15\n3 4\n3 14\n4 11\n6 0\n7 7\n8 8\n8 8\n8 12\n9 10\n", "33\n"));
+ cin.tie(0);
+ ios::sync_with_stdio(false);
+ stringstream scin, scout;
+ scin << cin.rdbuf();
+ TEST::main(scin, scout);
+ cout << scout.str();
  return 0;
 }

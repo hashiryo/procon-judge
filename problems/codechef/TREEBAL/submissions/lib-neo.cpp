@@ -3,6 +3,7 @@
 // (neo/base/ds/graph/) で、木の上の区分線形凸の DP を回す。今の Library の lib.cpp と同じ算法。
 // Neo の PLC は永続でないので、子の PLC は丸ごとコピーする。プールの管理は Neo の型に無いので呼ばない。
 #include <sstream>
+#include <iostream>
 #include <string>
 #include <cassert>
 #include "neo/algo/optimize/slope/PiecewiseLinearConvex.hpp"
@@ -72,6 +73,11 @@ signed main(stringstream& scin, stringstream& scout) {
 }
 }
 signed main() {
- assert(test(TEST::main, "1\n5\n1 2 5 4\n1 3 15 15\n2 4 3 2\n2 5 5 1\n", "19\n5\n15\n10\n10\n"));
+ cin.tie(0);
+ ios::sync_with_stdio(false);
+ stringstream scin, scout;
+ scin << cin.rdbuf();
+ TEST::main(scin, scout);
+ cout << scout.str();
  return 0;
 }

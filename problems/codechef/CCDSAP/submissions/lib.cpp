@@ -1,5 +1,6 @@
 // https://www.codechef.com/problems/CCDSAP
 #include <sstream>
+#include <iostream>
 #include <string>
 #include <cassert>
 #include "mylib/optimization/PiecewiseLinearConvex.hpp"
@@ -94,9 +95,11 @@ signed main(stringstream& scin, stringstream& scout) {
 }
 }
 signed main() {
- assert(test(TEST::main, "4\n3\n011\n5\n10111\n1\n1\n6\n000111\n", "1\nimpossible\n0\n3\n"));
-
- assert(test(TEST_conj::main, "4\n3\n011\n5\n10111\n1\n1\n6\n000111\n", "1\nimpossible\n0\n3\n"));
-
+ cin.tie(0);
+ ios::sync_with_stdio(false);
+ stringstream scin, scout;
+ scin << cin.rdbuf();
+ TEST::main(scin, scout);
+ cout << scout.str();
  return 0;
 }

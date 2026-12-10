@@ -1,5 +1,6 @@
 // https://icpc.kattis.com/problems/conquertheworld
 #include <sstream>
+#include <iostream>
 #include <string>
 #include <cassert>
 #include "neo/algo/optimize/slope/PiecewiseLinearConvex.hpp"
@@ -40,27 +41,11 @@ signed main(stringstream& scin, stringstream& scout) {
 }
 }
 signed main() {
- assert(test(TEST::main,
-             "3\n"
-             "1 2 5\n"
-             "3 1 5\n"
-             "2 1\n"
-             "5 0\n"
-             "1 3\n",
-             "15\n"));
- assert(test(TEST::main,
-             "6\n"
-             "1 2 2\n"
-             "1 3 5\n"
-             "1 4 1\n"
-             "2 5 5\n"
-             "2 6 1\n"
-             "0 0\n"
-             "1 0\n"
-             "2 1\n"
-             "2 1\n"
-             "0 1\n"
-             "0 1\n",
-             "9\n"));
+ cin.tie(0);
+ ios::sync_with_stdio(false);
+ stringstream scin, scout;
+ scin << cin.rdbuf();
+ TEST::main(scin, scout);
+ cout << scout.str();
  return 0;
 }

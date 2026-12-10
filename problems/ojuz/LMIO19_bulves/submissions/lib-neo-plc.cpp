@@ -1,5 +1,6 @@
 // https://oj.uz/problem/view/LMIO19_bulves
 #include <sstream>
+#include <iostream>
 #include <string>
 #include <cassert>
 #include "neo/algo/optimize/slope/PiecewiseLinearConvex.hpp"
@@ -43,11 +44,11 @@ signed main(stringstream& scin, stringstream& scout) {
 }
 }
 signed main() {
- assert(test(TEST::main, "6\n1 2\n0 0\n2 0\n0 0\n0 0\n0 1\n", "5\n"));
- assert(test(TEST::main, "7\n2 0\n2 0\n2 0\n0 5\n2 0\n2 0\n2 0\n", "6\n"));
-
- assert(test(TEST_conj::main, "6\n1 2\n0 0\n2 0\n0 0\n0 0\n0 1\n", "5\n"));
- assert(test(TEST_conj::main, "7\n2 0\n2 0\n2 0\n0 5\n2 0\n2 0\n2 0\n", "6\n"));
-
+ cin.tie(0);
+ ios::sync_with_stdio(false);
+ stringstream scin, scout;
+ scin << cin.rdbuf();
+ TEST::main(scin, scout);
+ cout << scout.str();
  return 0;
 }
