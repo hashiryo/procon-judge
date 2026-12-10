@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "generated_at": "2026-12-10T21:06:14Z",
- "judge_sha": "78cc792738e9780c4d1fdb109f4cbff2444d5e40",
+ "generated_at": "2026-12-10T21:39:58Z",
+ "judge_sha": "fa6a7d713a09f7269b2de686e6131c69fdf7fefb",
  "library_sha": "fa59e309a7bf26da7f2d33c7de54b9540b1e5f59",
  "library_shas": {
   "Library": "fa59e309a7bf26da7f2d33c7de54b9540b1e5f59",
@@ -100,6 +100,17 @@
    "failed_case": null
   },
   {
+   "problem": "loj-6235",
+   "submission": "submissions/lib-neo.hpp",
+   "headers": [
+    "neo/algo/count/nt/prime_pi.hpp"
+   ],
+   "status": "AC",
+   "case_count": 20,
+   "failed_cases": [],
+   "failed_case": null
+  },
+  {
    "problem": "luogu-P11278",
    "submission": "submissions/lib-GF2p64.cpp",
    "headers": [
@@ -107,6 +118,17 @@
    ],
    "status": "AC",
    "case_count": 13,
+   "failed_cases": [],
+   "failed_case": null
+  },
+  {
+   "problem": "luogu-P3912",
+   "submission": "submissions/lib-neo.hpp",
+   "headers": [
+    "neo/algo/count/nt/prime_pi.hpp"
+   ],
+   "status": "AC",
+   "case_count": 10,
    "failed_cases": [],
    "failed_case": null
   },
