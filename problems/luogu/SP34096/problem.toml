@@ -1,0 +1,21 @@
+id = "luogu-SP34096"
+title = "Counting Divisors (general)"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# 洛谷 SP34096 は SPOJ DIVCNTK の写し。テストデータは公式の 5 ファイルの T と n の上限を
+# 真似て作る (10^4 で T = 10^4、10^7/10^8/10^9/10^10 で T = 300/75/15/5)。
+# 答えは 2^64 の余りで、unsigned long long に収まる。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 8
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
