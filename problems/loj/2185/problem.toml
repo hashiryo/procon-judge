@@ -1,0 +1,18 @@
+id = "loj-2185"
+title = "「SDOI2015」约数个数和"
+
+[limits]
+tle_sec = 2.0
+mle_mb = 256
+
+[harness]
+kind = "base"
+
+# LOJ 2185。T <= 5*10^4、N, M <= 5*10^4 で、Σ_{i<=N} Σ_{j<=M} d(i j) を出す。
+# テストデータは LOJ の API から取る (公式の 10 ファイル)。
+[testdata]
+source = "loj"
+name = "2185"
+
+[compare]
+kind = "tokens"
