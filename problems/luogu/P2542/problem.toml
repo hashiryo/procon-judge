@@ -1,0 +1,25 @@
+id = "luogu-P2542"
+title = "[AHOI2005] 航线规划"
+url = "https://www.luogu.com.cn/problem/P2542"
+
+# 問題文は洛谷のページが 403 で読めないため、OI Wiki の LCT の章にある二辺連結成分の縮約の例題の
+# 記述で確かめた (n < 3e4、m < 1e5、q <= 4e4、任意の時点で連結)。制限時間とメモリはこのハーネスの値。
+[limits]
+tle_sec = 5.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# テストデータは自作する。参照実装は HLD と区間代入で、辺を足す構造とは別の解き方。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 12
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
+
+[record]
+case_times = true
