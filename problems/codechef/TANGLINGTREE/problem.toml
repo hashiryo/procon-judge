@@ -1,5 +1,5 @@
 id = "codechef-TANGLINGTREE"
-title = "codechef-TANGLINGTREE"
+title = "Tangling Tree"
 url = "https://www.codechef.com/problems/TANGLINGTREE"
 
 [limits]
@@ -9,8 +9,12 @@ mle_mb = 512
 [harness]
 kind = "raw"
 
+# CodeChef はテストケースを公開していないので、自作する (gen.py と、lib.cpp を固定した reference.cpp)。
 [testdata]
-source = "none"
+source = "local"
+count = 17
+generator = "gen.py"
+reference = "reference.cpp"
 
 [compare]
-kind = "exit_code"
+kind = "tokens"
