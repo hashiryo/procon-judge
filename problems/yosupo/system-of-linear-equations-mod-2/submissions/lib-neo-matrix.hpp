@@ -1,8 +1,8 @@
 #pragma once
-// NeoLibrary の Matrix<ZMod<2>> (neo/base/core/linalg/BitMatrix.hpp の bit の実装) と自由関数 solve_with_kernel。
+// NeoLibrary の Matrix<ZMod<2>> (neo/base/core/linalg/BitMatrix.hpp の bit の実装を、neo/base/core/linalg/gf2_matrix.hpp が受ける) と自由関数 solve_with_kernel。
 // 中は BitMatrix の solve_with_kernel で、核の基底は行に並ぶ。
 #include "../common.hpp"
-#include "neo/base/core/linalg/BitMatrix.hpp"
+#include "neo/base/core/linalg/gf2_matrix.hpp"
 inline vector<string> run(int, int m, const vector<string>& a, const vector<int>& b) {
  vector<ZMod<2>> bv(b.size());
  for(int i= 0; i < (int)b.size(); ++i) bv[i]= ZMod<2>(b[i]);

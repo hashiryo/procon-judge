@@ -1,6 +1,6 @@
 #pragma once
 // failtree5 の構築の作業の配列 (頂点の数の長さが 6 本) と DP の配列を、それぞれ 1 つの領域にまとめ、2 MB 以上なら Linux では huge page
-// を頼む (NeoLibrary の aho_corasick_internal::Zeroed)。文字の合計が 10^6 のケースでは、作業の配列が 20 MB ほどあり、4 KB のページを
+// を頼む (NeoLibrary の alloc_internal::RawRegion)。文字の合計が 10^6 のケースでは、作業の配列が 20 MB ほどあり、4 KB のページを
 // 初めて触る手間が EPYC 7763 で 1 枚 1.7 us かかる。以下は failtree5 の説明。
 //
 // failtree4 の R の足し上げで、suffix link の先が R の 1 つ前の頂点なら、足す値をメモリでなくレジスタで次へ渡すもの。a だけのパターンの
@@ -35,8 +35,8 @@ struct Solver {
     const int K = (int)ac.par.size();
     // 作業の配列。off は K + 1 個、ほかは K 個の int で、dead は K byte。どれも 0 で始まる。幅優先にたどったあと、off と kids の場所を
     // par と link に使い回す。aid1 は生きた状態の番号 + 1 (生きていなければ 0)。
-    aho_corasick_internal::Zeroed work(sizeof(int) * (7 * (size_t)K + 2) + (size_t)K);
-    int *off = static_cast<int *>(work.get()), *kids = off + K + 1, *bfs = kids + K, *idx = bfs + K, *dep = idx + K, *pos = dep + K,
+    alloc_internal::RawRegion<char, true> work(sizeof(int) * (7 * (size_t)K + 2) + (size_t)K);
+    int *off = reinterpret_cast<int *>(work.get()), *kids = off + K + 1, *bfs = kids + K, *idx = bfs + K, *dep = idx + K, *pos = dep + K,
         *aid1 = pos + K;
     unsigned char *dead = reinterpret_cast<unsigned char *>(aid1 + K);
     for (int v = 1; v < K; ++v) ++off[ac.par[v] + 1];
@@ -59,8 +59,8 @@ struct Solver {
       if (!dead[i] && aid1[par[i]]) aid1[i] = ++A;
     const int D = dep[K - 1];
     // 生きた状態の配列。P、L、adep は int、in は 1 byte、acc は u64、F と G は u32。
-    aho_corasick_internal::Zeroed live(29 * (size_t)A + 64);
-    u64 *acc = static_cast<u64 *>(live.get());
+    alloc_internal::RawRegion<char, true> live(29 * (size_t)A + 64);
+    u64 *acc = reinterpret_cast<u64 *>(live.get());
     u32 *F = reinterpret_cast<u32 *>(acc + A), *G = F + A;
     int *P = reinterpret_cast<int *>(G + A), *L = P + A, *adep = L + A;
     char *in = reinterpret_cast<char *>(adep + A);
