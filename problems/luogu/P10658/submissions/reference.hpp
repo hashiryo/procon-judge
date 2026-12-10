@@ -1,4 +1,4 @@
-// 期待出力を作る参照実装。submissions/lib-lct-dsu.hpp と同じ、LCT と DSU で道のブロックの和を答える実装。
+// 期待出力を作る参照実装。LCT と DSU で道のブロックの和を答える実装で、同じ中身の提出 lib-lct-dsu.hpp は 2026-12-11 に消した。
 // 新しい構造とは別に書いたもので、Library を include しない。
 #pragma once
 #include <algorithm>
