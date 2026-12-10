@@ -1,16 +1,21 @@
 id = "codechef-TREEBAL"
-title = "codechef-TREEBAL"
+title = "Tree Balancing"
 url = "https://www.codechef.com/problems/TREEBAL"
 
 [limits]
 tle_sec = 5.0
-mle_mb = 512
+mle_mb = 2048
 
 [harness]
 kind = "raw"
 
+# CodeChef はテストケースを公開していないので、自作する (gen.py と、lib.cpp を固定した reference.cpp)。
+# 変えたあとの辺の費用は 1 つに決まらないので、checker.cpp で見る。
 [testdata]
-source = "none"
+source = "local"
+count = 16
+generator = "gen.py"
+reference = "reference.cpp"
 
 [compare]
-kind = "exit_code"
+kind = "checker"
