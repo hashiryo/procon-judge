@@ -1,0 +1,20 @@
+id = "luogu-P3846"
+title = "【模板】BSGS / [TJOI2007] 可爱的质数"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 256
+
+[harness]
+kind = "base"
+
+# 洛谷 P3846。p は素数で、2 <= b < p < 2^31、1 <= n < p。b^l ≡ n (mod p) となる最小の
+# 非負の l を出す。解が無ければ "no solution"。テストデータは自作。例は 5 2 3 で 3。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 12
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
