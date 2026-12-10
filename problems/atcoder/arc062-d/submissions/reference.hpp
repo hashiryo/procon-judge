@@ -1,11 +1,10 @@
-// 期待出力を作る参照実装。submissions/lib.cpp を pj bundle で 1 ファイルに展開して固定したもの
+// 期待出力を作る参照実装。旧 submissions/lib.cpp を pj bundle で 1 ファイルに展開して固定したもの
 // (2026-09-27、Library ee5e64302)。Library を直しても変わらないので、直したあとの提出はこれと比べられる。
-// 小さい入力では brute.cpp と突き合わせてある (pj testdata crosscheck)。
-
-#if defined(__x86_64__) && defined(__GNUC__) && !defined(__clang__)
-#include <bits/allocator.h>
-#pragma GCC target("sse3,ssse3,sse4.1,sse4.2,popcnt,cx16,sahf,avx,avx2,bmi,bmi2,fma,f16c,lzcnt,movbe,pclmul,vpclmulqdq")
-#endif
+// 小さい入力では brute.hpp と突き合わせてある (pj testdata crosscheck)。
+// 2026-12-10 にハーネスの口 (Solver) に合わせて .hpp に直した。中の計算は変えていない。
+#pragma once
+#include <array>
+#include <vector>
 
 // https://atcoder.jp/contests/arc062/tasks/arc062_d
 #include <iostream>
@@ -285,48 +284,50 @@ Graph block_cut_tree(const CSRArray<int>& adj) {
 }
 Graph block_cut_tree(const Graph& g) { return block_cut_tree(g.adjacency_vertex(0)); }
 
+
 using namespace std;
-signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
+struct Solver {
  using Mint= ModInt<int(1e9 + 7)>;
- using F= FactorialPrecalculation<Mint>;
- int N, M, K;
- cin >> N >> M >> K;
- Graph g(N, M);
- for(int i= 0; i < M; ++i) cin >> g[i], --g[i];
- auto bct= block_cut_tree(g).adjacency_vertex(0);
- int n= bct.size();
- vector<int> es[n - N];
- for(int e= M; e--;) {
-  auto [s, d]= g[e];
-  int x;
-  for(int u: bct[s])
-   for(int v: bct[d])
-    if(u == v) x= u;
-  es[x - N].push_back(e);
+ int n, k;
+ Graph g;
+ Mint ans;
+ Solver(int n_, int k_, const std::vector<std::array<int, 2>> &edges): n(n_), k(k_), g(n_, edges.size()) {
+  for(std::size_t i= 0; i < edges.size(); ++i) g[i]= Edge(edges[i][0], edges[i][1]);
  }
- Mint ans= 1;
- for(int i= N; i < n; ++i) {
-  int m= bct[i].size();
-  if(m == 2) {
-   ans*= K;
-   continue;
+ void run() {
+  using F= FactorialPrecalculation<Mint>;
+  const auto bct= block_cut_tree(g).adjacency_vertex(0);
+  const int bn= bct.size();
+  std::vector<std::vector<int>> es(bn - n);
+  for(int e= (int)g.size(); e--;) {
+   auto [s, d]= g[e];
+   int x= -1;
+   for(int u: bct[s])
+    for(int v: bct[d])
+     if(u == v) x= u;
+   es[x - n].push_back(e);
   }
-  vector<int> deg(N);
-  for(int e: es[i - N]) {
-   auto [a, b]= g[e];
-   ++deg[a], ++deg[b];
+  ans= 1;
+  for(int i= n; i < bn; ++i) {
+   const int m= bct[i].size();
+   if(m == 2) {
+    ans*= k;
+    continue;
+   }
+   std::vector<int> deg(n);
+   for(int e: es[i - n]) {
+    auto [a, b]= g[e];
+    ++deg[a], ++deg[b];
+   }
+   bool is_cyc= true;
+   for(int u: bct[i]) is_cyc&= (deg[u] == 2);
+   if(is_cyc) {
+    Mint cnt= 0;
+    for(int j= 1; j <= m; ++j) cnt+= Mint(k).pow(gcd(m, j));
+    cnt/= m;
+    ans*= cnt;
+   } else ans*= F::nHr(k, (int)es[i - n].size());
   }
-  bool is_cyc= true;
-  for(int u: bct[i]) is_cyc&= (deg[u] == 2);
-  if(is_cyc) {
-   Mint cnt= 0;
-   for(int j= 1; j <= m; ++j) cnt+= Mint(K).pow(gcd(m, j));
-   cnt/= m;
-   ans*= cnt;
-  } else ans*= F::nHr(K, es[i - N].size());
  }
- cout << ans << '\n';
- return 0;
-}
+ long long answer() const { return ans.val(); }
+};
