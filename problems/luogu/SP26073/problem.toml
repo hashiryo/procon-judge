@@ -1,0 +1,20 @@
+id = "luogu-SP26073"
+title = "Counting Divisors"
+
+[limits]
+tle_sec = 15.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# 洛谷 SP26073 は SPOJ DIVCNT1 の写し。テストデータは公式の 6 ファイルの T と N の上限を
+# 真似て作る。答えは 2^64 を超えるので、ハーネスが 128 bit の十進で書く。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 9
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
