@@ -1,0 +1,18 @@
+id = "loj-6268"
+title = "分拆数"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 256
+
+[harness]
+kind = "base"
+
+# LOJ 6268。n (1 <= n <= 10^5) を読み、分割数 f(1), ..., f(n) を 998244353 で割った余りを
+# n 行で出す。テストデータは LOJ の API から取る (公式は 1 ファイルで n = 10^5)。
+[testdata]
+source = "loj"
+name = "6268"
+
+[compare]
+kind = "tokens"
