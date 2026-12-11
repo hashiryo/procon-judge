@@ -1,0 +1,20 @@
+id = "luogu-SP26017"
+title = "GCD OF MATRIX"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 256
+
+[harness]
+kind = "base"
+
+# 洛谷 SP26017 は SPOJ GCDMAT の写し。n×m の gcd(i, j) の行列に T 個の長方形の問いを読み、
+# 各和を 10^9+7 で割った余りを出す。T <= 500、n, m <= 5×10^4。テストデータは自作の 12 ケース。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 12
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
