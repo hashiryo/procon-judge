@@ -1,0 +1,20 @@
+id = "luogu-P2568"
+title = "GCD"
+
+[limits]
+tle_sec = 3.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# 洛谷 P2568 (bzoj2818 の写し)。1 <= n <= 10^7 で、gcd(x, y) が素数になる
+# 1 <= x, y <= n の組の個数を出す。テストデータは自作の 8 ケース。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 8
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
