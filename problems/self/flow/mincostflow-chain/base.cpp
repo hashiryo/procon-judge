@@ -44,6 +44,7 @@
 //                        (和が N 以上になるよう足す)、穴に入る費用は [0, W]。座標の順に並べた隣どうしを、両向きに容量 N、
 //                        費用は座標の差の辺でつなぐ。鼠は b = 1、穴 → t (容量 c_j、費用 w_j)、b_t = -N
 #include "pj.hpp"
+#include "pj_int128.hpp"
 #include <algorithm>
 #include <numeric>
 #include <string>
@@ -196,16 +197,6 @@ Graph snow(Rng &rng, int N, int M, i64 X, i64 W, i64 C) {
 }
 }  // namespace gen
 
-static string i128_to_string(__int128 v) {
-  if (v == 0) return "0";
-  const bool neg = v < 0;
-  unsigned __int128 x = neg ? -(unsigned __int128)v : (unsigned __int128)v;
-  string s;
-  while (x) s += char('0' + (int)(x % 10)), x /= 10;
-  if (neg) s += '-';
-  return string(s.rbegin(), s.rend());
-}
-
 // 提出の答えを確かめる。崩れていれば理由を返す。
 static string verify(const gen::Graph &g, const Solver &sol) {
   const auto &f = sol.flow();
@@ -260,7 +251,11 @@ signed main() {
 
   if (!sol.feasible()) printf("infeasible\n");
   else if (string why = verify(g, sol); !why.empty()) printf("invalid: %s\n", why.c_str());
-  else printf("%s\n", i128_to_string(sol.cost()).c_str());
+  else {
+    char buf[48], *e = put_i128(buf, sol.cost());
+    *e = '\0';
+    printf("%s\n", buf);
+  }
 
   report_metrics(
       (long long)chrono::duration_cast<chrono::nanoseconds>(t1 - t0).count());

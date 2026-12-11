@@ -15,21 +15,12 @@
 // 超えうる。答えは一意でないので判定はチェッカに任せる。構築と run を測る。b と edges は計測区間のあとまで
 // 生きているので、提出は参照を持ってよい。
 #include "pj.hpp"
+#include "pj_int128.hpp"
 
 #ifndef SUBMISSION_HPP
 #define SUBMISSION_HPP "submissions/lib-network-simplex.hpp"
 #endif
 #include SUBMISSION_HPP
-
-static string i128_to_string(__int128 v) {
-  if (v == 0) return "0";
-  const bool neg = v < 0;
-  unsigned __int128 x = neg ? -(unsigned __int128)v : (unsigned __int128)v;
-  string s;
-  while (x) s += char('0' + (int)(x % 10)), x /= 10;
-  if (neg) s += '-';
-  return string(s.rbegin(), s.rend());
-}
 
 signed main() {
   int n, m;
@@ -47,8 +38,9 @@ signed main() {
   if (!sol.feasible()) {
     out = "infeasible\n";
   } else {
-    out = i128_to_string(sol.cost());
-    out += '\n';
+    char buf[48], *p = put_i128(buf, sol.cost());
+    *p++ = '\n';
+    out.append(buf, p);
     for (i64 p : sol.potential()) out += to_string(p), out += '\n';
     for (i64 f : sol.flow()) out += to_string(f), out += '\n';
   }

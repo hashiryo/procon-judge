@@ -34,6 +34,7 @@
 //   path N C            長さ N の道、容量 [0, C]
 // どの族も、頂点の番号と辺の順を乱択で並べ替える。
 #include "pj.hpp"
+#include "pj_int128.hpp"
 #include <algorithm>
 #include <numeric>
 #include <string>
@@ -195,16 +196,6 @@ Graph path(Rng &rng, int N, i64 C) {
 }
 }  // namespace gen
 
-static string i128_to_string(__int128 v) {
-  if (v == 0) return "0";
-  const bool neg = v < 0;
-  unsigned __int128 x = neg ? -(unsigned __int128)v : (unsigned __int128)v;
-  string s;
-  while (x) s += char('0' + (int)(x % 10)), x /= 10;
-  if (neg) s += '-';
-  return string(s.rbegin(), s.rend());
-}
-
 // 提出の木を確かめ、全組の道の上の最小の和を S に入れる。崩れていれば理由を返す。
 static string verify(const gen::Graph &g, const vector<array<i64, 3>> &t, __int128 &S) {
   const int n = g.n;
@@ -306,7 +297,11 @@ signed main() {
 
   __int128 S = 0;
   if (string why = verify(g, sol.tree(), S); !why.empty()) printf("invalid: %s\n", why.c_str());
-  else printf("%s\n", i128_to_string(S).c_str());
+  else {
+    char buf[48], *e = put_i128(buf, S);
+    *e = '\0';
+    printf("%s\n", buf);
+  }
 
   report_metrics(
       (long long)chrono::duration_cast<chrono::nanoseconds>(t1 - t0).count());

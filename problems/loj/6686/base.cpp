@@ -10,9 +10,10 @@
 // sum_{i<=n} gcd(floor(cbrt(i)), i)。立方根が最大の区間は約数ごとに直接数え、
 // それより手前は乗法的関数の和に直す。前処理は common.hpp に置き、乗法的関数の
 // 和を Dirichlet 級数の積で出すか、素数冪の和からの乗法的関数の総和で出すかを
-// 比べる。n は long long を超えるので、文字列から 128 bit に直して渡す。
+// 比べる。n は long long を超えるので、pj_int128.hpp の read_u128 で 128 bit にして渡す。
 // テストデータは LOJ から手で取り込む (source = manual)。
 #include "pj.hpp"
+#include "pj_int128.hpp"
 
 #ifndef SUBMISSION_HPP
 #define SUBMISSION_HPP "submissions/lib-multiplicative-sum.hpp"
@@ -20,9 +21,7 @@
 #include SUBMISSION_HPP
 
 signed main() {
-  string s = read_token();
-  unsigned __int128 n = 0;
-  for (char c : s) n = n * 10 + (c - '0');
+  const unsigned __int128 n = read_u128();
 
   Solver sol(n);
 
