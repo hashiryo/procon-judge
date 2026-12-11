@@ -1,0 +1,18 @@
+id = "loj-124"
+title = "除数函数求和 1"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# LOJ 124。1 <= n, k <= 10^7 で、Σ_{i<=n} σ_k(i) (σ_k(i) = Σ_{d|i} d^k) を 10^9+7 で
+# 割った余りを出す。テストデータは LOJ の API から取る。
+[testdata]
+source = "loj"
+name = "124"
+
+[compare]
+kind = "tokens"
