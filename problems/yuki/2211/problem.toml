@@ -1,0 +1,19 @@
+id = "yuki-2211"
+title = "Frequency Table of GCD"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# yukicoder 2211。N, M <= 2×10^5 の整数列 A (1 <= A_i <= M) を読み、k = 1..M について、
+# gcd が k になる長さ 1 以上の部分列の個数を 998244353 で割った余りを出す。
+# テストデータは yukicoder の API から取る。
+[testdata]
+source = "yukicoder"
+name = "2211"
+
+[compare]
+kind = "tokens"
