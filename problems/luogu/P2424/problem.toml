@@ -1,0 +1,20 @@
+id = "luogu-P2424"
+title = "约数和"
+
+[limits]
+tle_sec = 1.0
+mle_mb = 128
+
+[harness]
+kind = "base"
+
+# 洛谷 P2424。1 <= X < Y <= 2×10^9 を 1 組読み、Σ_{i=X}^{Y} σ(i) を出す (1 ケース)。
+# テストデータは自作の 10 ケース。答えは 2^63 に収まる (Y = 2×10^9 で 3.3×10^18)。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 10
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
