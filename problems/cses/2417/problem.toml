@@ -1,0 +1,20 @@
+id = "cses-2417"
+title = "Counting Coprime Pairs"
+
+[limits]
+tle_sec = 2.0
+mle_mb = 256
+
+[harness]
+kind = "base"
+
+# CSES 2417。n <= 10^5、x_i <= 10^6 で、互いに素な (i, j) (i < j) の個数を出す。
+# テストデータは自作の 10 ケース。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 10
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
