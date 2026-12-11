@@ -2,7 +2,7 @@
 # /// script
 # requires-python = ">=3.12"
 # ///
-"""洛谷 P2303 ([SDOI2012] Longge 的问题) の入力を作る。seed を 1 つ受け取り、その番号のケースを stdout に出す。
+"""洛谷 P2303 ([SDOI2012] Longge の問題) の入力を作る。seed を 1 つ受け取り、その番号のケースを stdout に出す。
 
 seed 0 から 13 は本番のケース (1 行に n を 1 つ)。
 seed 0 は例 (6)。seed 1 は n = 1。seed 2 は n = 2。seed 3 は 2^32 - 1。
