@@ -1,0 +1,22 @@
+id = "spoj-AFS3"
+title = "Amazing Factor Sequence (hard)"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# SPOJ AFS3。S(N) = Σ_{i<=N} s1(i) を N < 2^63 で出す。公式は 6 つの入力ファイルごとに
+# T と N の上限が違う (T <= 10^5、ファイル 6 は T <= 2 で N < 2^63)。テストデータは自作の
+# 10 ケースで、6 つのファイルの上限を真似る。答えは 2^64 を超えるので、ハーネスが
+# 128 bit の十進で書く。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 10
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
