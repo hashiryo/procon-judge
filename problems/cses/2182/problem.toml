@@ -1,0 +1,21 @@
+id = "cses-2182"
+title = "Divisor Analysis"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 256
+
+[harness]
+kind = "base"
+
+# CSES 2182。素因数分解 N = x_1^{k_1} ... x_n^{k_n} を受け、N の約数の個数・総和・総積を
+# 10^9+7 で割った余りを出す。1 <= n <= 10^5、2 <= x_i <= 10^6 (相異なる素数)、k_i <= 10^9。
+# テストデータは自作の 12 ケース。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 12
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
