@@ -1,0 +1,20 @@
+id = "spoj-AFS"
+title = "Amazing Factor Sequence"
+
+[limits]
+tle_sec = 1.0
+mle_mb = 256
+
+[harness]
+kind = "base"
+
+# SPOJ AFS。a[n] = Σ_{k<=n} s1(k) (s1 は真の約数の和)。T <= 100、1 < N < 10^6。
+# テストデータは自作の 9 ケース (公式の上限 T <= 100、N < 10^6 まで使う)。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 9
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
