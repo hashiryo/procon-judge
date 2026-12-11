@@ -1,0 +1,20 @@
+id = "luogu-P2257"
+title = "YY的GCD"
+
+[limits]
+tle_sec = 6.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# 洛谷 P2257。T <= 10^4、N, M <= 10^7 で、gcd(x, y) が素数になる
+# 1 <= x <= N、1 <= y <= M の組の個数を出す。テストデータは自作の 10 ケース。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 10
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
