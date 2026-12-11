@@ -1,0 +1,20 @@
+id = "luogu-SP3871"
+title = "GCD Extreme"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# 洛谷 SP3871 は SPOJ GCDEX の写し。0 で終わる N < 10^6+1 を 2×10^4 行まで読み、
+# G(N) = Σ_{i<j<=N} gcd(i, j) を出す。テストデータは自作の 12 ケース。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 12
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
