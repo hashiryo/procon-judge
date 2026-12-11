@@ -1,0 +1,20 @@
+id = "luogu-P2303"
+title = "[SDOI2012] Longge 的问题"
+
+[limits]
+tle_sec = 2.0
+mle_mb = 256
+
+[harness]
+kind = "base"
+
+# 洛谷 P2303 ([SDOI2012] Longge 的问题)。1 <= n < 2^32 を 1 つ読み、Σ_{i=1}^{n} gcd(i, n) を出す。
+# テストデータは自作の 14 ケース。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 14
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
