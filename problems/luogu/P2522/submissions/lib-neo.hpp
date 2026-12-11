@@ -8,7 +8,7 @@
 #include "neo/base/core/nt/quotient.hpp"
 
 // NeoLibrary の mobius_table で μ の表を作る提出。累積和を取り、G(X, Y) =
-// Σ_{d <= min(X, Y)} μ(d) ⌊X/d⌋ ⌊Y/d⌋ を、quotient.hpp の enumerate_quotients(X, Y) が返す、
+// Σ_{d <= min(X, Y)} μ(d) ⌊X/d⌋ ⌊Y/d⌋ を、quotient.hpp の for_each_quotient(X, Y) が渡す、
 // ⌊X/d⌋ と ⌊Y/d⌋ が両方変わらない区間ごとにまとめる。
 // 各問の答えは G(⌊b/k⌋, ⌊d/k⌋) - G(⌊(a-1)/k⌋, ⌊d/k⌋) - G(⌊b/k⌋, ⌊(c-1)/k⌋) + G(⌊(a-1)/k⌋, ⌊(c-1)/k⌋)。
 namespace luogu_p2522_lib {
@@ -17,8 +17,9 @@ using i64 = long long;
 
 inline u64 coprime_pairs(u64 X, u64 Y, const std::vector<int> &M) {
   i64 ans = 0;
-  for (const auto &[qx, qy, l, r] : enumerate_quotients(X, Y))
+  for_each_quotient(X, Y, [&](u64 qx, u64 qy, u64 l, u64 r) {
     ans += (i64)(M[r] - M[l]) * (i64)(qx * qy);
+  });
   return (u64)ans;
 }
 }  // namespace luogu_p2522_lib
