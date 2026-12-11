@@ -1,0 +1,18 @@
+id = "loj-125"
+title = "除数函数求和 2"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 256
+
+[harness]
+kind = "base"
+
+# LOJ 125。1 <= n <= 10^9 で、Σ_{i<=n} (2σ_2(i) + 3σ_1(i) + 5σ_0(i)) を 998244353 で
+# 割った余りを出す。テストデータは LOJ の API から取る。
+[testdata]
+source = "loj"
+name = "125"
+
+[compare]
+kind = "tokens"
