@@ -1,0 +1,20 @@
+id = "luogu-P3768"
+title = "简单的数学题"
+
+[limits]
+tle_sec = 15.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# 洛谷 P3768。Σ_{i,j<=n} i j gcd(i,j) を p で割った余りを出す。p は 5×10^8 から
+# 1.1×10^9 の素数で、n <= 10^10。テストデータは自作の 15 ケース。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 15
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
