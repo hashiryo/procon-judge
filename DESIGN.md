@@ -158,6 +158,11 @@ id は `<出どころ>-<問題>` の形にします。出どころはテスト�
 | Luogu | `luogu-` | `luogu-P5055` |
 | QOJ | `qoj-` | `qoj-1846` |
 | HDU | `hdu-` | `hdu-6173` |
+| DMOJ | `dmoj-` | `dmoj-dmopc19c3p6` |
+| UOJ | `uoj-` | `uoj-80` |
+| POJ | `poj-` | `poj-2914` |
+| MofeCoder | `mofecoder-` | `mofecoder-monoxercon-202508-l` |
+| SPOJ | `spoj-` | `spoj-AFS3`（洛谷に写しのある問題は `luogu-SP26073` のように洛谷の id にする） |
 | 自作 | `self-` | `self-gf2-64-pow`、`self-warshall-floyd`、`self-constexpr-modint` |
 
 `pj problems import` はこの表のとおりに URL から id を作ります。yosupo と atcoder は URL の名前の `_` を `-` に、AOJ と yukicoder は判定サイトの id をそのまま使います。入出力を持たない自己検証のテスト (`STANDALONE`) は、普通のコメントに書いてある元の問題の URL から id を取り、無ければ自作の問題として `self-` にファイル名を続けた id にします。

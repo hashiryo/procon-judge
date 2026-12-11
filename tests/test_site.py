@@ -985,6 +985,8 @@ def test_origin_of_knows_the_manual_judges():
     assert site_build.origin_of("cf-1140-f") == "cf"
     assert site_build.origin_of("ojuz-APIO16_fireworks") == "ojuz"
     assert site_build.origin_of("luogu-P5055") == "luogu"
+    assert site_build.origin_of("spoj-AFS3") == "spoj"
+    assert site_build.origin_of("dmoj-dmopc19c3p6") == "dmoj"
     assert site_build.origin_of("mat-unit-test") == site_build.OWN_ORIGIN
 
 
