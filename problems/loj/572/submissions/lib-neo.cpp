@@ -9,7 +9,7 @@ signed main() {
  ios::sync_with_stdio(0);
  unsigned N, k;
  cin >> N >> k;
- auto pi= sums_of_powers_on_primes<unsigned>(N, 0)[0];
+ auto pi= power_sum_on_primes<unsigned>(N, 0);
  auto eq= enumerate_quotients(N);
  auto primes= enumerate_primes((unsigned)sqrt(N));
  CumSumQuotient<unsigned> f(N);

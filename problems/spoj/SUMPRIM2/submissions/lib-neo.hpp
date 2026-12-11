@@ -7,7 +7,7 @@
 #include "neo/algo/count/nt/sum_on_primes.hpp"
 #include "neo/base/core/nt/enumerate_primes.hpp"
 
-// NeoLibrary の sum_on_primes (sums_of_powers_on_primes、Lucy_Hedgehog の DP) で
+// NeoLibrary の sum_on_primes (power_sum_on_primes、Lucy_Hedgehog の DP) で
 // Σ_{p <= x} p を出し、漸近で当たりを付けて区間篩で詰める。区間篩の基底素数は
 // enumerate_primes (30 の車輪の篩) から取る。
 namespace sumprim2_neo {
@@ -18,8 +18,8 @@ using u128 = unsigned __int128;
 
 [[gnu::noinline]] inline u128 prime_sum(u64 n) {
   if (n < 1) return 0;
-  // D = 1 で、0 乗和 (π) の表も一緒に作られる。[1] だけを使う。
-  return sums_of_powers_on_primes<u128>(n, 1)[1].sum();
+  // 1 乗の和だけを作る。0 乗の和 (π) の表は作られない。
+  return power_sum_on_primes<u128>(n, 1).sum();
 }
 
 // A(x) = li(x^2) の漸近展開 (8 項) で A(x) <= S を満たす最大の x を二分探索で返す。

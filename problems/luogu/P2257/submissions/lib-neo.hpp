@@ -5,12 +5,13 @@
 
 #include "neo/base/core/nt/enumerate_primes.hpp"
 #include "neo/base/core/nt/multiplicative_table.hpp"
+#include "neo/base/core/nt/quotient.hpp"
 
 // NeoLibrary の mobius_table で μ の表を作る提出。f(e) = Σ_{p | e} μ(e/p) は、素数 p と
 // 倍数 e = m p について f(e) += μ(m) で作る。f は乗法的ではない (f(p) = 1、f(p^2) = -1、
 // f(p^e) = 0 (e >= 3) だが、f(12) = 1 で f(4) f(3) = -1 と合わない) ので、素数を並べて作る。
-// Σ_{p 素数} [gcd(x, y) = p] = Σ_e f(e) ⌊N/e⌋ ⌊M/e⌋ を、⌊N/e⌋ と ⌊M/e⌋ が
-// 両方変わらない区間ごとにまとめる。
+// Σ_{p 素数} [gcd(x, y) = p] = Σ_e f(e) ⌊N/e⌋ ⌊M/e⌋ を、quotient.hpp の
+// enumerate_quotients(N, M) が返す、⌊N/e⌋ と ⌊M/e⌋ が両方変わらない区間ごとにまとめる。
 inline std::vector<unsigned long long> run(const std::vector<unsigned long long> &ns,
                                            const std::vector<unsigned long long> &ms) {
   using u64 = unsigned long long;
@@ -27,13 +28,10 @@ inline std::vector<unsigned long long> run(const std::vector<unsigned long long>
 
   std::vector<u64> res(ns.size());
   for (std::size_t t = 0; t < ns.size(); ++t) {
-    const u64 N = ns[t], M = ms[t], lim = std::min(N, M);
+    const u64 N = ns[t], M = ms[t];
     i64 ans = 0;
-    for (u64 l = 1, r; l <= lim; l = r + 1) {
-      const u64 qn = N / l, qm = M / l;
-      r = std::min(N / qn, M / qm);
-      ans += (i64)(f[r] - f[l - 1]) * (i64)(qn * qm);
-    }
+    for (const auto &[qn, qm, l, r] : enumerate_quotients(N, M))
+      ans += (i64)(f[r] - f[l]) * (i64)(qn * qm);
     res[t] = (u64)ans;
   }
   return res;

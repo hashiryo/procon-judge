@@ -5,22 +5,20 @@
 #include <vector>
 
 #include "neo/base/core/nt/multiplicative_table.hpp"
+#include "neo/base/core/nt/quotient.hpp"
 
 // NeoLibrary の mobius_table で μ の表を作る提出。累積和を取り、G(X, Y) =
-// Σ_{d <= min(X, Y)} μ(d) ⌊X/d⌋ ⌊Y/d⌋ を、⌊X/d⌋ と ⌊Y/d⌋ が両方変わらない区間ごとにまとめる。
+// Σ_{d <= min(X, Y)} μ(d) ⌊X/d⌋ ⌊Y/d⌋ を、quotient.hpp の enumerate_quotients(X, Y) が返す、
+// ⌊X/d⌋ と ⌊Y/d⌋ が両方変わらない区間ごとにまとめる。
 // 各問の答えは G(⌊b/k⌋, ⌊d/k⌋) - G(⌊(a-1)/k⌋, ⌊d/k⌋) - G(⌊b/k⌋, ⌊(c-1)/k⌋) + G(⌊(a-1)/k⌋, ⌊(c-1)/k⌋)。
 namespace luogu_p2522_lib {
 using u64 = unsigned long long;
 using i64 = long long;
 
 inline u64 coprime_pairs(u64 X, u64 Y, const std::vector<int> &M) {
-  const u64 lim = X < Y ? X : Y;
   i64 ans = 0;
-  for (u64 l = 1, r; l <= lim; l = r + 1) {
-    const u64 qx = X / l, qy = Y / l;
-    r = std::min(X / qx, Y / qy);
-    ans += (i64)(M[r] - M[l - 1]) * (i64)(qx * qy);
-  }
+  for (const auto &[qx, qy, l, r] : enumerate_quotients(X, Y))
+    ans += (i64)(M[r] - M[l]) * (i64)(qx * qy);
   return (u64)ans;
 }
 }  // namespace luogu_p2522_lib
