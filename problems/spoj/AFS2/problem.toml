@@ -1,0 +1,21 @@
+id = "spoj-AFS2"
+title = "Amazing Factor Sequence (medium)"
+
+[limits]
+tle_sec = 6.4
+mle_mb = 256
+
+[harness]
+kind = "base"
+
+# SPOJ AFS2。a[n] = Σ_{k<=n} s1(k) を T < 101 個の n < 12148001999 で出す。答えは 2^64 を
+# 超える (n = 12148001998 で 1.2×10^20) ので、ハーネスが 128 bit の十進で書く。
+# テストデータは自作の 9 ケース (公式の上限まで使う)。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 9
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
