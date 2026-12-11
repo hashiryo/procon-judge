@@ -1,0 +1,37 @@
+// https://atcoder.jp/contests/abc331/tasks/abc331_f
+// 1 文字の書き換えと部分文字列の回文判定。
+// 前向きと後ろ向きの多項式ハッシュを SegmentTree に載せ、範囲 [L, R) の前半 [L, L + len/2) の前向きのハッシュと、後半 [R - len/2, R) の後ろ向きのハッシュを比べる。
+// モノイドは、体 GF(2^64) の版 (problems/_shared/hashlazy/PolyHash61Gf2.hpp) で、基数は RollingHashGf2 と同じ乱択の値。
+// 写し元の lib-neo.cpp から include と型の名前だけを替えたもの。
+#include <iostream>
+#include <string>
+#include "neo/base/ds/range/SegmentTree.hpp"
+#include "_shared/hashlazy/PolyHash61Gf2.hpp"
+using namespace std;
+signed main() {
+ cin.tie(0);
+ ios::sync_with_stdio(0);
+ int n, q;
+ cin >> n >> q;
+ string s;
+ cin >> s;
+ SegmentTree<monoid::PolyHash61Gf2> seg(n, [&](int i) { return monoid::PolyHash61Gf2::from_char(s[i]); });
+ string out;
+ out.reserve(q * 4);
+ for(int i= 0; i < q; ++i) {
+  int t;
+  cin >> t;
+  if(t == 1) {
+   int x;
+   char c;
+   cin >> x >> c;
+   seg.set(x - 1, monoid::PolyHash61Gf2::from_char(c));
+  } else {
+   int l, r;
+   cin >> l >> r;
+   const int L= l - 1, R= r, half= (R - L) / 2;
+   out+= seg.prod(L, L + half).h == seg.prod(R - half, R).hr ? "Yes\n" : "No\n";
+  }
+ }
+ fwrite(out.data(), 1, out.size(), stdout);
+}
