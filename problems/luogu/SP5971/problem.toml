@@ -1,0 +1,20 @@
+id = "luogu-SP5971"
+title = "LCM Sum"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# 洛谷 SP5971 は SPOJ LCMSUM の写し。T <= 3×10^5 個の n <= 10^6 を読み、
+# Σ_{i=1}^{n} lcm(i, n) を出す。テストデータは自作の 12 ケース。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 12
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
