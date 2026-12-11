@@ -1,0 +1,18 @@
+id = "yuki-3688"
+title = "LCM Sum"
+
+[limits]
+tle_sec = 6.0
+mle_mb = 1024
+
+[harness]
+kind = "base"
+
+# yukicoder 3688。N, M <= 3×10^7 で、1 <= a <= N、1 <= b <= M のすべての組の lcm(a, b) の
+# 総和を 998244353 で割った余りを出す。テストデータは yukicoder の API から取る。
+[testdata]
+source = "yukicoder"
+name = "3688"
+
+[compare]
+kind = "tokens"
