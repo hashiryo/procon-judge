@@ -1,0 +1,23 @@
+id = "luogu-SP19985"
+title = "GCD Extreme (hard)"
+
+[limits]
+tle_sec = 20.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# 洛谷 SP19985 は SPOJ GCDEX2 の写し。T (<= 10^4) 個の N (<= 235711131719) を読み、
+# G(N) = Σ_{1 <= i < j <= N} gcd(i, j) を 2^64 で割った余りを出す。
+# テストデータは自作の 10 ケースで、公式の 7 つの入力ファイルの T と N の上限を真似る。
+# G(N) = Σ_{d} d (Φ(N/d) - 1) で、Φ は L = 2×10^7 まで篩い、その先は商の列の上で
+# メモしながら求める。答えは 2^64 で割った余りなので 64 bit で書ける。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 10
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
