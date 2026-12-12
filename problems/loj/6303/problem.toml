@@ -1,0 +1,19 @@
+id = "loj-6303"
+title = "水题"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 256
+
+[harness]
+kind = "base"
+
+# LOJ 6303。入力は個数を持たず、1 行に 1 組の n, k が入力の終わりまで並ぶ
+# (組数 <= 200、1 <= n <= 5×10^18、1 < k <= 10^13)。k^x が n! を割り切る最大の
+# 非負整数 x を出す。テストデータは LOJ の API から取る。
+[testdata]
+source = "loj"
+name = "6303"
+
+[compare]
+kind = "tokens"
