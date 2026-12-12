@@ -1,0 +1,26 @@
+id = "luogu-P5494"
+title = "【模板】线段树分裂"
+url = "https://www.luogu.com.cn/problem/P5494"
+
+# 問題文は Hydro の写し https://hydro.ac/p/luogu-P5494 で読んだ。値が 1..n の多重集合が 1 つあり、
+# 5 種類の操作をする: 値の範囲を新しい多重集合へ移す、2 つの多重集合を併合する、値の個数を足す、
+# 範囲の個数を数える、k 番目に小さい値を答える。1 <= n, m <= 2e5、個数は long long で持つ。
+# テストケースは公開されていないので自作する。答えは 1 つに決まるので tokens で比べる。
+[limits]
+tle_sec = 10.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 12
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
+
+[record]
+case_times = true
