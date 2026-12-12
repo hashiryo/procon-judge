@@ -1,0 +1,19 @@
+id = "yuki-3022"
+title = "一元一次式 mod 1000000000"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# yukicoder 3022。T (1 <= T <= 10^5) 件の (N, M) (1 <= N, M <= 10^18) を読み、
+# N k + M ≡ 0 (mod 10^9) を満たす最小の正整数 k を出す。無ければ -1。
+# テストデータは yukicoder の API から取る。
+[testdata]
+source = "yukicoder"
+name = "3022"
+
+[compare]
+kind = "tokens"
