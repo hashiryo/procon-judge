@@ -1,0 +1,21 @@
+id = "luogu-P4777"
+title = "【模板】扩展中国剩余定理（EXCRT）"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# 洛谷 P4777。n (1 <= n <= 10^5) 本の合同式 x ≡ b_i (mod a_i) を読み、最小の非負解を出す。
+# 1 <= a_i <= 10^12、0 <= b_i <= 10^12 で、すべての法の最小公倍数は 10^18 以下、解は必ずある。
+# テストデータは自作の 10 ケース。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 10
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
