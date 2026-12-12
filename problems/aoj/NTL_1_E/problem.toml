@@ -1,0 +1,19 @@
+id = "aoj-NTL_1_E"
+title = "Extended Euclid Algorithm"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# AOJ NTL_1_E。a, b (1 <= a, b <= 10^9) を 1 組読み、a x + b y = gcd(a, b) の
+# 整数解のうち |x| + |y| が最小のものを出す (最小が複数あるときは x <= y)。
+# テストデータは AOJ の judgedat から取る。例は (4, 12) で「1 0」、(3, 8) で「3 -1」。
+[testdata]
+source = "aoj"
+name = "NTL_1_E"
+
+[compare]
+kind = "tokens"
