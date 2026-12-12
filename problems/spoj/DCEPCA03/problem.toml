@@ -1,0 +1,20 @@
+id = "spoj-DCEPCA03"
+title = "Totient Extreme"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# SPOJ DCEPCA03。T (<= 50) 個の N (<= 10^4) を読み、H = (Σ_{i<=N} φ(i))^2 を出す。
+# テストデータは自作の 10 ケース。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 10
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
