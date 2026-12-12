@@ -139,7 +139,7 @@ inline long long ns_fold= 0, ns_extend= 0, ns_concat= 0, ns_split= 0, ns_lcp= 0,
 inline long long make_run_calls= 0, make_block_calls= 0, new_nodes= 0, intern_probes= 0;
 inline long long fold_calls= 0, fold_tokens= 0, fold_blocks= 0, layer_calls= 0, extend_iters= 0;
 inline long long window_tokens= 0, ns_cursor= 0, ns_boundary= 0, cursor_calls= 0, cursor_pushes= 0, takes= 0, peeks= 0;
-inline long long cmp_calls=0, expand_calls=0, descend_calls=0, skip_steps=0;
+inline long long cmp_calls=0, expand_calls=0, descend_calls=0, iter_calls=0, skip_steps=0;
 struct Timer {
  long long &acc;
 #ifdef DYNASTR_PROF_NOTIME
@@ -727,8 +727,8 @@ inline int stack_need(int h1, int h2) {
 }
 
 // 位置 pos までの降下。node の展開の pos 以降を左から右の順に out に積み、pos の文字を first に入れる。
-inline void descend(const std::vector<Node> &nd, const std::vector<int> &kids, int node, int lvl, int pos, Seg2 *out,
-                    int &cnt, unsigned char &first) {
+inline void descend(const std::vector<Node> &nd, const std::vector<int> &kids, const std::vector<int> &pref, int node,
+                    int lvl, int pos, Seg2 *out, int &cnt, unsigned char &first) {
  DPROF(++prof::descend_calls;)
  if(pos <= 0) {
   out[cnt++]= {node, lvl, 1};
@@ -737,12 +737,6 @@ inline void descend(const std::vector<Node> &nd, const std::vector<int> &kids, i
  }
  const Node &u= nd[node];
  if(lvl > u.height) lvl= u.height;
- if(pos >= u.len) {
-  // 空の残り (呼ばれないはず)。
-  out[cnt++]= {node, lvl, 1};
-  first= nd[node].first;
-  return;
- }
  if(u.type == 1) {
   const int w= nd[u.a].len;
   const int t= pos / w, r= pos % w;
@@ -751,16 +745,16 @@ inline void descend(const std::vector<Node> &nd, const std::vector<int> &kids, i
    first= nd[u.a].first;
    return;
   }
-  descend(nd, kids, u.a, lvl - 1, r, out, cnt, first);
+  descend(nd, kids, pref, u.a, lvl - 1, r, out, cnt, first);
   if(u.cnt - t - 1 > 0) out[cnt++]= {u.a, lvl - 1, u.cnt - t - 1};
   return;
  }
  if(u.type == 2) {
-  const int *pf= &sig_table().kid_pref[u.a];
+  const int *pf= &pref[u.a];
   int j= 0;
   while(pos >= pf[j]) ++j;
   const int acc= j == 0 ? 0 : pf[j - 1];
-  descend(nd, kids, kids[u.a + j], lvl - 1, pos - acc, out, cnt, first);
+  descend(nd, kids, pref, kids[u.a + j], lvl - 1, pos - acc, out, cnt, first);
   for(int i = j + 1; i < u.cnt; ++i) out[cnt++]= {kids[u.a + i], lvl - 1, 1};
   return;
  }
@@ -768,13 +762,13 @@ inline void descend(const std::vector<Node> &nd, const std::vector<int> &kids, i
 }
 
 // [pos1, pos1 + lim) と [pos2, pos2 + lim) の LCP。返り値は lim 以下。
-inline int lcp_core(const std::vector<Node> &nd, const std::vector<int> &kids, int root1, int pos1, int root2, int pos2,
-                    int lim, Seg2 *x, Seg2 *y) {
+inline int lcp_core(const std::vector<Node> &nd, const std::vector<int> &kids, const std::vector<int> &pref, int root1,
+                    int pos1, int root2, int pos2, int lim, Seg2 *x, Seg2 *y) {
  DPROF(prof::Timer _t(prof::ns_lcp);)
  int nx= 0, ny= 0;
  unsigned char f1= 0, f2= 0;
- descend(nd, kids, root1, nd[root1].height, pos1, x, nx, f1);
- descend(nd, kids, root2, nd[root2].height, pos2, y, ny, f2);
+ descend(nd, kids, pref, root1, nd[root1].height, pos1, x, nx, f1);
+ descend(nd, kids, pref, root2, nd[root2].height, pos2, y, ny, f2);
  std::reverse(x, x + nx);
  std::reverse(y, y + ny);
  if(f1 != f2) return 0;
@@ -811,20 +805,21 @@ inline int lcp_core(const std::vector<Node> &nd, const std::vector<int> &kids, i
 }
 
 // [pos1, pos1 + l1) と [pos2, pos2 + l2) の大小。前が小さければ -1、等しければ 0、大きければ 1。
-inline int compare_core(const std::vector<Node> &nd, const std::vector<int> &kids, int root1, int pos1, int l1, int root2,
-                        int pos2, int l2, Seg2 *x, Seg2 *y) {
+inline int compare_core(const std::vector<Node> &nd, const std::vector<int> &kids, const std::vector<int> &pref, int root1,
+                        int pos1, int l1, int root2, int pos2, int l2, Seg2 *x, Seg2 *y) {
  DPROF(prof::Timer _t(prof::ns_lcp); ++prof::cmp_calls;)
  const int m= std::min(l1, l2);
  if(m == 0) return (l1 > l2) - (l1 < l2);
  int nx= 0, ny= 0;
  unsigned char f1= 0, f2= 0;
- descend(nd, kids, root1, nd[root1].height, pos1, x, nx, f1);
- descend(nd, kids, root2, nd[root2].height, pos2, y, ny, f2);
+ descend(nd, kids, pref, root1, nd[root1].height, pos1, x, nx, f1);
+ descend(nd, kids, pref, root2, nd[root2].height, pos2, y, ny, f2);
  std::reverse(x, x + nx);
  std::reverse(y, y + ny);
  if(f1 != f2) return f1 < f2 ? -1 : 1;
  int matched= 0;
  for(;;) {
+  DPROF(++prof::iter_calls;)
   if(!nx || !ny) break;
   if(same_sig(x[nx - 1].s, y[ny - 1].s)) {
    Seg2 &a= x[nx - 1];
@@ -856,7 +851,7 @@ inline int compare_core(const std::vector<Node> &nd, const std::vector<int> &kid
  return nx == 0 ? (ny == 0 ? 0 : -1) : 1;
 }
 
-inline constexpr int STACK_CAP= 1024;
+inline constexpr int STACK_CAP= 16384;
 
 inline int lcp_range(int root1, int pos1, int root2, int pos2, int lim) {
  if(lim <= 0) return 0;
@@ -864,10 +859,10 @@ inline int lcp_range(int root1, int pos1, int root2, int pos2, int lim) {
  const int need= stack_need(tb.node[root1].height, tb.node[root2].height);
  if(need <= STACK_CAP) {
   Seg2 x[STACK_CAP], y[STACK_CAP];
-  return lcp_core(tb.node, tb.kids, root1, pos1, root2, pos2, lim, x, y);
+  return lcp_core(tb.node, tb.kids, tb.kid_pref, root1, pos1, root2, pos2, lim, x, y);
  }
  std::vector<Seg2> x(need), y(need);
- return lcp_core(tb.node, tb.kids, root1, pos1, root2, pos2, lim, x.data(), y.data());
+ return lcp_core(tb.node, tb.kids, tb.kid_pref, root1, pos1, root2, pos2, lim, x.data(), y.data());
 }
 
 inline int compare_range(int root1, int pos1, int l1, int root2, int pos2, int l2) {
@@ -877,10 +872,10 @@ inline int compare_range(int root1, int pos1, int l1, int root2, int pos2, int l
  const int need= stack_need(tb.node[root1].height, tb.node[root2].height);
  if(need <= STACK_CAP) {
   Seg2 x[STACK_CAP], y[STACK_CAP];
-  return compare_core(tb.node, tb.kids, root1, pos1, l1, root2, pos2, l2, x, y);
+  return compare_core(tb.node, tb.kids, tb.kid_pref, root1, pos1, l1, root2, pos2, l2, x, y);
  }
  std::vector<Seg2> x(need), y(need);
- return compare_core(tb.node, tb.kids, root1, pos1, l1, root2, pos2, l2, x.data(), y.data());
+ return compare_core(tb.node, tb.kids, tb.kid_pref, root1, pos1, l1, root2, pos2, l2, x.data(), y.data());
 }
 
 // ──── 連結と分割 ────
