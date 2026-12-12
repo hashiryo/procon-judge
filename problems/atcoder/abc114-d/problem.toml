@@ -1,0 +1,21 @@
+id = "atcoder-abc114-d"
+title = "D - 756"
+url = "https://atcoder.jp/contests/abc114/tasks/abc114_d"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 1024
+
+[harness]
+kind = "base"
+
+# ABC 114 D。N (1 <= N <= 100) を読み、N! の約数のうち約数をちょうど 75 個持つもの (七五数) の
+# 個数を出す。テストデータは自作の 14 ケース (gen.py と、愚直解 brute.hpp)。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 14
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
