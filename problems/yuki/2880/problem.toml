@@ -1,0 +1,18 @@
+id = "yuki-2880"
+title = "Max Sigma Mod"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# yukicoder 2880。1 <= n, m <= 2×10^5 で、max_{1 <= x <= n} Σ_{i=1}^{m} (x mod i) を出す。
+# テストデータは yukicoder の API から取る。
+[testdata]
+source = "yukicoder"
+name = "2880"
+
+[compare]
+kind = "tokens"
