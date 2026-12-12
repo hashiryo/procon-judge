@@ -1,0 +1,19 @@
+id = "yuki-1666"
+title = "累乗数"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# yukicoder 1666。T (<= 500) 個の K (1 <= K <= 10^9) を読み、K 番目に小さい累乗数
+# a^b (a >= 1、b >= 2) を出す。1 は 1^b として 1 番目に数える。テストデータは yukicoder の
+# API から取る。例は 1 から 10 で、1、4、8、9、16、25、27、32、36、49。
+[testdata]
+source = "yukicoder"
+name = "1666"
+
+[compare]
+kind = "tokens"
