@@ -1,0 +1,21 @@
+id = "luogu-P3383"
+title = "【模板】线性筛素数"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# 洛谷 P3383 (Hydro の写し)。n (= 10^8) と q (<= 10^6) 個の k を読み、小さい方から
+# k 番目の素数を出す。k 番目の素数が n を超えないことが保証されている。
+# テストデータは自作の 10 ケース。例は n = 100、k = 1..5 で 2 3 5 7 11。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 10
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
