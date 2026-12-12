@@ -1,0 +1,26 @@
+id = "luogu-P4314"
+title = "CPU 监控"
+url = "https://www.luogu.com.cn/problem/P4314"
+
+# 問題文は Hydro の写し https://hydro.ac/p/luogu-P4314 で読んだ。長さ n の列 (使用率) に 4 種類の操作:
+# Q l r (今の最大)、A l r (これまでの最大)、P l r z (区間加算)、C l r z (区間代入)。
+# 操作のたびに履歴 B_i を B_i = max(B_i, A_i) にする。n, m <= 1e5、値は 32 bit の符号つき整数に収まる。
+# テストケースは公開されていないので自作する。
+[limits]
+tle_sec = 10.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 12
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
+
+[record]
+case_times = true
