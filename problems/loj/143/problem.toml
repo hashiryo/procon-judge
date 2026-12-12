@@ -1,0 +1,19 @@
+id = "loj-143"
+title = "质数判定"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# LOJ 143。1 行に 1 個の x (行数 <= 10^5、1 <= x <= 10^18) が入力の終わりまで並ぶ。
+# 各 x が素数なら Y、そうでなければ N を出す。テストデータは LOJ の API から取る
+# (18 ケースで、全素数、Carmichael 数、底 2 の強い擬素数の組など)。
+[testdata]
+source = "loj"
+name = "143"
+
+[compare]
+kind = "tokens"
