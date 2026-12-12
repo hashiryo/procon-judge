@@ -1,0 +1,19 @@
+id = "aoj-0009"
+title = "Prime Number"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# AOJ 0009。n の列 (1 <= n <= 999999、30 個以下、個数は与えられずファイルの
+# 終わりまで) を読み、n 以下の素数の個数を n の順に出す。テストデータは AOJ の
+# judgedat から取る。例は 10、3、11 で 4、2、5。
+[testdata]
+source = "aoj"
+name = "0009"
+
+[compare]
+kind = "tokens"
