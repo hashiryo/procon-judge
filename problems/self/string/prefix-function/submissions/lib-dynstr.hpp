@@ -8,6 +8,7 @@
 #include <utility>
 #include <vector>
 #include "pj.hpp"
+#define DYNASTR_PRIORITY_SALT 2
 #include "_shared/dynstr/SignatureString.hpp"
 
 struct Solver {

@@ -1,6 +1,8 @@
 #pragma once
 // 署名の DAG で表した永続の文字列 SignatureString。静的な構築に加えて、連結と分割を持つ。
 // 口は NeoLibrary の PersistentString に寄せてある (substr、insert、erase、両端の追加と削除、truncate)。
+// 研究用の試作で、NeoLibrary には採らない (2026-12-12 に本人が決めた)。
+// 経緯と測った値は algo-notes の notes/string-library-design.md の「段 A の結果」から「速さを詰めた回の結果」までにある。
 //
 // 作り (試作 neo-dynstr3):
 // - 文字 0〜255 は署名 1〜256 へ固定する。それ以外の署名は、run (子, 回数) と塊 (子の列) から作る。

@@ -3,6 +3,7 @@
 // ローリングハッシュを自分で持たない書き比べになる。lib-neo-pstr.hpp と同じ書き方で、型だけを SignatureString に替えてある。
 #include <string>
 #include "pj.hpp"
+#define DYNASTR_PRIORITY_SALT 2
 #include "_shared/dynstr/SignatureString.hpp"
 
 struct Solver {
