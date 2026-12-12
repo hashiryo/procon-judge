@@ -1,0 +1,22 @@
+id = "atcoder-abc156-d"
+title = "D - Bouquet"
+url = "https://atcoder.jp/contests/abc156/tasks/abc156_d"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 1024
+
+[harness]
+kind = "base"
+
+# ABC 156 D。n (2 <= n <= 10^9)、a、b (1 <= a < b <= min(n, 2*10^5)) を読み、
+# 1 本以上で本数が a でも b でもない花束の種類数 2^n - 1 - C(n, a) - C(n, b) を
+# 10^9+7 で割った余りを出す。テストデータは自作の 14 ケース (gen.py と、愚直解 brute.hpp)。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 14
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
