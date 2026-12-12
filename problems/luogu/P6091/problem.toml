@@ -1,0 +1,23 @@
+id = "luogu-P6091"
+title = "【模板】原根"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# Hydro の写しの P6091。T (<= 10) 組の (n, d) (2 <= n <= 10^6、1 <= d <= 200) を読み、
+# 各件について原始根の個数 c と、昇順の原始根 g_1, ..., g_c のうち g_d, g_{2d}, ... を出す。
+# d 個おきに取ったものが 0 個でも、2 行目 (空行) を出す。出力する整数の合計は 10^5 まで。
+# テストデータは自作の 12 ケース (公式のケースは公開されていない)。例は (2,1)、(4,1)、
+# (25,2)、(36,1)、(9,6)、(18,1) で、1/1、1/3、8/3 12 17 23、0/空、2/空、2/5 11。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 12
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
