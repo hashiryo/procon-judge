@@ -1,0 +1,21 @@
+id = "cses-3355"
+title = "Sum of Four Squares"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# CSES 3355。t (1 <= t <= 1000) 個の n (0 <= n <= 10^7、n の合計 <= 10^7) を読み、
+# n = a^2 + b^2 + c^2 + d^2 を満たす非負整数の組を 1 つずつ出す。組は 1 つに決まらないので、
+# checker.cpp が 4 数の平方の和を確かめる。テストデータは自作の 14 ケース。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 14
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "checker"
