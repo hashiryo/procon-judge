@@ -1,0 +1,21 @@
+id = "spoj-KPRIMES2"
+title = "Finding the Kth Prime (Hard)"
+
+[limits]
+tle_sec = 20.0
+mle_mb = 1536
+
+[harness]
+kind = "base"
+
+# SPOJ KPRIMES2。Q (= 10^5) 個の k (1 <= k <= 5×10^7) を読み、k 番目の素数を出す。
+# 50,000,000 番目の素数は 982451653 なので、10^9 の手前までの篩が要る。メモリの上限は
+# もとの問題と同じ 1536 MB にする。テストデータは自作の 10 ケース。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 10
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
