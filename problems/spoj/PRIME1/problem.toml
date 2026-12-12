@@ -1,0 +1,21 @@
+id = "spoj-PRIME1"
+title = "Prime Generator"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# SPOJ PRIME1。t (<= 10) 組の (m, n) (1 <= m <= n <= 10^9、n - m <= 10^5) を読み、
+# 各組の [m, n] の素数を出す。テストデータは自作の 10 ケース。例は (1, 10) と (3, 5) で
+# 2 3 5 7 と 3 5。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 10
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
