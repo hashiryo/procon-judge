@@ -1,0 +1,19 @@
+id = "yuki-109"
+title = "N! mod M"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# yukicoder 109。T (1 <= T <= 100) 組の (N, M) (1 <= M <= 10^9、
+# max(0, M - 10^5) <= N <= 10^9) を読み、N! mod M を出す。M は合成数でもよい。
+# テストデータは yukicoder の API から取る。
+[testdata]
+source = "yukicoder"
+name = "109"
+
+[compare]
+kind = "tokens"
