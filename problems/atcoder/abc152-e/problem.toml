@@ -1,0 +1,22 @@
+id = "atcoder-abc152-e"
+title = "E - Flatten"
+url = "https://atcoder.jp/contests/abc152/tasks/abc152_e"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 1024
+
+[harness]
+kind = "base"
+
+# ABC 152 E。N (1 <= N <= 10^4) と A_1 ... A_N (1 <= A_i <= 10^6) を読み、
+# A_i B_i がすべて等しくなる正整数 B の和の最小値を 10^9+7 で割った余りを出す。
+# テストデータは自作の 16 ケース (gen.py と、愚直解 brute.hpp)。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 16
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
