@@ -1,0 +1,19 @@
+id = "loj-181"
+title = "二项式系数"
+
+[limits]
+tle_sec = 20.0
+mle_mb = 1024
+
+[harness]
+kind = "base"
+
+# LOJ 181。T (1 <= T <= 2*10^5) と法 M (M = Π p_i^{e_i} < 10^9、Σ p_i^{e_i} <= 10^6) を読み、
+# T 行の (n, m) (0 <= m <= n <= 10^18) に C(n, m) mod M を出す。
+# テストデータは LOJ の API から取る (7 ケース、T = 2*10^5)。
+[testdata]
+source = "loj"
+name = "181"
+
+[compare]
+kind = "tokens"
