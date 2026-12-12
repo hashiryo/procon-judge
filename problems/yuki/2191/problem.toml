@@ -1,0 +1,19 @@
+id = "yuki-2191"
+title = "一元二次式 mod 奇素数"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# yukicoder 2191。奇素数 P (P < 10^9) を 1 つ読み、K = (P - 1) / 2 として
+# n^2 + 3n + K^2 + 4K + 2 ≡ 0 (mod P) に整数解 n があるかを YES / NO で出す。
+# テストデータは yukicoder の API から取る。例は 3 で NO、5 で NO、7 で YES。
+[testdata]
+source = "yukicoder"
+name = "2191"
+
+[compare]
+kind = "tokens"
