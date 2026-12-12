@@ -1,0 +1,22 @@
+id = "spoj-TDPRIMES"
+title = "Printing some primes"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# SPOJ TDPRIMES。元の問題は入力なしで、10^8 未満の素数を 1 個目、101 個目、…と
+# 100 個おきに出す。ハーネスは入力の n を受け取り、n 未満の素数を 100 個おきに出す。
+# 本番のケースは n = 10^8。出力が多いので、答えの列を返してハーネスが書く。
+# テストデータは自作の 10 ケース。例は n = 10^8 で 2, 547, 1229, ..., 99998953。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 10
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
