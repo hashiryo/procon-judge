@@ -1,0 +1,30 @@
+id = "luogu-P3206"
+title = "[HNOI2010] 城市建设"
+url = "https://www.luogu.com.cn/problem/P3206"
+
+# 問題文は Hydro の写し https://hydro.ac/p/luogu-P3206 で読んだ。n 個の都市と m 本の道の候補 (両端 x_i, y_i と
+# 建設費 z_i)、q 個の通知 (k d) を受け、通知のたびに道 k の建設費を d に替えて、全都市を結ぶ建設費の和の最小を
+# 出す。1 <= n <= 2 * 10^4、1 <= m, q <= 5 * 10^4、0 <= z_i <= 5 * 10^7。もとの制限は 3 秒、500 MB。
+# 重みの変更は、提出の側で「古い版の辺を消して新しい版の辺を足す」に直す。テストデータは、道の両端の組を
+# 重複させず、全域木を含めて作る (どの時点でも全都市がつながる)。
+[limits]
+tle_sec = 10.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# 洛谷はテストケースを公開していないので自作する (gen.py と submissions/reference.hpp)。
+# 問題文の例、n = 1、n = 2、制約いっぱいの乱択 2 つ、星、重みの種類が少ない形、重みが増えるだけ、
+# 減るだけ、同じ道を何度も書き換える形、鎖の道だけを書き換える形、頂点 300 の完全グラフを並べる。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 12
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
+
+[record]
+case_times = true
