@@ -1,0 +1,23 @@
+id = "atcoder-abc206-e"
+title = "E - Divide Both"
+url = "https://atcoder.jp/contests/abc206/tasks/abc206_e"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 1024
+
+[harness]
+kind = "base"
+
+# ABC 206 E。L、R (1 <= L <= R <= 10^6) を読み、L <= x, y <= R で
+# gcd(x, y) != 1、x/gcd(x, y) != 1、y/gcd(x, y) != 1 を満たす組 (x, y) の個数を出す。
+# 答えは 2^64 未満 (最大で 3.9*10^11 ほど)。テストデータは自作の 14 ケース
+# (gen.py と、愚直解 brute.hpp)。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 14
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
