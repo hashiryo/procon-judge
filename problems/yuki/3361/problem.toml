@@ -1,0 +1,19 @@
+id = "yuki-3361"
+title = "２解間格子点"
+
+[limits]
+tle_sec = 2.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# yukicoder 3361。A, B, C (1 <= |A| <= 10^6、|B|, |C| <= 10^6、B^2 - 4AC > 0) を
+# 1 組読み、A x^2 + B x + C = 0 の 2 実解 α < β の間にある整数 n (α < n < β) の
+# 個数を出す。テストデータは yukicoder の API から取る。
+[testdata]
+source = "yukicoder"
+name = "3361"
+
+[compare]
+kind = "tokens"
