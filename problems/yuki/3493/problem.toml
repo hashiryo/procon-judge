@@ -1,0 +1,19 @@
+id = "yuki-3493"
+title = "等比数列の和の素因数"
+
+[limits]
+tle_sec = 2.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# yukicoder 3493。N (0 <= N <= 10^18) と素数 P (2 <= P <= 10^18) を 1 組読み、
+# Σ_{i=0}^N n^i が P で割り切れる正整数 n があるかを Yes / No で出す。
+# テストデータは yukicoder の API から取る。
+[testdata]
+source = "yukicoder"
+name = "3493"
+
+[compare]
+kind = "tokens"
