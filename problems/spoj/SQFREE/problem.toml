@@ -1,0 +1,21 @@
+id = "spoj-SQFREE"
+title = "Square-free integers"
+
+[limits]
+tle_sec = 20.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# SPOJ SQFREE。T (<= 100) 個の n (<= 10^14) を読み、n 以下の無平方数の個数を出す。
+# テストデータは自作の 10 ケース。NeoLibrary の squarefree_count は 1 問ごとに μ を
+# 篩い直すので、T = 100 の最重ケースは手元の M2 で 4 秒ほどかかる。制限は 20 秒にする。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 10
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
