@@ -1,0 +1,22 @@
+id = "luogu-P5491"
+title = "【模板】二次剩余"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# Hydro の写しの P5491。T (<= 10^4) 組の (N, p) (0 <= N, p <= 10^9 + 9、p は奇素数) を
+# 読み、x^2 ≡ N (mod p) の解を昇順に出す。解が無ければ Hola!。テストデータは自作の
+# 12 ケース (公式のケースは公開されていない)。例は (5, 1000000009)、(4, 1000000009)、
+# (0, 19260817) で、383008016 616991993、2 1000000007、0。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 12
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
