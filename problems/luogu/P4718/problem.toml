@@ -1,0 +1,22 @@
+id = "luogu-P4718"
+title = "【模板】Pollard-Rho"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# Hydro の写しの P4718。T (<= 350) 個の n (2 <= n <= 10^18) を読み、素数なら Prime、
+# そうでなければ最大の素因数を出す。テストデータは自作の 12 ケース (公式のケースは公開
+# されていない)。例は 2、13、134、8897、1234567654321、10^12 で、
+# Prime、Prime、67、41、4649、5。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 12
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
