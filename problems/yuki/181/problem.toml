@@ -1,0 +1,19 @@
+id = "yuki-181"
+title = "A↑↑N mod M"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# yukicoder 181。A (1 <= A <= 10^9)、N (0 <= N <= 10^9)、M (1 <= M <= 2000) を 1 組読み、
+# A↑↑N (A↑↑0 = 1、A↑↑N = A^(A↑↑(N-1))) を M で割った余りを出す。テストデータは
+# yukicoder の API から取る。
+[testdata]
+source = "yukicoder"
+name = "181"
+
+[compare]
+kind = "tokens"
