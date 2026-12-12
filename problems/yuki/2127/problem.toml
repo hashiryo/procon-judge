@@ -1,0 +1,18 @@
+id = "yuki-2127"
+title = "Mod, Sum, Sum, Mod"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# yukicoder 2127。1 <= n, m <= 10^9 で、Σ_{i=1}^{n} Σ_{j=1}^{m} (i mod j) を 998244353 で
+# 割った余りを出す。テストデータは yukicoder の API から取る。
+[testdata]
+source = "yukicoder"
+name = "2127"
+
+[compare]
+kind = "tokens"
