@@ -837,7 +837,7 @@ inline int concat_roots(int ra, int rb) {
     for(;;) {
      const int wasA= covA, wasB= covB;
      if(!extend_right(w, covB, rb, lenB, l)) {
-      initB*= 2, restart= true;
+      initB= initB > (1 << 20) ? (1 << 20) : initB * 2, restart= true;
       break;
      }
      int next_right_token= -1;
@@ -846,7 +846,7 @@ inline int concat_roots(int ra, int rb) {
       if(fetch_right_run(rb, l, covB, rc)) next_right_token= tb.rle_token(rc.s, rc.m, l + 1);
      }
      if(!extend_left(w, covA, ra, lenA, l, next_right_token)) {
-      initA*= 2, restart= true;
+      initA= initA > (1 << 20) ? (1 << 20) : initA * 2, restart= true;
       break;
      }
      if(covA == wasA && covB == wasB) break;
@@ -860,7 +860,7 @@ inline int concat_roots(int ra, int rb) {
      if(covB < lenB) {
       const int was= covB;
       if(!extend_right(w, covB, rb, lenB, l, true)) {
-       initB*= 2, restart= true;
+       initB= initB > (1 << 20) ? (1 << 20) : initB * 2, restart= true;
        break;
       }
       grew|= covB != was;
@@ -868,7 +868,7 @@ inline int concat_roots(int ra, int rb) {
      if(covA < lenA) {
       const int was= covA;
       if(!extend_left(w, covA, ra, lenA, l, -1, true)) {
-       initA*= 2, restart= true;
+       initA= initA > (1 << 20) ? (1 << 20) : initA * 2, restart= true;
        break;
       }
       grew|= covA != was;
@@ -901,12 +901,12 @@ inline int build_prefix(int root, int k) {
    while(cov < k) {
     const int pos= k - cov;
     if(!layer_boundary(root, l, pos)) {
-     init*= 2, restart= true;
+     init= init > (1 << 20) ? (1 << 20) : init * 2, restart= true;
      break;
     }
     LPair tp;
     if(!fetch_left_run(root, l, pos, tp)) {
-     init*= 2, restart= true;
+     init= init > (1 << 20) ? (1 << 20) : init * 2, restart= true;
      break;
     }
     if(tp.s == w[0].s) {
@@ -926,12 +926,12 @@ inline int build_prefix(int root, int k) {
     if(cov >= k) break;  // 来ないはず
     const int pos= k - cov;
     if(!layer_boundary(root, l, pos)) {
-     init*= 2, restart= true;
+     init= init > (1 << 20) ? (1 << 20) : init * 2, restart= true;
      break;
     }
     LPair ctp;
     if(!fetch_left_run(root, l, pos, ctp)) {
-     init*= 2, restart= true;
+     init= init > (1 << 20) ? (1 << 20) : init * 2, restart= true;
      break;
     }
     lp_push_front(w, ctp), cov+= lp_len(ctp);
@@ -984,12 +984,12 @@ inline int build_suffix(int root, int k) {
    while(cov < lenS) {
     const int pos= k + cov;
     if(!layer_boundary(root, l, pos)) {
-     init*= 2, restart= true;
+     init= init > (1 << 20) ? (1 << 20) : init * 2, restart= true;
      break;
     }
     LPair tq;
     if(!fetch_right_run(root, l, pos, tq)) {
-     init*= 2, restart= true;
+     init= init > (1 << 20) ? (1 << 20) : init * 2, restart= true;
      break;
     }
     if(tq.s == w.back().s) {
@@ -1010,12 +1010,12 @@ inline int build_suffix(int root, int k) {
     if(cov >= lenS) break;  // 来ないはず
     const int pos= k + cov;
     if(!layer_boundary(root, l, pos)) {
-     init*= 2, restart= true;
+     init= init > (1 << 20) ? (1 << 20) : init * 2, restart= true;
      break;
     }
     LPair ctq;
     if(!fetch_right_run(root, l, pos, ctq)) {
-     init*= 2, restart= true;
+     init= init > (1 << 20) ? (1 << 20) : init * 2, restart= true;
      break;
     }
     lp_push_back(w, ctq), cov+= lp_len(ctq);
