@@ -1,0 +1,28 @@
+id = "cf-342-e"
+title = "Xenia and Tree"
+url = "https://codeforces.com/problemset/problem/342/E"
+
+# 問題文は Codeforces のページが開けないので、Hydro の写し https://hydro.ac/p/codeforces-P342E で読んだ。
+# n 頂点 (2 <= n <= 10^5、1 始まり) の木と m 個 (1 <= m <= 10^5) の操作を受ける。t = 1 は青い頂点 v を赤く塗る。
+# t = 2 は v から一番近い赤い頂点までの距離を出す。最初は頂点 1 だけが赤い。もとの制限は 5 秒、256 MB。
+[limits]
+tle_sec = 10.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# Codeforces はテストケースを公開していないので自作する (gen.py と submissions/reference.hpp)。
+# 問題の例、n = 1 と 2、n = m = 10^5 の道・星・乱択木・深い木・完全二分木・毛虫、塗るだけ、問いだけ、
+# 最初の 1 頂点だけが赤いときの問いを並べる。
+[testdata]
+source = "local"
+count = 14
+generator = "gen.py"
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
+
+[record]
+case_times = true
