@@ -1,0 +1,18 @@
+id = "loj-164"
+title = "高精度除法"
+
+[limits]
+tle_sec = 20.0
+mle_mb = 1024
+
+[harness]
+kind = "base"
+
+# LOJ 164。1 <= b <= a < 10^100000 の 2 数を 10 進の文字列で 2 行に読み、floor(a / b) を出す。
+# テストデータは LOJ の API から取る (公式の 8 サブタスク 80 ケース)。
+[testdata]
+source = "loj"
+name = "164"
+
+[compare]
+kind = "tokens"
