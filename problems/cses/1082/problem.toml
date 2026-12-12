@@ -1,0 +1,20 @@
+id = "cses-1082"
+title = "Sum of Divisors"
+
+[limits]
+tle_sec = 2.0
+mle_mb = 256
+
+[harness]
+kind = "base"
+
+# CSES 1082。1 <= n <= 10^12 で、Σ_{i=1}^{n} σ(i) を 10^9+7 で割った余りを出す。
+# テストデータは自作の 10 ケース。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 10
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
