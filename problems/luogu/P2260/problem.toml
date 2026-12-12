@@ -1,0 +1,20 @@
+id = "luogu-P2260"
+title = "[清华集训 2012] 模积和"
+
+[limits]
+tle_sec = 2.0
+mle_mb = 256
+
+[harness]
+kind = "base"
+
+# Hydro の写しの P2260。1 <= n, m <= 10^9 で、Σ_{i=1}^{n} Σ_{j=1}^{m} (n mod i)(m mod j) (i != j) を
+# 19940417 で割った余りを出す。テストデータは自作の 10 ケース。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 10
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
