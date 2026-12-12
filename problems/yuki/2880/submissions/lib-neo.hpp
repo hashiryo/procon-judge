@@ -1,22 +1,24 @@
 #pragma once
-#include "neo/base/core/nt/quotient.hpp"
+#include <algorithm>
+#include <cstddef>
+#include <vector>
 
-// NeoLibrary の quotient.hpp の for_each_quotient(x) を使う提出。x = 1..n のそれぞれで
-//   f(x) = Σ_{i=1}^{m} (x mod i) = m x - Σ_{i=1}^{L} i ⌊x/i⌋,  L = min(x, m)
-// を出し、最大を取る。⌊x/i⌋ が変わらない区間ごとに Σ i をまとめる。i > L の項は
-// (x mod i) = x として m x の側に入っている。
+#include "neo/base/core/nt/divisor_transform.hpp"
+
+// NeoLibrary の divisor_zeta を使う提出。D(k) = Σ_{d | k, d <= m} d は、a[d] = d (d <= m)、
+// それ以外 0 の配列に divisor_zeta (g(n) = Σ_{d|n} a(d)) を掛けると作れる。f(x) = Σ_{i=1}^{m} (x mod i)
+// は、i が x + 1 を割るときだけ 1 歩の増分が 1 から 2 - i に変わるので、
+//   f(1) = m - 1,  f(x+1) = f(x) + m - D(x+1)
+// で x = 1..n のすべてが出る。その最大を返す。手間は O(n log log n)。
 inline unsigned long long run(unsigned long long n, unsigned long long m) {
   using u64 = unsigned long long;
-  u64 best = 0;
-  for (u64 x = 1; x <= n; ++x) {
-    const u64 L = x < m ? x : m;
-    u64 s = 0;  // Σ_{i<=L} i ⌊x/i⌋
-    for_each_quotient(x, [&](u64 q, u64 l, u64 r) {
-      const u64 hi = r < L ? r : L;  // 区間 (l, r] を i <= L で切る
-      if (l >= hi) return;
-      s += q * ((l + 1 + hi) * (hi - l) / 2);
-    });
-    const u64 f = m * x - s;
+  std::vector<u64> a(n + 1, 0);
+  const u64 lim = std::min(n, m);
+  for (u64 d = 1; d <= lim; ++d) a[d] = d;
+  divisor_zeta(a);
+  u64 f = m - 1, best = f;  // f(1) = m - 1
+  for (u64 x = 2; x <= n; ++x) {
+    f += m - a[x];
     if (f > best) best = f;
   }
   return best;
