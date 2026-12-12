@@ -1,6 +1,7 @@
 #pragma once
-// NeoLibrary の OfflineDynamicMinimumSpanningForest で解く。重みの変更を「古い版の辺を cut して、
-// 新しい版の辺を link する」に直し、通知のたびに query を積んでから solve で答えを受ける。
+// NeoLibrary の OfflineDynamicMinimumSpanningForest で解く。道ごとに今の版の辺の番号を持ち、重みの変更を
+// 「今の版を cut(id) で消して、新しい版を link する」に直し、通知のたびに query を積んでから solve で答えを受ける。
+// 平行辺があっても、消す版が辺の番号で決まる。
 #include <array>
 #include <cstddef>
 #include <vector>
@@ -16,11 +17,12 @@ struct Solver {
   }
   std::vector<long long> run(const std::vector<std::array<long long, 2>>& ops) {
     OfflineDynamicMinimumSpanningForest<int> f(n);
-    for (std::size_t i = 0; i < eu.size(); ++i) f.link(eu[i], ev[i], ew[i]);
+    std::vector<int> cur(eu.size());
+    for (std::size_t i = 0; i < eu.size(); ++i) cur[i] = f.link(eu[i], ev[i], ew[i]);
     for (const auto& e : ops) {
       const int k = int(e[0]);
-      f.cut(eu[k], ev[k]);
-      f.link(eu[k], ev[k], int(e[1]));
+      f.cut(cur[k]);
+      cur[k] = f.link(eu[k], ev[k], int(e[1]));
       f.query();
     }
     return f.solve();
