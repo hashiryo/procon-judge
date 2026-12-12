@@ -1,0 +1,18 @@
+id = "yuki-2362"
+title = "Inversion Number of Mod of Linear"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# yukicoder 2362。T <= 10^4 件の (N, M, X, Y) を読み、A_i = (i X + Y) mod M (i = 0..N-1) の
+# 転倒数を出す。1 <= N, M <= 10^9、0 <= X, Y < M。テストデータは yukicoder の API から取る。
+[testdata]
+source = "yukicoder"
+name = "2362"
+
+[compare]
+kind = "tokens"
