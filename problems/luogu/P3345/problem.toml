@@ -1,0 +1,29 @@
+id = "luogu-P3345"
+title = "[ZJOI2015] 幻想乡战略游戏"
+url = "https://www.luogu.com.cn/problem/P3345"
+
+# 問題文は Hydro の写し https://hydro.ac/p/luogu-P3345 で読んだ。n 頂点 (1 <= n <= 10^5、1 始まり) の
+# 重みつきの木 (1 <= c <= 10^3) と、Q 個 (1 <= Q <= 10^5) の操作を受ける。各操作 u e は頂点 u の兵力を
+# e だけ増やす (0 <= |e| <= 10^3、負なら減らす。兵力はどの時点でも 0 以上)。操作のたびに、供給所を 1 つ
+# 選んで Σ d_v dist(u, v) を最小にしたときの値を答える。どの頂点の次数も 20 以下。もとの制限は 6 秒、250 MiB。
+[limits]
+tle_sec = 10.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# 洛谷はテストケースを公開していないので自作する (gen.py と submissions/reference.hpp)。問題の例、n = 1 と 2、
+# 星、n = Q = 10^5 の道・乱択木・完全二分木・深い乱択木・毛虫・19 分木、重み 10^3 の道、道の番号の付け替え、
+# 兵力を 1 頂点に集める形を並べる。
+[testdata]
+source = "local"
+count = 14
+generator = "gen.py"
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
+
+[record]
+case_times = true
