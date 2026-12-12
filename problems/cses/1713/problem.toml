@@ -1,0 +1,20 @@
+id = "cses-1713"
+title = "Counting Divisors"
+
+[limits]
+tle_sec = 3.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# CSES 1713。n (<= 10^5) 個の x (<= 10^6) を読み、各 x の約数の個数を出す。
+# テストデータは自作の 12 ケース。例は 16 17 18 で 5 2 6。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 12
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
