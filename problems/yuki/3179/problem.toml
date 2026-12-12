@@ -1,0 +1,19 @@
+id = "yuki-3179"
+title = "3 time mod"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# yukicoder 3179。N (0 <= N <= 10^18)、P, Q, R (1 <= P,Q,R <= 10^6、どの 2 つも互いに素)、
+# A < P、B < Q、C < R を読み、0 <= x <= N で x ≡ A (mod P)、x ≡ B (mod Q)、
+# x ≡ C (mod R) を満たす x の個数を出す。テストデータは yukicoder の API から取る。
+[testdata]
+source = "yukicoder"
+name = "3179"
+
+[compare]
+kind = "tokens"
