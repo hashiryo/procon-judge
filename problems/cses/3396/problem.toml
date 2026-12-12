@@ -1,0 +1,20 @@
+id = "cses-3396"
+title = "Next Prime"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# CSES 3396。t (<= 20) 個の n (<= 10^12) を読み、n より大きい最小の素数を出す。
+# テストデータは自作の 12 ケース。例は 1 2 3 42 1337 で 2 3 5 43 1361。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 12
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
