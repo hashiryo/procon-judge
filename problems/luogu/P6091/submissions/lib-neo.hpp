@@ -2,9 +2,9 @@
 #include <algorithm>
 #include <array>
 #include <vector>
-// NeoLibrary の primitive_root と factorize_pairs を呼ぶ。primitive_root は素数の法しか
-// 受けないので、p^k と 2p^k への持ち上げは提出の側に書く (p - 1 乗が mod p^2 で 1 なら
-// g + p に替え、2p^k では奇数にする)。そのあと g^a (gcd(a, φ(n)) = 1) を集めて並べる。
+// NeoLibrary の primitive_root と factorize_pairs を呼ぶ。primitive_root は合成数の法にも広がり、
+// 1、2、4、p^k、2p^k の原始根を返し、原始根を持たない n では 0 を返す。p^k と 2p^k への持ち上げは
+// ライブラリの中にある。そのあと g^a (gcd(a, φ(n)) = 1) を集めて並べる。
 #include "neo/algo/compute/nt/factorize.hpp"
 #include "neo/algo/compute/nt/primitive_root.hpp"
 
@@ -38,24 +38,10 @@ inline std::vector<u64> finish(const std::vector<u64>& all, u64 d) {
 
 // [c, g_d, g_{2d}, ...]。原始根が無ければ [0]。
 inline std::vector<u64> solve(u64 n, u64 d) {
-  if (n == 2) return finish({1}, d);
-  if (n == 4) return finish({3}, d);
-  const auto fn = factorize_pairs(n);
-  u64 p = 0, pk = 1;
-  int k = 0;
-  bool odd_prime_power = false, twice_odd_prime_power = false;
-  if (fn.size() == 1 && fn[0].first != 2) {
-    p = fn[0].first, pk = n, k = fn[0].second, odd_prime_power = true;
-  } else if (fn.size() == 2 && fn[0].first == 2 && fn[0].second == 1) {
-    p = fn[1].first, pk = n / 2, k = fn[1].second, twice_odd_prime_power = true;
-  }
-  if (!odd_prime_power && !twice_odd_prime_power) return {0};
-  u64 g = primitive_root(p);
-  // g が mod p^2 で p - 1 乗が 1 なら、g + p が p^2 の原始根になる (k >= 2 のときだけ要る)。
-  if (k >= 2 && pow_mod(g, p - 1, p * p) == 1) g += p;
-  // 2p^k の原始根は mod p^k の原始根のうち奇数のもの。
-  if (twice_odd_prime_power && (g & 1) == 0) g += pk;
-  const u64 phi = pk / p * (p - 1);
+  const u64 g = primitive_root(n);
+  if (g == 0) return {0};
+  u64 phi = n;
+  for (const auto& [p, e] : factorize_pairs(n)) phi -= phi / p;
   std::vector<u64> all;
   all.reserve(phi);
   for (u64 a = 1; a <= phi; ++a)
