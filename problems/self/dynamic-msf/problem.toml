@@ -1,0 +1,25 @@
+id = "self-dynamic-msf"
+title = "全動的最小全域森 (オフライン)"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# 自作の問題。n 頂点で、0 u v w は辺 (u, v, w) を足す、1 u v は生きている辺 (u, v) のうち最後に
+# link したものを消す、2 はその時点の最小全域森の重みの和を問う。平行辺と自己ループもよく、
+# 連結でない時点も出る。n と、辺を足す操作の数と、操作の数はどれも 10^5 以下で、重みは 0 から 10^9。
+# 問題文は無く、この問題のために作った。テストデータは gen.py と submissions/reference.hpp で作る。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 14
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
+
+[record]
+case_times = true
