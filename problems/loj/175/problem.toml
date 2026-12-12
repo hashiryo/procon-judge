@@ -1,0 +1,20 @@
+id = "loj-175"
+title = "模立方根"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# LOJ 175。T = 10^5 組の (a, p) (p は 2^30 未満の奇素数、1 <= a < p) を読み、
+# x^3 ≡ a (mod p) の解を 1 つ出す。解が無ければ 0。解は 1 つに決まらないので、checker.cpp が
+# 「0 なら解が無いこと、それ以外なら 1 <= x < p かつ x^3 ≡ a (mod p)」を確かめる。
+# テストデータは LOJ の API から取る (2 ケース)。
+[testdata]
+source = "loj"
+name = "175"
+
+[compare]
+kind = "checker"
