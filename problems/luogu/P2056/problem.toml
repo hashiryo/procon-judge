@@ -1,0 +1,29 @@
+id = "luogu-P2056"
+title = "[ZJOI2007] 捉迷藏"
+url = "https://www.luogu.com.cn/problem/P2056"
+
+# 問題文は Hydro の写し https://hydro.ac/p/luogu-P2056 で読んだ。n 頂点 (1 <= n <= 10^5、1 始まり) の木と、
+# Q 個 (1 <= Q <= 5 * 10^5) の操作を受ける。最初はどの部屋の明かりも消えている。C i は部屋 i の明かりを
+# 切り替え、G は明かりの消えている 2 部屋の距離の最大を問う。消えている部屋が 1 つだけなら 0、無ければ -1。
+# Hydro の表示は 4000~5000 ms、250 MiB。
+[limits]
+tle_sec = 10.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# 洛谷はテストケースを公開していないので自作する (gen.py と submissions/reference.hpp)。問題の例、n = 1 と 2、
+# n = 10^5 の道・星・乱択木・完全二分木・深い乱択木・毛虫・ほうき、明かりを全部消してから戻す形、
+# 番号の付け替え、1 つの葉に切り替えを集める形を並べる。
+[testdata]
+source = "local"
+count = 14
+generator = "gen.py"
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
+
+[record]
+case_times = true
