@@ -1,0 +1,20 @@
+id = "luogu-P1932"
+title = "A+B A-B A*B A/B A%B Problem"
+
+[limits]
+tle_sec = 20.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# 洛谷 P1932。0 < A, B <= 10^10000 の 2 数を 10 進の文字列で 2 行に読み、和、差、積、商、余りを
+# 5 行で出す。テストデータが更新されて差が負になる組もある。テストデータは自作の 10 ケース。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 10
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
