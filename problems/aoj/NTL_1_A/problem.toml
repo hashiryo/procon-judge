@@ -1,0 +1,19 @@
+id = "aoj-NTL_1_A"
+title = "Prime Factorize"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# AOJ NTL_1_A。n (2 <= n <= 10^9) を 1 つ読み、素因数分解を
+# 「n: p1 p2 ...」の形で出す (素因数は昇順、重複込み)。テストデータは AOJ の
+# judgedat から取る。例は 12 で「12: 2 2 3」、126 で「126: 2 3 3 7」。
+[testdata]
+source = "aoj"
+name = "NTL_1_A"
+
+[compare]
+kind = "tokens"
