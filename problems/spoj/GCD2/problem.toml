@@ -1,0 +1,21 @@
+id = "spoj-GCD2"
+title = "GCD2"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# SPOJ GCD2。t 行の (A, B) を読み、gcd(A, B) を出す。0 <= A <= 40000、A <= B < 10^250。
+# B は 250 桁までなので文字列で受け渡し、A = 0 のときは答えが B 自身になる。
+# テストデータは自作の 10 ケース。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 10
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
