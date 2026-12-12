@@ -1,0 +1,19 @@
+id = "yuki-3133"
+title = "法B逆元"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# yukicoder 3133。N (0 <= N <= 10^19) と B (1 <= B <= 10^6) を 1 組読み、
+# N i ≡ 1 (mod B) を満たす最小の非負整数 i を出す。そのような i が無ければ NaN と出す。
+# テストデータは yukicoder の API から取る。
+[testdata]
+source = "yukicoder"
+name = "3133"
+
+[compare]
+kind = "tokens"
