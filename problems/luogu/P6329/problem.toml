@@ -1,0 +1,29 @@
+id = "luogu-P6329"
+title = "【模板】点分树 / 震波"
+url = "https://www.luogu.com.cn/problem/P6329"
+
+# 問題文は Hydro の写し https://hydro.ac/p/luogu-P6329 で読んだ。n 頂点 (1 <= n <= 10^5、1 始まり) の木と
+# n 個の値 (1 <= value <= 10^4)、m 個 (1 <= m <= 10^5) の操作を受ける。0 x k は x から距離 k 以内の値の和、
+# 1 x y は頂点 x の値を y にする。x、y、k は直前の問いの答えとの xor で暗号にされている (前の答えが無ければ 0)。
+# 0 <= k <= n - 1。復号は提出の側で行う。もとの制限は 2 秒、1024 MB。
+[limits]
+tle_sec = 10.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# 洛谷はテストケースを公開していないので自作する (gen.py と submissions/reference.hpp)。答えで暗号にするので、
+# 生成器はケースごとに違う計算で復号した操作の答えを出す。問題の例、n = 1 と 2、n = m = 10^5 の道・星・乱択木・
+# 完全二分木・深い乱択木・毛虫、値がすべて 1 の道、値がすべて 10^4 の星、代入だけ、k = 0 の問いだけを並べる。
+[testdata]
+source = "local"
+count = 13
+generator = "gen.py"
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
+
+[record]
+case_times = true
