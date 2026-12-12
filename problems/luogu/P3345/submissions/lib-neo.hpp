@@ -12,7 +12,7 @@
 struct Solver {
   CentroidTree<int> ct;
   DynamicTreeDistanceSum<int> ds;
-  Solver(int n, const std::vector<std::array<int, 3>>& es) : ct(n, es), ds(ct, es) {}
+  Solver(int n, const std::vector<std::array<int, 3>>& es) : ct(n, es), ds(ct) {}
   std::vector<long long> run(const std::vector<std::array<long long, 2>>& ops) {
     std::vector<long long> ans;
     ans.reserve(ops.size());
