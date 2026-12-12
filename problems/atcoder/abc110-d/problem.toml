@@ -1,0 +1,22 @@
+id = "atcoder-abc110-d"
+title = "D - Factorization"
+url = "https://atcoder.jp/contests/abc110/tasks/abc110_d"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 1024
+
+[harness]
+kind = "base"
+
+# ABC 110 D。N (1 <= N <= 10^5) と M (1 <= M <= 10^9) を読み、
+# a_1 * ... * a_N = M となる長さ N の正整数列の個数を 10^9+7 で割った余りを出す。
+# テストデータは自作の 16 ケース (gen.py と、愚直解 brute.hpp)。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 16
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
