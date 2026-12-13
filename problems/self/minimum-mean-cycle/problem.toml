@@ -1,0 +1,24 @@
+id = "self-minimum-mean-cycle"
+title = "最小平均閉路 (Karp、N <= 500、M <= 10^4)"
+
+# 有向の重みつきグラフを受け、閉路の平均重み (辺の重みの和 / 辺の数) の最小を既約分数で返す。自作の問題。
+# 比べるのは Karp の O(VE) の DP (NeoLibrary の minimum_mean_cycle) と、平均を二分探索して負閉路を判定する
+# 参照実装。期待出力は参照実装が作り、愚直解 (全閉路の列挙、brute.hpp) と seed 1000 以上で突き合わせる。
+[limits]
+tle_sec = 10.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 10
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
+
+[record]
+case_times = true
