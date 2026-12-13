@@ -1,0 +1,27 @@
+id = "self-simplex-small"
+title = "線形計画の最大 (A x <= b、x >= 0)"
+
+# A x <= b、x >= 0 の下で c^T x を最大化する LP を解く自作の問題。答えは最適値か、実行不可能・非有界の印。
+# 比べるのは NeoLibrary の simplex (2 段階法、Bland の規則) と、人工変数を 1 つ共有する詰めたタブローの
+# 参照実装 (Dantzig の規則)。期待出力は参照実装が作り、実行可能な頂点を全部列挙する愚直解 (brute.hpp) と
+# seed 1000 以上で突き合わせる。
+[limits]
+tle_sec = 10.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 14
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "float"
+abs_tol = 1e-6
+rel_tol = 1e-6
+
+[record]
+case_times = true
