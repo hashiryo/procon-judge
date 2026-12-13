@@ -44,24 +44,37 @@ inline std::vector<std::pair<u64, int>> factor(u64 k) {
   return r;
 }
 
-// n! mod p^e (n < p^e)。素因数 p を Legendre の式で数え、p を除いた積は
-// 単元の全積 (奇数と 2、4 では -1、2^e (e >= 3) では 1) と、尾部 n+1..p^e-1 の
-// 単元の積の逆元から作る。尾部は制約で高々 10^5 項。
+// n! mod p^e。v_p(n!) >= e なら 0。そうでなければ n! = p^v × U(n)、
+// U(n) = (p で割れない i <= n の積) × U(⌊n/p⌋) の再帰で求める。
+// p で割れない i <= m の積は、m が法の前半なら 1 から m までを掛け、後半なら
+// 単元の全積 (奇数と 2、4 では -1、2^e (e >= 3) では 1) を、尾部 m+1..p^e-1 の
+// 単元の積の逆元に掛ける。
+inline u64 unit_product(u64 m, u64 p, u64 q, u64 g) {
+  if (2 * m <= q) {
+    u64 r = 1;
+    for (u64 i = 1; i <= m; ++i)
+      if (i % p) r = mul_mod(r, i, q);
+    return r;
+  }
+  u64 tail = 1;
+  for (u64 i = m + 1; i < q; ++i)
+    if (i % p) tail = mul_mod(tail, i, q);
+  return mul_mod(g, inv_mod(tail, q), q);
+}
+
 inline u64 factorial_mod_prime_power(u64 n, u64 p, int e) {
   u64 q = 1;
   for (int i = 0; i < e; ++i) q *= p;
-  if (n >= q) return 0;
   u64 v = 0;
   for (u64 d = p; d <= n;) {
     v += n / d;
     if (d > n / p) break;
     d *= p;
   }
-  u64 tail = 1;
-  for (u64 i = n + 1; i < q; ++i)
-    if (i % p) tail = mul_mod(tail, i % q, q);
+  if (v >= (u64)e) return 0;
   const u64 g = (p == 2 && e >= 3) ? 1 : q - 1;
-  const u64 u = mul_mod(g, inv_mod(tail, q), q);
+  u64 u = 1;
+  for (u64 m = n; m > 0; m /= p) u = mul_mod(u, unit_product(m, p, q, g), q);
   return mul_mod(pow_mod(p % q, v, q), u, q);
 }
 
