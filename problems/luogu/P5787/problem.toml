@@ -1,0 +1,31 @@
+id = "luogu-P5787"
+title = "【模板】线段树分治 / 二分图"
+url = "https://www.luogu.com.cn/problem/P5787"
+
+# 問題文は Hydro の写し https://hydro.ac/p/luogu-P5787 で読んだ。n 頂点のグラフに、時刻 l に現れて
+# 時刻 r に消える m 本の辺が与えられる。時刻 0 から k - 1 までの各時刻で、グラフ全体が二部グラフかを
+# k 行で答える。1 <= x, y <= n、0 <= l <= r <= k、n, k <= 10^5、m <= 2 * 10^5。もとの制限は 1 秒、256 MiB。
+# 問題文に hack testdata の注意 (通さないと AC にならない) があるので、自己ループと l = r の辺
+# (どの時刻にも現れない辺) も作る。平行辺も作る。
+[limits]
+tle_sec = 10.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# 洛谷はテストケースを公開していないので自作する (gen.py と submissions/reference.hpp)。
+# 問題文の例、n = 1、辺が 1 本も無い形、l = r の辺だけの形、平行辺、奇閉路を作っては壊す形、
+# 全部消える形、制約いっぱいの乱択、長さが真ん中ほどの区間が多い形、頂点が少なくて辺が多い形、
+# 道と星の形、自己ループが多い形を並べる。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 14
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
+
+[record]
+case_times = true
