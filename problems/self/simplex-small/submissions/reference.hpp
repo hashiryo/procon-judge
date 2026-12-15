@@ -1,13 +1,12 @@
 #pragma once
-#include <algorithm>
 #include <cmath>
-#include <limits>
 #include <utility>
 #include <vector>
 
 // 参照実装 (提出でもある)。単体法を、1 つの人工変数を共有する詰めたタブロー (辞書形式) で解く。
 // 入る列は被約費用がいちばん大きい列 (Dantzig の規則)、出る行は比の最小 (同じ比なら基底変数の添字の小さいほう)。
-// NeoLibrary の simplex (2 段階法、行ごとの人工変数、Bland の規則) とは、タブローの持ち方と pivot の選び方が違う。
+// NeoLibrary の simplex (2 段階法、Dantzig の規則、入力の尺度をそろえる) とは、タブローの持ち方と pivot の選び方が違う。
+// eps は入力の尺度によらない固定の 1e-9 にする (KACTL の LPSolver と同じ形)。値は long double で持つ。
 namespace simplex_reference_internal {
 using Real = long double;
 
@@ -20,13 +19,8 @@ struct Solver {
   std::vector<int> basis, label;
 
   Solver(const std::vector<std::vector<double>> &A, const std::vector<double> &b, const std::vector<double> &c) : m((int)b.size()), n((int)c.size()) {
-    Real scale= 1;
-    for(const auto &row : A)
-      for(double x : row) scale= std::max(scale, (Real)std::fabs(x));
-    for(double x : b) scale= std::max(scale, (Real)std::fabs(x));
-    for(double x : c) scale= std::max(scale, (Real)std::fabs(x));
-    // 環境によらず同じ値にする (arm では long double が double なので、機械イプシロンは double のものを使う)。
-    eps= std::sqrt((Real)std::numeric_limits<double>::epsilon()) * scale;
+    // 入力の尺度に依らず同じ値にする (arm では long double が double なので、誤差は double の精度で見る)。
+    eps = 1e-9L;
     d.assign(m + 2, std::vector<Real>(n + 2, 0));
     basis.resize(m), label.resize(n + 1);
     for(int i= 0; i < m; ++i) {

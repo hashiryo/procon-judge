@@ -15,7 +15,7 @@ kind = "base"
 [testdata]
 source = "local"
 generator = "gen.py"
-count = 14
+count = 22
 reference = "submissions/reference.hpp"
 
 [compare]
