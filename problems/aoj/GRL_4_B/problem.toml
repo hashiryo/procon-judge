@@ -1,0 +1,19 @@
+id = "aoj-GRL_4_B"
+title = "Topological Sort"
+
+# AOJ GRL_4_B。DAG を受け、トポロジカル順の頂点の並びを 1 行 1 個で出す。
+# 答えは 1 つに決まらないので、checker.cpp が並びの条件を確かめる。
+# 提出は NeoLibrary の topological_sort (Kahn) と、DFS の帰りがけ順を逆にした参照実装。
+[limits]
+tle_sec = 5.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+[testdata]
+source = "aoj"
+name = "GRL_4_B"
+
+[compare]
+kind = "checker"
