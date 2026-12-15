@@ -1,0 +1,26 @@
+id = "ojuz-BOI20_joker"
+title = "Joker"
+url = "https://oj.uz/problem/view/BOI20_joker"
+
+[limits]
+tle_sec = 2.0
+mle_mb = 256
+
+[harness]
+kind = "base"
+
+# 問題文は oj.uz の PDF で読み、N, M, Q <= 2 * 10^5、u != v、同じ 2 頂点の組に辺は高々 1 本、
+# 1 <= l <= r <= M を確かめた。問いは、辺 l から r までを除いた残りに奇閉路があるか (YES / NO)。
+# oj.uz はテストケースを公開しておらず、BOI 2020 の公式の配布物も取れないので、自作する
+# (gen.py と submissions/reference.hpp)。最初のケースは問題文の例。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 14
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
+
+[record]
+case_times = true
