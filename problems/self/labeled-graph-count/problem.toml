@@ -1,0 +1,25 @@
+id = "self-labeled-graph-count"
+title = "連結なラベル付きグラフの数え上げ (N <= 10^6)"
+
+# 頂点に 1..n の番号が付いた単純無向グラフのうち、連結なものの数を n = 1..N について
+# mod 998244353 で出題する自作の問題。指数型母関数 G(x) = Σ 2^(i(i-1)/2) x^i / i! の log で求まる。
+# NeoLibrary の connected_labeled_graph_counts を使う提出と、ライブラリを読まない自己完結の
+# 参照実装 (NTT と FPS の log を手で書いたもの)、O(N^2) の漸化式の愚直解を置く。
+[limits]
+tle_sec = 10.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 10
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
+
+[record]
+case_times = true
