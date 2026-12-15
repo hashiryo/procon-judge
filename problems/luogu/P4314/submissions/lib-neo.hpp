@@ -2,7 +2,7 @@
 // NeoLibrary の区間加算・chmin・chmax・歴史最大の Beats (ChminChmaxAddHistoryTree) を使う提出。
 // 加算は add、代入は chmax(z) と chmin(z) の 2 回で表す (どちらも履歴に max を重ねるので、
 // 値が z になり、履歴は max(これまで, z) になる)。最大と歴史最大は prod の値で引く。
-#include "neo/base/ds/range/segtree/ChminChmaxAddHistory.hpp"
+#include "neo/base/ds/range/segtree/AddChminChmaxHistory.hpp"
 
 struct Solver {
   int n;

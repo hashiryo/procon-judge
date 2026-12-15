@@ -2,7 +2,7 @@
 #include <vector>
 
 // pj testdata crosscheck の愚直解。n を 2 から順に割って最大の素因数を出す。
-// seed 1000 以上が出す、n <= 10^12 の小さい入力だけで使う。
+// seed 1000 以上が出す、n <= 10^9 の小さい入力だけで使う。
 inline std::vector<unsigned long long> run(const std::vector<unsigned long long>& ns) {
   std::vector<unsigned long long> r;
   r.reserve(ns.size());

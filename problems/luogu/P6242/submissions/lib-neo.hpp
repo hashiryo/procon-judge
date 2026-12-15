@@ -1,7 +1,7 @@
 #pragma once
 // NeoLibrary の区間加算・chmin・chmax・歴史最大の Beats (ChminChmaxAddHistoryTree) を使う提出。
 // 区間加算は add、chmin は chmin を当て、和・最大・歴史最大は prod の値で引く。
-#include "neo/base/ds/range/segtree/ChminChmaxAddHistory.hpp"
+#include "neo/base/ds/range/segtree/AddChminChmaxHistory.hpp"
 
 struct Solver {
   int n;
