@@ -1,0 +1,19 @@
+id = "loj-122"
+title = "「强制在线」动态图连通性"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 1024
+
+[harness]
+kind = "base"
+
+# LOJ 122。n <= 5000、m <= 500000 の無向単純グラフに、辺の追加 (op 0) と削除 (op 1、生きている辺)、
+# 連結性の問い (op 2) が来る。頂点の番号は lastans との xor で復号し、問いのあと lastans は
+# 連結なら u、そうでなければ v になる。テストデータは LOJ の API から取る。
+[testdata]
+source = "loj"
+name = "122"
+
+[compare]
+kind = "tokens"
