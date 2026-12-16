@@ -1,0 +1,28 @@
+id = "self-online-dc-worst"
+title = "強制オンラインの動的連結性 (遅い形)"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 1024
+
+[harness]
+kind = "base"
+
+# 自作の問題。n 頂点の単純グラフに、0 x y (辺 (x^last, y^last) を足す)、
+# 1 x y (生きている辺 (x^last, y^last) のうち最後に link したものを消す)、
+# 2 x y (x^last と y^last が連結かを問う) の操作が来る。頂点は 1 始まり。
+# 前の問いの答え last (連結なら u、そうでなければ v) で次の操作の頂点を復号するので、
+# 入力の全体を先に読んでもオフラインの型では解けない。
+# ケースは、オンラインの動的連結性の段つきの実装が遅くなる形と、速い型が遅くなる形を集めたもの。
+# 問題文は無く、この問題のために作った。テストデータは gen.py と submissions/reference.hpp で作る。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 15
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
+
+[record]
+case_times = true
