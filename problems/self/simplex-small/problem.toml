@@ -2,8 +2,9 @@ id = "self-simplex-small"
 title = "線形計画の最大 (A x <= b、x >= 0)"
 
 # A x <= b、x >= 0 の下で c^T x を最大化する LP を解く自作の問題。答えは最適値か、実行不可能・非有界の印。
-# 比べるのは NeoLibrary の simplex (2 段階法、Bland の規則) と、人工変数を 1 つ共有する詰めたタブローの
-# 参照実装 (Dantzig の規則)。期待出力は参照実装が作り、実行可能な頂点を全部列挙する愚直解 (brute.hpp) と
+# 比べるのは NeoLibrary の simplex (2 段階法、辞書形式のタブロー、Dantzig の規則で、目的関数が伸びない pivot が
+# 2(m + n) + 100 回続いたら Bland の規則に切り替える) と、人工変数を 1 つ共有する詰めたタブローの参照実装
+# (Dantzig の規則)。期待出力は参照実装が作り、実行可能な頂点を全部列挙する愚直解 (brute.hpp) と
 # seed 1000 以上で突き合わせる。
 [limits]
 tle_sec = 10.0
