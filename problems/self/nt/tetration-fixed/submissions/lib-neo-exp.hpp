@@ -1,4 +1,4 @@
-// neo の法を型で固定した mod_tetration<M> (ModIntExp で指数の法をたどる) で解く。
+// neo の法を型で固定した mod_tetration<M> (値だけをたどる再帰) で解く。
 #pragma once
 #include "neo/algo/compute/nt/tetration.hpp"
 
