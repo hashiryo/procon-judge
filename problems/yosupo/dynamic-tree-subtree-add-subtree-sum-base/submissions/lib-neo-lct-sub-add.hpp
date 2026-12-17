@@ -8,6 +8,7 @@ struct Solver {
     using T = i64;
     using E = i64;
     using commute = void;
+    using cp_commute = void;
     static T ti() { return 0; }
     static T op(T a, T b) { return a + b; }
     static T inv(T a) { return -a; }

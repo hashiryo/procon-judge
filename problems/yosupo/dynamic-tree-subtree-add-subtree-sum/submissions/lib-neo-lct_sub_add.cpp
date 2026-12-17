@@ -6,6 +6,7 @@ struct AddSum {
   using T = long long;
   using E = long long;
   using commute = void;
+  using cp_commute = void;
   static T ti() { return 0; }
   static T op(T a, T b) { return a + b; }
   static T inv(T a) { return -a; }
