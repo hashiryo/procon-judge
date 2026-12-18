@@ -6,6 +6,7 @@
 // 面の分け方は 1 つに決まらないので、ハーネスが返された面を確かめる。
 // (a) どの面についても、すべての点が面の外側にない (向きの判定 orient3d が 0 以下)。
 // (b) 面がすべての有向辺をちょうど 1 回ずつ逆向きに共有する閉じた曲面になっている。
+// (b2) 面の頂点の集合がちょうど凸包の極点になっている (面の中や辺の上の点を頂点にしていない)。
 // (c) 体積の 6 倍 (面ごとの原点との向きの和、整数) は、参照の出力とトークンで比べる。
 // 確かめが通れば体積の 6 倍だけを 10 進で出す。落ちたら invalid と出し、理由を stderr に書く。
 #include "pj.hpp"
@@ -118,6 +119,47 @@ signed main() {
           fail("unpaired directed edge");
           break;
         }
+      }
+    }
+  }
+  // (b2) 面の頂点の集合がちょうど凸包の極点であること。面の中や辺の上の点を頂点にしていないこと。
+  // (a)(b) を満たす閉じた曲面では、頂点 v に集まる面が乗る平面が 1 枚なら面の中、2 枚なら辺の上、
+  // 3 枚以上なら極点 (3 次元の凸多面体の極点では 3 本以上の支持平面が交わる) になる。
+  if (!why) {
+    vector<vector<int>> inc(n);
+    for (int i = 0; i < (int)faces.size(); ++i)
+      for (int t = 0; t < 3; ++t) inc[faces[i][t]].push_back(i);
+    auto same_plane = [&](int fa, int fb) {
+      const auto &a = ps[faces[fa][0]];
+      for (int t = 0; t < 3; ++t) {
+        const auto &p = ps[faces[fb][t]];
+        if (normals[fa][0] * ((i128)p[0] - a[0]) + normals[fa][1] * ((i128)p[1] - a[1]) +
+                normals[fa][2] * ((i128)p[2] - a[2]) != 0)
+          return false;
+      }
+      return true;
+    };
+    for (int v = 0; v < n; ++v) {
+      if (inc[v].empty()) continue;
+      int reps[2] = {-1, -1};
+      int cnt = 0;
+      for (int fi : inc[v]) {
+        bool found = false;
+        for (int t = 0; t < cnt; ++t)
+          if (same_plane(reps[t], fi)) {
+            found = true;
+            break;
+          }
+        if (found) continue;
+        if (cnt == 2) {
+          ++cnt;
+          break;
+        }
+        reps[cnt++] = fi;
+      }
+      if (cnt < 3) {
+        fail("non-extreme vertex");
+        break;
       }
     }
   }
