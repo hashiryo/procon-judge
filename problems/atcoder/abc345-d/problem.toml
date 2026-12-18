@@ -1,0 +1,26 @@
+id = "atcoder-abc345-d"
+title = "D - Tiling"
+url = "https://atcoder.jp/contests/abc345/tasks/abc345_d"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 1024
+
+[harness]
+kind = "base"
+
+# ABC 345 D。N (1 <= N <= 7) 枚のタイル (A_i x B_i、1 <= A_i, B_i <= 10) と、H 行 W 列の盤
+# (1 <= H, W <= 10) を読み、使わないタイルがあってもよいので、タイルを回転して置いて
+# 全てのマスをちょうど 1 枚ずつ覆えるか (Yes / No) を出す。テストデータは自作の 20 ケース
+# (gen.py と、愚直解 brute.hpp)。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 20
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
+
+[record]
+case_times = true
