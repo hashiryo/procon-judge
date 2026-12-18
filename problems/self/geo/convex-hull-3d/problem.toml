@@ -1,0 +1,34 @@
+id = "self-geo-convex-hull-3d"
+title = "3 次元凸包 (体積の 6 倍)"
+
+[limits]
+tle_sec = 30.0
+mle_mb = 1024
+
+[harness]
+kind = "base"
+
+# 自作の問題。N 個の 3 次元の整数点 (|座標| <= 10^9) を受け、凸包の表面の三角形の面を返す。
+# 提出は次を実装する。
+#   vector<array<int, 3>> run(const vector<array<long long, 3>> &ps);
+# 面の頂点は入力の添字で、外から見て反時計回り (外向き)。同じ点は 1 つにまとめ、異なる点が
+# 3 個以下か、全部の点が同一平面か同一直線なら空を返す。
+# 答えが 1 つに決まらない (4 点以上が同一平面の面の分け方) ので、ハーネスが返された面を確かめる。
+# (a) どの面についても、すべての点が面の外側にない (orient3d が 0 以下)。
+# (b) 面がすべての有向辺をちょうど 1 回ずつ逆向きに共有する閉じた曲面になっている。
+# (c) 体積の 6 倍 (面ごとの原点との向きの和、整数) が参照の値と一致する。
+# ハーネスは確かめが通れば体積の 6 倍だけを出す。参照実装は素直な逐次添加 O(N * 面の数)。
+# 大きい N のケースは、参照とハーネスの確かめが N * 面の数 で収まるよう、面の数を抑える。
+# テストデータは gen.py と submissions/reference.hpp で作り、愚直解 (brute.hpp、3 点の組と
+# すべての点を見る O(N^4)) と小さい入力 (seed 1000 以上) で突き合わせる。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 18
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
+
+[record]
+case_times = true
