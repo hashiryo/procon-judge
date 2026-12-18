@@ -1,0 +1,30 @@
+id = "self-extremum-periodic"
+title = "周期数列の極小点と極大点 (Fibonacci 探索、評価回数の予算つき)"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 1024
+
+[harness]
+kind = "base"
+
+# 自作の問題。周期 n の数列 a (a[i + n] = a[i]) を受け、極小点と極大点を 1 つずつ求める。
+# 提出は periodic_local_min(f, n) と periodic_local_max(f, n) (返すのは (添字, f(添字)))、
+# periodic_local_min_by(less, n) と periodic_local_max_by(less, n) (返すのは添字) の 4 本を実装する。
+# ハーネスは返した添字が a[i-1] >= a[i] <= a[i+1] (極大点は不等号を逆にしたもの、添字は
+# n を法とする) を満たすことと、値が f(添字) と一致することを確かめる。探索 1 回あたりの
+# f か less の呼び出し回数が 4 log2 n + 10 を超えたら落とすので、O(n) で全部見る提出は通らない。
+# 答えが一意でないので、4 本とも正しければ出力は "ok" だけ。n <= 2 * 10^5、|a[i]| <= 10^18。
+# テストデータは gen.py と submissions/reference.hpp で作り、愚直解 (brute.hpp) と
+# 小さい入力 (n <= 12) で突き合わせる。問題文は無く、この問題のために作った。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 24
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
+
+[record]
+case_times = true
