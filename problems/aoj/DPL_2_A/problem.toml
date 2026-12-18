@@ -1,5 +1,5 @@
 id = "aoj-DPL_2_A"
-title = "巡回セールスマン問題"
+title = "Traveling Salesman Problem"
 
 [limits]
 tle_sec = 5.0
