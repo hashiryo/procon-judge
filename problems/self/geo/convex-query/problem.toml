@@ -1,0 +1,39 @@
+id = "self-geo-convex-query"
+title = "凸多角形への O(log N) の問い合わせ (点の内外・方向の内積の最大・外の点からの接線)"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 1024
+
+[harness]
+kind = "base"
+
+# 自作の問題。反時計回りの狭義凸多角形 (整数の座標、頂点 N 個、|座標| <= 10^9) を受け、
+# Q 個の問い合わせに 1 つずつ答える。提出は次を実装する。
+#   struct Solver {
+#     explicit Solver(const vector<array<i64, 2>> &ps);  // 凸多角形。計測区間の中。
+#     int where(i64 x, i64 y);                 // +1: 内, 0: 周上, -1: 外
+#     i64 extreme(i64 dx, i64 dy);             // 頂点との内積の最大値
+#     array<i64, 4> tangent(i64 x, i64 y);     // 外の点からの接点 2 つの座標を辞書順に
+#   };
+# 問い合わせの行の先頭は 1、2、3 のどれか。
+#   1 x y   → IN、ON、OUT のどれか。
+#   2 dx dy → dx, dy との内積の最大値。
+#   3 x y   → 外の点 (x, y) から引いた 2 本の接線の接点の座標を "x1 y1 x2 y2" の形で、x の小さい順
+#             (同じなら y の小さい順) に。接線が辺に重なるときは、その辺の両端のうち反時計回りの
+#             並びで先頭の頂点を接点とする。
+# 接点を座標で出し、辞書順に並べるので、答えは頂点の並びの始まりに依らず一意になる。
+# テストデータは gen.py と submissions/reference.hpp (1 問い合わせ O(N)) で作る。参照が O(NQ) なので、
+# N と Q の両方を 2·10^5 にはせず、N·Q が 2·10^8 以下になる組み合わせにする (N, Q <= 2·10^5)。
+# 愚直解 (brute.hpp) と小さい入力 (seed 1000 以上) で突き合わせる。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 20
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
+
+[record]
+case_times = true

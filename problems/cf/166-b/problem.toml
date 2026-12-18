@@ -1,0 +1,25 @@
+id = "cf-166-b"
+title = "Polygons"
+url = "https://codeforces.com/problemset/problem/166/B"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 1024
+
+[harness]
+kind = "raw"
+
+# Codeforces のテストケースは取らないので、gen.py と reference.cpp で自作する。
+# 多角形 A (狭義凸) と多角形 B (単純) が時計回りで与えられ、B が A の内部に厳密に入るかを判定する。
+# A の頂点数 N は 10^5 以下、B の頂点数 M は 2 * 10^4 以下、座標は |x|, |y| <= 10^9 とする。
+# A が凸なので、B の頂点がすべて A の内部 (周上でない) なら B も内部に入る。判定は 1 頂点 O(log N)。
+# 参照実装 (reference.cpp) も 1 頂点 O(log N) なので、小さい入力 (seed 1000 以上) で
+# 愚直解 (brute.cpp、O(NM)) と突き合わせる。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 18
+reference = "reference.cpp"
+
+[compare]
+kind = "tokens"
