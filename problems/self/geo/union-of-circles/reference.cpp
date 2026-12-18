@@ -1,5 +1,7 @@
 // 期待出力を作る参照実装。submissions/lib.cpp を pj bundle で 1 ファイルに展開して固定したもの
 // (2026-11-28、Library 597d8f64e)。Library を直しても変わらないので、直したあとの提出はこれと比べられる。
+// 2026-12-18 に、弧の寄与の足し上げを、交わる円の成分ごとの基準点 (弧を残した円の中心の外接矩形の中心) からに直した。
+// 座標が半径に比べて大きい入力で期待出力そのものが誤らないようにするため。
 // 小さい入力では brute.cpp (縦の切片の合併を積分する別の方法) と突き合わせてある (pj testdata crosscheck)。
 
 #if defined(__x86_64__) && defined(__GNUC__) && !defined(__clang__)
@@ -348,6 +350,7 @@ template <class R> vector<Line<R>> common_tangent(const Circle<R>& c, const Circ
 
 using namespace std;
 // 各円の周のうち他のどの円の内側にも入らない弧を集め、Green の定理で面積にする。O(N^2 log N)。
+// 弧の寄与は、交わる円の成分ごとに、弧を残した円の中心の外接矩形の中心を基準点にして足す。
 signed main() {
  cin.tie(0);
  ios::sync_with_stdio(false);
@@ -364,15 +367,30 @@ signed main() {
   return a.r < b.r;
  });
  cs.erase(unique(cs.begin(), cs.end(), [](const Circle<R>& a, const Circle<R>& b) { return a.o == b.o && a.r == b.r; }), cs.end());
- auto arc_area= [](const Circle<R>& c, R a, R b) {
-  return (c.r * c.r * (b - a) + c.r * (c.o.x * (sin(b) - sin(a)) - c.o.y * (cos(b) - cos(a)))) / 2;
+ const int n= cs.size();
+ vector<int> par(n);
+ for(int i= 0; i < n; ++i) par[i]= i;
+ auto root_of= [&](int x) {
+  int r= x;
+  while(par[r] != r) r= par[r];
+  while(par[x] != r) {
+   int y= par[x];
+   par[x]= r, x= y;
+  }
+  return r;
  };
+ auto join= [&](int a, int b) {
+  a= root_of(a), b= root_of(b);
+  if(a != b) par[a]= b;
+ };
+ vector<R> sector(n, 0), qx(n, 0), qy(n, 0);
+ vector<char> has_arc(n, 0);
  R ans= 0;
- for(int i= 0; i < (int)cs.size(); ++i) {
+ for(int i= 0; i < n; ++i) {
   const R ri= cs[i].r;
   vector<pair<R, R>> iv;
   bool covered= false;
-  for(int j= 0; j < (int)cs.size(); ++j) {
+  for(int j= 0; j < n; ++j) {
    if(i == j) continue;
    const R rj= cs[j].r, d= dist(cs[i].o, cs[j].o);
    if(sgn(d + ri - rj) <= 0) {
@@ -380,6 +398,7 @@ signed main() {
     break;
    }
    if(sgn(d + rj - ri) <= 0 || sgn(d - (ri + rj)) >= 0) continue;
+   if(i < j) join(i, j);
    R c= (ri * ri + d * d - rj * rj) / (2 * ri * d);
    c= clamp(c, R(-1), R(1));
    R a= atan2(cs[j].o.y - cs[i].o.y, cs[j].o.x - cs[i].o.x) - acos(c);
@@ -395,12 +414,33 @@ signed main() {
   }
   sort(iv.begin(), iv.end());
   R prev= 0;
+  R s= 0, ax= 0, ay= 0;
+  auto add_arc= [&](R a, R b) {
+   s+= ri * ri * (b - a);
+   ax+= ri * (cos(b) - cos(a));
+   ay+= ri * (sin(b) - sin(a));
+  };
   for(auto [a, b]: iv) {
    if(b <= prev) continue;
-   if(a > prev) ans+= arc_area(cs[i], prev, a);
+   if(a > prev) add_arc(prev, a);
    prev= max(prev, b);
   }
-  if(prev < tau) ans+= arc_area(cs[i], prev, tau);
+  if(prev < tau) add_arc(prev, tau);
+  sector[i]= s, qx[i]= ax, qy[i]= ay, has_arc[i]= 1;
+ }
+ vector<R> lx(n), rx(n), ly(n), ry(n);
+ vector<char> inited(n, 0);
+ for(int i= 0; i < n; ++i) {
+  if(!has_arc[i]) continue;
+  const int r= root_of(i);
+  if(!inited[r]) lx[r]= rx[r]= cs[i].o.x, ly[r]= ry[r]= cs[i].o.y, inited[r]= 1;
+  else lx[r]= min(lx[r], cs[i].o.x), rx[r]= max(rx[r], cs[i].o.x), ly[r]= min(ly[r], cs[i].o.y), ry[r]= max(ry[r], cs[i].o.y);
+ }
+ for(int i= 0; i < n; ++i) {
+  if(!has_arc[i]) continue;
+  const int r= root_of(i);
+  const R x= cs[i].o.x - (lx[r] + rx[r]) / 2, y= cs[i].o.y - (ly[r] + ry[r]) / 2;
+  ans+= (sector[i] + x * qy[i] - y * qx[i]) / 2;
  }
  cout << fixed << setprecision(10) << ans << '\n';
  return 0;

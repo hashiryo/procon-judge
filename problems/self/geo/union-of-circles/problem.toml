@@ -9,9 +9,11 @@ mle_mb = 512
 kind = "raw"
 
 [testdata]
+# seed 0..13 は 1 円から格子・鎖・ランダムまで。14 は座標を 10^9 にずらした円 60 個の群れ、
+# 15 は 10^8 離れた 2 つの群れ (おのおの 40 個)。
 source = "local"
 generator = "gen.py"
-count = 14
+count = 16
 reference = "reference.cpp"
 
 [compare]
