@@ -1,0 +1,18 @@
+id = "aoj-DPL_2_A"
+title = "巡回セールスマン問題"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# AOJ DPL_2_A。|V| <= 15、有向、0 <= d <= 1000、多重辺なし。条件を満たす巡回が
+# 無ければ -1 を出す。テストデータは AOJ の judgedat から取る。
+[testdata]
+source = "aoj"
+name = "DPL_2_A"
+
+[compare]
+kind = "tokens"
