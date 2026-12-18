@@ -24,6 +24,7 @@ seed 0 から 17 が本番のケース。
   15: 乱択 N = 2000 (座標と重み ±10^6)
   16: 格子点 N = 2000 (40 x 50、重み 0、N = 2000 の退化の多いケース)
   17: 重みがすべて 0 の Voronoi 図 N = 2000 (座標 ±10^6)
+  18: 乱択 N = 10^5 (座標と重み ±10^6、整数の入力の O(N log N) の版を測るための大きいケース)
 seed 1000 以上は、愚直解 (brute.hpp) が解ける小さい入力 (N <= 12、座標 ±20、箱 ±25)。
 """
 from __future__ import annotations
@@ -36,7 +37,7 @@ import sys
 def emit(cs, box):
     x0, y0, x1, y1 = box
     assert x0 < x1 and y0 < y1
-    assert 1 <= len(cs) <= 2000
+    assert 1 <= len(cs) <= 100000
     for x, y, w in cs:
         assert -10**9 <= x <= 10**9 and -10**9 <= y <= 10**9 and abs(w) <= 10**9
     assert all(-10**9 <= v <= 10**9 for v in box)
@@ -129,7 +130,9 @@ def make_problem_case(seed, rng):
         return cs, (-20, -20, 410, 510)
     if seed == 17:
         return [(x, y, 0) for x, y, _ in rand_points(rng, 2000, 10**6, 0)], (-2 * 10**6, -2 * 10**6, 2 * 10**6, 2 * 10**6)
-    raise SystemExit(f"seed {seed} は 0 から 17、または 1000 以上にしてください")
+    if seed == 18:
+        return rand_points(rng, 100000, 10**6, 10**6), (-2 * 10**6, -2 * 10**6, 2 * 10**6, 2 * 10**6)
+    raise SystemExit(f"seed {seed} は 0 から 18、または 1000 以上にしてください")
 
 
 def main():

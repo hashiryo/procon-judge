@@ -2,13 +2,13 @@ id = "self-geo-power-diagram"
 title = "パワーダイアグラムのセルの面積"
 
 [limits]
-tle_sec = 10.0
+tle_sec = 30.0
 mle_mb = 512
 
 [harness]
 kind = "base"
 
-# 自作の問題。点 p_i (|x|, |y| <= 10^9) と重み w_i (|w| <= 10^9) の N 個 (1 <= N <= 2000) と、
+# 自作の問題。点 p_i (|x|, |y| <= 10^9) と重み w_i (|w| <= 10^9) の N 個 (1 <= N <= 10^5) と、
 # 軸に平行な箱 xmin ymin xmax ymax (xmin < xmax, ymin < ymax) を受け、各セル
 # V_i = { x : |x - p_i|^2 - w_i <= |x - p_j|^2 - w_j (すべての j) } を箱で切った凸多角形の面積を
 # N 行で答える (隠れた点と面積 0 のセルは 0)。同じ点で同じ重みの点は添字の最小のものだけがセルを持ち、
@@ -19,6 +19,13 @@ kind = "base"
 #     const std::vector<long double> &answer() const;  // 長さ N の各セルの面積
 #   };
 # box は {xmin, ymin, xmax, ymax}。テストデータは gen.py と submissions/reference.hpp で作る。
+# 参照実装は N <= 5000 では壁を 1 本ずつ切る Sutherland-Hodgman (O(N^2 log N)) を、N > 5000 では
+# 整数の入力の版 (O(N log N)、NeoLibrary の power_diagram) を使う。seed 18 (乱択 N = 10^5) の期待出力は、
+# 今の O(N^2 log N) の参照では作れないので、整数の入力の版で作った。整数の入力の版の出力は N <= 5000
+# (乱択と格子) で Sutherland-Hodgman の参照と突き合わせ、面積が相対誤差 1e-9 以内 (0 のセルの丸めは
+# 絶対誤差 1e-6 以内) で一致した。既存の提出 reference.hpp と lib-neo.hpp も、N = 10^5 のケースで
+# O(N^2 log N) のままでは TLE するので、N > 5000 はこの版に回す。tle_sec は 30 秒にする (arm の
+# 環境で Sutherland-Hodgman が格子 N = 2000 の seed 16 に 10 秒を超えるため)。
 # 比べ方は誤差つき。面積は箱の大きさの 2 乗の桁 (小さいケースで 10^2、N = 2000 のケースで 10^13 ほど)
 # なので、rel_tol を主に使う。abs_tol は 0 のセルの丸めと出力の小数 10 桁を吸収する 1e-6 にする。
 # 座標を 10^8 ずらしたケース (seed 9) は、頂点を倍精度で持つ環境 (arm の long double) で 10^8 の 1 単位が
@@ -26,7 +33,7 @@ kind = "base"
 [testdata]
 source = "local"
 generator = "gen.py"
-count = 18
+count = 19
 reference = "submissions/reference.hpp"
 
 [compare]
