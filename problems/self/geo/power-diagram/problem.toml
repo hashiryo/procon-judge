@@ -1,0 +1,38 @@
+id = "self-geo-power-diagram"
+title = "パワーダイアグラムのセルの面積"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# 自作の問題。点 p_i (|x|, |y| <= 10^9) と重み w_i (|w| <= 10^9) の N 個 (1 <= N <= 2000) と、
+# 軸に平行な箱 xmin ymin xmax ymax (xmin < xmax, ymin < ymax) を受け、各セル
+# V_i = { x : |x - p_i|^2 - w_i <= |x - p_j|^2 - w_j (すべての j) } を箱で切った凸多角形の面積を
+# N 行で答える (隠れた点と面積 0 のセルは 0)。同じ点で同じ重みの点は添字の最小のものだけがセルを持ち、
+# 同じ点で重みが違う点は重みの大きい方がセルを持つ。提出は次を実装する。
+#   struct Solver {
+#     explicit Solver(const vector<array<i64, 2>> &ps, const vector<i64> &ws, const array<i64, 4> &box);
+#     void run();                                      // 計測区間の中
+#     const std::vector<long double> &answer() const;  // 長さ N の各セルの面積
+#   };
+# box は {xmin, ymin, xmax, ymax}。テストデータは gen.py と submissions/reference.hpp で作る。
+# 比べ方は誤差つき。面積は箱の大きさの 2 乗の桁 (小さいケースで 10^2、N = 2000 のケースで 10^13 ほど)
+# なので、rel_tol を主に使う。abs_tol は 0 のセルの丸めと出力の小数 10 桁を吸収する 1e-6 にする。
+# 座標を 10^8 ずらしたケース (seed 9) は、頂点を倍精度で持つ環境 (arm の long double) で 10^8 の 1 単位が
+# 1e-8 ほどなので、面積の 0 でないセルで rel_tol の側に余裕を見て 1e-8 にする。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 18
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "float"
+abs_tol = 1e-06
+rel_tol = 1e-08
+
+[record]
+case_times = true
