@@ -1,0 +1,34 @@
+id = "self-permanent"
+title = "パーマネント (mod 998244353、n <= 20)"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# 自作の問題。n 行 n 列の行列 (0 <= a[i][j] < 998244353) のパーマネントを mod 998244353 で求める。
+# 1 つの入力に K 個の行列を入れ、形は
+#   K
+#   n_1
+#   a_1 の n_1 行 n_1 列 (行の順に空白区切り)
+#   n_2
+#   ...
+# で、1 <= K <= 4、0 <= n_i <= 20、sum n_i <= 60。ハーネスは K 個の行列を順に solve に渡し、
+# 1 行に 1 個ずつ答えを出す。n_i = 0 の行列の答えは 1。
+# 1 ケースが起動の時間に埋もれないよう、1 つの入力に行列を複数入れられる形にし、n = 20 の行列を
+# 3 個まで入れられる (和の上限は 60)。参照実装 (素直な Ryser) が重いケースで 50 ms 以上かかる。
+# テストデータは gen.py と submissions/reference.hpp で作り、愚直解 (brute.hpp、順列の全探索) と
+# 小さい入力 (seed 1000 以上、n <= 8) で突き合わせる。問題文は無く、この問題のために作った。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 16
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
+
+[record]
+case_times = true
