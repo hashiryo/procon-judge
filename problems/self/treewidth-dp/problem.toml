@@ -1,0 +1,45 @@
+id = "self-treewidth-dp"
+title = "木幅 2 以下のグラフの独立集合と c 色の塗り分けの数 (n <= 100000)"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 1024
+
+[harness]
+kind = "base"
+
+# 自作の問題。木幅 2 以下の無向グラフとその木分解 (袋の大きさ 3 以下、袋は n 個、根は袋 0) を受け、
+# 空集合を含む独立集合の数と c 色の塗り分けの数を mod 998244353 で求め、1 行に 2 つ出す。
+# 入力の形は
+#   n m c
+#   u_0 v_0
+#   ...
+#   u_{m-1} v_{m-1}
+#   s_0 v_{0,0} ... v_{0,s_0-1}
+#   ...
+#   s_{n-1} ...
+#   p_0 ch_0
+#   ...
+#   p_{n-2} ch_{n-2}
+# で、0 <= n <= 100000、0 <= m <= 2n、1 <= c <= 4 (本番のケースの c は 3 か 4)、0 <= u_i, v_i < n。
+# 袋 u の頂点は s_u 個で、1 <= s_u <= 3。袋の木の辺は (親, 子) の組で n - 1 本あり、根は袋 0。
+# グラフは木幅 2 以下で、袋と木の辺は正しい木分解 (すべての辺がどこかの袋に入り、頂点を含む袋が袋の木の上で
+# 連結) である。gen.py が直並列の作り方でグラフと分解を同時に作る。
+# 提出は std::pair<int, int> solve(int n, const std::vector<std::array<int, 2>> &es, int c,
+#   const std::vector<int> &bag_start, const std::vector<int> &bag_vertex,
+#   const std::vector<std::array<int, 2>> &tree_edges) を実装し、{独立集合の数, c 色の塗り分けの数} を返す。
+# ハーネスは計測区間の中で solve を 1 回呼び、返った 2 つの数を 1 行に出す。
+# テストデータは gen.py と submissions/reference.hpp (素直な木分解の上の DP) で作り、愚直解 (brute.hpp、
+# n <= 12 ですべての部分集合と c^n 通りの色の割り当てを全探索) と小さい入力 (seed 1000 以上、n <= 10) で
+# 突き合わせる。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 20
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
+
+[record]
+case_times = true
