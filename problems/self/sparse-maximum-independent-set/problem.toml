@@ -1,0 +1,35 @@
+id = "self-sparse-maximum-independent-set"
+title = "疎なグラフの最大独立集合 (n <= 100000)"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 1024
+
+[harness]
+kind = "base"
+
+# 自作の問題。n 頂点の無向グラフの辺の並びを読み、最大独立集合を 1 つ求める。
+# 入力は
+#   n m
+#   u_0 v_0
+#   ...
+#   u_{m-1} v_{m-1}
+# で、0 <= n <= 100000、0 <= m <= 200000、0 <= u_i, v_i < n。自己ループ (u == v) は無視し、
+# 同じ辺が複数回出ても 1 本として扱う。独立集合はどの 2 頂点の間にも辺が無い頂点の集合で、
+# 大きさが最大のものを 1 つ返す。返す列の並びは自由 (1 つに決まらない)。
+# ハーネスが返した頂点の列を確かめ (範囲内であること、重複が無いこと、独立であること)、
+# 通れば頂点の数を 1 行に出す。破れていたら invalid を出す。
+# テストデータは gen.py と submissions/reference.hpp (素直な分枝限定: 連結成分に分け、次数 0/1 を
+# 還元し、最大次数の頂点で含む/含まないに分枝) で作り、愚直解 (brute.hpp、n <= 24 のすべての部分集合)
+# と小さい入力 (seed 1000 以上) で突き合わせる。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 20
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
+
+[record]
+case_times = true
