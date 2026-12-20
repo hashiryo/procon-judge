@@ -1,0 +1,34 @@
+id = "self-min-dominating-set"
+title = "最小支配集合 (分枝限定、選ぶ頂点の数)"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 1024
+
+[harness]
+kind = "base"
+
+# 自作の問題。n 頂点の無向グラフを辺の列 (u v) で受け、大きさが最小の支配集合を求める。
+# 入力の形は
+#   n M
+#   u_0 v_0
+#   ...
+# で、0 <= n <= 500、0 <= M <= 20000。自己ループと多重辺があってよい (自己ループは無視し、
+# 多重辺は 1 本と同じに扱う)。
+# 提出は std::vector<int> solve(int n, const std::vector<std::pair<int, int>> &edges) を実装し、
+# 選んだ頂点の番号の列を返す。
+# ハーネスが返された集合を確かめ (番号の範囲、重複がないこと、すべての頂点を支配すること)、正しければ
+# 頂点の数を、正しくなければ invalid を出す。
+# テストデータは gen.py と submissions/reference.hpp (素直な分枝限定) で作り、愚直解 (brute.hpp、
+# 頂点の部分集合の全探索) と小さい入力 (seed 1000 以上、n <= 16) で突き合わせる。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 20
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
+
+[record]
+case_times = true

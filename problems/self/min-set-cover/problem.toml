@@ -1,0 +1,33 @@
+id = "self-min-set-cover"
+title = "最小集合被覆 (分枝限定、選ぶ集合の数)"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 1024
+
+[harness]
+kind = "base"
+
+# 自作の問題。要素 [0, m) と集合の列 sets (R 本) を受け、すべての要素を覆う集合の選び方のうち、
+# 選ぶ集合の数が最小のものを求める。入力の形は
+#   m R
+#   k_0 e_{0,0} ... e_{0,k_0-1}
+#   ...
+# で、0 <= m <= 500、0 <= R <= 2000、k_i の和 <= 20000、同じ集合の中に同じ要素は無い。
+# 提出は std::optional<std::vector<int>> solve(int m, const std::vector<std::vector<int>> &sets) を
+# 実装し、選んだ集合の番号の列を返す (覆えないときは std::nullopt)。
+# ハーネスが返された選び方を確かめ (番号の範囲、重複がないこと、すべての要素を覆うこと)、正しければ
+# 集合の数を、覆えないなら -1 を、正しくなければ invalid を出す。
+# テストデータは gen.py と submissions/reference.hpp (素直な分枝限定) で作り、愚直解 (brute.hpp、
+# 集合の部分集合の全探索) と小さい入力 (seed 1000 以上、R <= 16) で突き合わせる。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 20
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
+
+[record]
+case_times = true
