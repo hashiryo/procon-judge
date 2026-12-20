@@ -1,0 +1,32 @@
+id = "self-max-cut"
+title = "最大カット (n <= 36)"
+
+[limits]
+tle_sec = 30.0
+mle_mb = 1024
+
+[harness]
+kind = "base"
+
+# 自作の問題。n 頂点の無向グラフの辺の並びを読み、最大カットの大きさ (両方にまたがる辺の数) を求める。
+# 入力は
+#   n m
+#   u_0 v_0
+#   ...
+#   u_{m-1} v_{m-1}
+# で、0 <= n <= 36、0 <= m <= n(n-1)/2、0 <= u_i, v_i < n。自己ループ (u == v) は無視し、
+# 同じ辺が複数回出ても 1 本として扱う。ハーネスは計測区間の中で solve を 1 回呼び、返った数を 1 行に出す。
+# テストデータは gen.py と submissions/reference.hpp (素直な分枝限定: 頂点を 0 から n-1 の順に
+# 割り当て、cur + S + EU と floor(n^2 / 4) の上界で枝を切る) で作り、愚直解 (brute.hpp、n <= 20 の
+# すべての部分集合を見てカットの辺の数を数える) と小さい入力 (seed 1000 以上、n <= 16) で突き合わせる。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 21
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
+
+[record]
+case_times = true
