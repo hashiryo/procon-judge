@@ -1,0 +1,35 @@
+id = "self-shortest-common-supersequence"
+title = "最短共通超系列 (k <= 5、長さ <= 30)"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 1024
+
+[harness]
+kind = "base"
+
+# 自作の問題。文字列の列 ss のすべての文字列を部分列として含む最短の文字列 (最短共通超系列) の
+# 長さを求める。
+# 入力は
+#   k
+#   s_0
+#   ...
+#   s_{k-1}
+# で、1 <= k <= 5、1 <= |s_i| <= 30、文字は英小文字 a-z、∏(|s_i| + 1) <= 10^6。
+# ハーネスは計測区間の中で solve を 1 回呼び、返った数を 1 行に出す。
+# 状態の数 ∏(|s_i| + 1) が 10^5 から 10^6 ほどになる大きいケースとして、4 本で長さ 30 ずつ
+# (31^4 = 923521) と 5 本で長さ 14 ずつ (15^5 = 759375) を入れてある。
+# テストデータは gen.py と submissions/reference.hpp (素直な下から前向きの DP) で作り、
+# 愚直解 (brute.hpp、入力に出てくる文字だけを並べた文字列を長さ 1 から順にすべて試す) と
+# 小さい入力 (seed 1000 以上、k <= 3、長さ <= 3) で突き合わせる。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 20
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
+
+[record]
+case_times = true
