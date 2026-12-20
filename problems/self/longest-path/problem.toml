@@ -1,0 +1,33 @@
+id = "self-longest-path"
+title = "最長の単純道 (n <= 20)"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 1024
+
+[harness]
+kind = "base"
+
+# 自作の問題。n 頂点の無向グラフの辺の並びを読み、最長の単純道 (同じ頂点を 2 回以上通らない道) の
+# 頂点の数の最大を求める。
+# 入力は
+#   n m
+#   u_0 v_0
+#   ...
+#   u_{m-1} v_{m-1}
+# で、0 <= n <= 20、0 <= m <= n(n-1)/2、0 <= u_i, v_i < n。自己ループ (u == v) は無視し、
+# 同じ辺が複数回出ても 1 本として扱う。ハーネスは計測区間の中で solve を 1 回呼び、返った数を 1 行に出す。
+# テストデータは gen.py と submissions/reference.hpp (素直な bit DP: dp[S][v] を S の頂点をちょうど
+# 通って v で終わる道の最長の頂点の数とし、S の昇順に埋める) で作り、愚直解 (brute.hpp、すべての単純道を
+# 試す DFS) と小さい入力 (seed 1000 以上、n <= 12) で突き合わせる。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 27
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
+
+[record]
+case_times = true
