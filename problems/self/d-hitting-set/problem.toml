@@ -1,0 +1,39 @@
+id = "self-d-hitting-set"
+title = "d-hitting set の FPT (大きさ k 以下の hitting set、n <= 100000)"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 1024
+
+[harness]
+kind = "base"
+
+# 自作の問題。n 頂点のハイパーグラフの辺の並びと k を受け、大きさが k 以下の hitting set (どの辺についても、
+# その辺の頂点を少なくとも 1 つ含む頂点の集合) を 1 つ求める。
+# 入力の形は
+#   n m k
+#   s_0 v_{0,1} ... v_{0,s_0}
+#   ...
+#   s_{m-1} v_{m-1,1} ... v_{m-1,s_{m-1}}
+# で、0 <= n <= 100000、0 <= m <= 200000、0 <= k <= 20、0 <= s_i <= 5、0 <= v < n。辺の中の重複する頂点は
+# 1 つとして扱う。大きさ 0 の辺があれば答えは無い。k の目安は辺の最大の大きさ d に合わせて d = 2 なら
+# k <= 20、d = 3 なら k <= 12、d >= 4 なら k <= 8。
+# 提出は std::optional<std::vector<int>> solve(int n, const std::vector<std::vector<int>> &sets, int k) を
+# 実装し、大きさが k 以下の hitting set (頂点の列) を返す (無ければ std::nullopt)。ハーネスが返された列を
+# 確かめ (番号の範囲、重複がないこと、大きさが k 以下、すべての辺を当てること)、正しければ頂点の数を、
+# std::nullopt なら -1 を、正しくなければ invalid を出す。
+# 正しい hitting set の大きさは 1 つに決まらないので、compare は checker にする (checker.cpp は hitting set が
+# あるかないかの一致だけを見る。列の中身と大きさはハーネスが確かめる)。
+# テストデータは gen.py と submissions/reference.hpp (素直な d^k 分枝。還元なし) で作り、愚直解 (brute.hpp、
+# n <= 16 の頂点の部分集合の全探索) と小さい入力 (seed 1000 以上、n <= 14) で突き合わせる。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 20
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "checker"
+
+[record]
+case_times = true
