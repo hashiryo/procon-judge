@@ -1,5 +1,5 @@
 #pragma once
-// NeoLibrary の Alien Trick (neo/algo/optimize/search/alien_trick.hpp)。罰金 λ つきの DP に
+// NeoLibrary の Alien Trick (neo/base/engine/search/alien_trick.hpp)。罰金 λ つきの DP に
 // (値, 選んだ個数) の組を持たせ、λ を二分する。個数をちょうど k に固定しないので、状態は前の 3 つだけでよい。
 #include <algorithm>
 #include "pj.hpp"

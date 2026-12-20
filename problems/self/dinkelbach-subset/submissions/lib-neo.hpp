@@ -1,5 +1,5 @@
 #pragma once
-// NeoLibrary の Dinkelbach (neo/algo/optimize/search/dinkelbach.hpp)。比 t = num / den を固定したときの
+// NeoLibrary の Dinkelbach (neo/base/engine/search/dinkelbach.hpp)。比 t = num / den を固定したときの
 // max (den * (和 v) - num * (和 c)) を、den v - num c の大きい順に k 個とって返す。
 #include <algorithm>
 #include <tuple>
