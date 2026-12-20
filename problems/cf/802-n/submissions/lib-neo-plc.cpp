@@ -5,7 +5,7 @@
 #include <string>
 #include <cassert>
 #include "neo/algo/optimize/slope/PiecewiseLinearConvex.hpp"
-#include "neo/algo/optimize/search/fibonacci_search.hpp"
+#include "neo/base/core/util/fibonacci_search.hpp"
 using namespace std;
 bool test(int (*solve)(stringstream&, stringstream&), string in, string expected) {
  stringstream scin(in), scout;

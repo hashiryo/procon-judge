@@ -1,6 +1,6 @@
 #pragma once
 #include "common.hpp"
-#include "neo/algo/optimize/monge/monotone_minima.hpp"
+#include "neo/base/core/util/monotone_minima.hpp"
 
 // 次に閉めるドア i を行、1 つ前に閉めたドア j を列にした費用の行列は totally
 // monotone (行の最小を取る列が単調) なので、行ごとの最小の位置を分割統治で取る。

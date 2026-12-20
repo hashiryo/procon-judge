@@ -1,6 +1,6 @@
 #pragma once
 #include "pj.hpp"
-#include "neo/algo/optimize/monge/monotone_minima.hpp"
+#include "neo/base/core/util/monotone_minima.hpp"
 
 // 区間 [l, r] に学校 1 校を置く費用 w(l, r) を先に全部作る (子の数の重み付き中央値)。
 // 各層は dp[t][i] = min_{t-1 <= j < i} dp[t-1][j] + w(j+1, i) で、w が Monge なので argmin は

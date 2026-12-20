@@ -3,7 +3,7 @@
 #include <cstddef>
 #include <vector>
 
-#include "neo/algo/count/nt/floor_sum.hpp"
+#include "neo/base/core/nt/floor_sum.hpp"
 
 // NeoLibrary の floor_sum.hpp の FloorSumPower (万能欧幾里得) を使う提出。
 // A_i = (i X + Y) mod M の転倒数は、gcd(X, M) = 1 のとき

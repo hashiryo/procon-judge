@@ -2,7 +2,7 @@
 #include <vector>
 #include <queue>
 #include <cmath>
-#include "neo/algo/optimize/search/fibonacci_search.hpp"
+#include "neo/base/core/util/fibonacci_search.hpp"
 #include "neo/base/core/algebra/Rational.hpp"
 using namespace std;
 signed main() {

@@ -1,6 +1,6 @@
 #pragma once
 #include "pj.hpp"
-#include "neo/algo/optimize/monge/monotone_minima.hpp"
+#include "neo/base/core/util/monotone_minima.hpp"
 
 // 行の有効な範囲を渡せる分割統治の、値だけを返す形 (monotone_minima_bounded_values) で各層の最小を引く。
 // 添字から値を引き直さないので、lib-bounded より速い見込み。

@@ -3,7 +3,7 @@
 // (値, 選んだ個数) の組を持たせ、λ を二分する。個数をちょうど k に固定しないので、状態は前の 3 つだけでよい。
 #include <algorithm>
 #include "pj.hpp"
-#include "neo/algo/optimize/search/alien_trick.hpp"
+#include "neo/base/engine/search/alien_trick.hpp"
 struct Solver {
  int n, k;
  vector<long long> a;

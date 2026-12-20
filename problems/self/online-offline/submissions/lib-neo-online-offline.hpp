@@ -4,7 +4,7 @@
 // 費用関数の評価は O(N log^2 N) 回。
 #include <limits>
 #include "common.hpp"
-#include "neo/algo/optimize/monge/monotone_minima.hpp"
+#include "neo/base/core/util/monotone_minima.hpp"
 #include "neo/base/engine/query/online_offline_dp.hpp"
 
 struct Solver {

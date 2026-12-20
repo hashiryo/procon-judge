@@ -1,7 +1,7 @@
 #include <iostream>
 #include <iomanip>
 #include <cmath>
-#include "neo/algo/optimize/search/golden_search.hpp"
+#include "neo/base/core/util/golden_search.hpp"
 using namespace std;
 signed main() {
  cin.tie(0);

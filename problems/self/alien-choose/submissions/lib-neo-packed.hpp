@@ -4,7 +4,7 @@
 // 値の幅 × (n + 1) が 128 bit に収まる範囲で使える。
 #include <algorithm>
 #include "pj.hpp"
-#include "neo/algo/optimize/search/alien_trick.hpp"
+#include "neo/base/engine/search/alien_trick.hpp"
 struct Solver {
  int n, k;
  vector<long long> a;

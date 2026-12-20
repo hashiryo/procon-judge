@@ -4,7 +4,7 @@
 #include <algorithm>
 #include <tuple>
 #include "pj.hpp"
-#include "neo/algo/optimize/search/dinkelbach.hpp"
+#include "neo/base/engine/search/dinkelbach.hpp"
 struct Solver {
  int n, k;
  vector<pair<long long, long long>> vc;

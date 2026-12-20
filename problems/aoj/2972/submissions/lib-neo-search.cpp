@@ -2,7 +2,7 @@
 #include <vector>
 #include <algorithm>
 #include <iomanip>
-#include "neo/algo/optimize/search/golden_search.hpp"
+#include "neo/base/core/util/golden_search.hpp"
 #include "neo/base/core/geo/Point.hpp"
 using namespace std;
 signed main() {

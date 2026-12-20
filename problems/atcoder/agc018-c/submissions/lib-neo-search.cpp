@@ -1,6 +1,6 @@
 #include <iostream>
 #include <algorithm>
-#include "neo/algo/optimize/search/min_lconvex.hpp"
+#include "neo/base/core/util/min_lconvex.hpp"
 using namespace std;
 // O(MAX_A log log MAX_A)
 signed main() {

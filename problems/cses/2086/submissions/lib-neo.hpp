@@ -1,6 +1,6 @@
 #pragma once
 #include "pj.hpp"
-#include "neo/algo/optimize/monge/monotone_minima.hpp"
+#include "neo/base/core/util/monotone_minima.hpp"
 
 // 各層の最小を NeoLibrary の monotone_minima (値の関数を受ける分割統治) で引く。
 // 行 i の有効な列は j < i。dp[j] は t-1 個に分けたときの費用で、j < t-1 は到達しない (INF)。

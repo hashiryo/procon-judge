@@ -1,7 +1,7 @@
 #pragma once
 #include "common.hpp"
 #include "neo/algo/optimize/monge/larsch_dp.hpp"
-#include "neo/algo/optimize/search/fibonacci_search.hpp"
+#include "neo/base/core/util/fibonacci_search.hpp"
 
 // 組の数の制約を罰金 p に置き換えて外し、p を凸性のある 1 変数として探索する
 // (Alien DP)。内側は段を回さず 1 回の LARSCH (NeoLibrary の larsch_dp) で済むので、m に依らない。

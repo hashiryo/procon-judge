@@ -1,6 +1,6 @@
 #pragma once
 // neo の min_of_mod_of_linear で min{ (a x + b) mod m | 0 <= x < n } を求める。
-#include "neo/algo/count/nt/floor_sum.hpp"
+#include "neo/base/core/nt/floor_sum.hpp"
 
 struct Solver {
   u64 n, m, a, b, res = 0;

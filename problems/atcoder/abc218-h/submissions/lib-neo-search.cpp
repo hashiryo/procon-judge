@@ -1,7 +1,7 @@
 // Alien DP
 #include <iostream>
 #include <algorithm>
-#include "neo/algo/optimize/search/fibonacci_search.hpp"
+#include "neo/base/core/util/fibonacci_search.hpp"
 using namespace std;
 signed main() {
  cin.tie(0);
