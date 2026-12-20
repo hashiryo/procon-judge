@@ -1,0 +1,35 @@
+id = "self-maximal-cliques"
+title = "極大クリークの列挙 (n <= 10000)"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 1024
+
+[harness]
+kind = "base"
+
+# 自作の問題。n 頂点の無向グラフの辺の並びを読み、極大クリークをすべて列挙する。
+# 入力は
+#   n m
+#   u_0 v_0
+#   ...
+#   u_{m-1} v_{m-1}
+# で、0 <= n <= 10000、0 <= m <= 100000、0 <= u_i, v_i < n。自己ループ (u == v) は無視し、
+# 同じ辺が複数回出ても 1 本として扱う。極大クリークは空でない頂点の集合で、これ以上頂点を足せる
+# 頂点が無いものとする (孤立点は 1 頂点の極大クリーク、n = 0 なら極大クリークは無い)。
+# 出す順は 1 つに決まらないので、ハーネスが返したクリークを確かめ (クリークであること、極大で
+# あること、同じものが 2 回出ないこと)、通れば数と順に依らないハッシュを 1 行に出す。
+# テストデータは gen.py と submissions/reference.hpp (素直な Bron–Kerbosch、単純なピボット) で
+# 作り、愚直解 (brute.hpp、空でない部分集合の全探索) と小さい入力 (seed 1000 以上、n <= 16) で
+# 突き合わせる。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 20
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
+
+[record]
+case_times = true
