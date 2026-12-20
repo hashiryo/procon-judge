@@ -1,0 +1,34 @@
+id = "self-max-weight-clique"
+title = "重み付き最大クリーク (n <= 60)"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 1024
+
+[harness]
+kind = "base"
+
+# 自作の問題。n 頂点の無向グラフの辺の並びと頂点ごとの重みを読み、重みの和が最大のクリークを求める。
+# 入力は
+#   n m
+#   u_0 v_0
+#   ...
+#   u_{m-1} v_{m-1}
+#   w_0 ... w_{n-1}
+# で、0 <= n <= 60、0 <= m <= n(n-1)/2、0 <= u_i, v_i < n、0 <= w_i <= 10^9。自己ループ (u == v) は無視し、
+# 同じ辺が複数回出ても 1 本として扱う。重みの和が最大のクリークは複数ありうるので、ハーネスが返した列を
+# 確かめ (頂点の範囲、重複なし、クリークであること)、通れば重みの和を 1 行に出す。
+# テストデータは gen.py と submissions/reference.hpp (素直な分枝限定: 候補を重みの大きい順に貪欲彩色し、
+# 色クラスの最大の重みの和で枝を切る) で作り、愚直解 (brute.hpp、n <= 20 のすべての部分集合を見る) と
+# 小さい入力 (seed 1000 以上、n <= 16) で突き合わせる。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 24
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
+
+[record]
+case_times = true
