@@ -1,4 +1,4 @@
-// NeoLibrary の power_diagram の整数の入力の版 (3 次元凸包の下側の面から作る O(N log N)) を使う提出。
+// NeoLibrary の power_diagram の浮動小数の入力の版 (1 セルごとに半平面交差、O(N^2 log N)) を使う提出。
 #pragma once
 #include <array>
 #include <vector>
@@ -6,15 +6,15 @@
 
 struct Solver {
   using R = long double;
-  std::vector<Point<long long>> ps;
-  std::vector<long long> ws;
+  std::vector<Point<R>> ps;
+  std::vector<R> ws;
   Convex<R> box;
   std::vector<long double> ans;
 
   Solver(const vector<array<i64, 2>> &p, const vector<i64> &w, const array<i64, 4> &b) {
     const int n = (int)p.size();
     ps.resize(n), ws.resize(n);
-    for (int i = 0; i < n; ++i) ps[i] = Point<long long>{p[i][0], p[i][1]}, ws[i] = w[i];
+    for (int i = 0; i < n; ++i) ps[i] = Point<R>{(R)p[i][0], (R)p[i][1]}, ws[i] = (R)w[i];
     box = Convex<R>(std::vector<Point<R>>{{(R)b[0], (R)b[1]}, {(R)b[2], (R)b[1]}, {(R)b[2], (R)b[3]}, {(R)b[0], (R)b[3]}});
   }
 

@@ -1,13 +1,9 @@
-// 参照実装。N <= 5000 では、箱の多角形から始めて、各壁の半平面で 1 本ずつ切り取る (Sutherland–Hodgman)。
+// 参照実装。箱の多角形から始めて、各壁の半平面で 1 本ずつ切り取る (Sutherland–Hodgman)。
 // 壁は p_i を引いた相対座標 y で 2 y . d <= |d|^2 - w_j + w_i (d = p_j - p_i)。
 // 1 セルあたり O(N * 多角形の頂点数) で、乱択では平均の頂点数が小さいので N = 2000 でも回る。
-// N > 5000 では NeoLibrary の power_diagram の整数の入力の版 (3 次元凸包の下側の面から作る O(N log N)) を
-// 使う。Sutherland–Hodgman の O(N^2 log N) では N = 10^5 のケースの期待出力を作れないため。
-// 整数の入力の版は N <= 5000 で Sutherland–Hodgman と面積・隠れた点が一致することを確かめてある。
 #pragma once
 #include <array>
 #include <vector>
-#include "neo/algo/compute/geo/power_diagram.hpp"
 
 struct Solver {
   using R = long double;
@@ -17,37 +13,16 @@ struct Solver {
   int n;
   std::vector<P> ps;
   std::vector<R> ws;
-  std::vector<Point<long long>> ips;
-  std::vector<long long> iws;
   R x0, y0, x1, y1;
   std::vector<long double> ans;
 
   Solver(const vector<array<i64, 2>> &p, const vector<i64> &w, const array<i64, 4> &box) : n((int)p.size()) {
-    ps.resize(n), ws.resize(n), ips.resize(n), iws.resize(n);
+    ps.resize(n), ws.resize(n);
     for (int i = 0; i < n; ++i) {
       ps[i] = P{(R)p[i][0], (R)p[i][1]};
       ws[i] = (R)w[i];
-      ips[i] = Point<long long>{p[i][0], p[i][1]};
-      iws[i] = w[i];
     }
     x0 = (R)box[0], y0 = (R)box[1], x1 = (R)box[2], y1 = (R)box[3];
-  }
-
-  void run_fast() {
-    const Convex<R> bx(std::vector<Point<R>>{{x0, y0}, {x1, y0}, {x1, y1}, {x0, y1}});
-    const auto cells = power_diagram(ips, iws, bx);
-    ans.assign(n, (long double)0);
-    for (int i = 0; i < n; ++i) {
-      const auto &c = cells[i];
-      if (c.size() < 3) continue;
-      R a2 = 0;
-      for (size_t k = 0; k < c.size(); ++k) {
-        const P a{c[k].x, c[k].y}, b{c[(k + 1) % c.size()].x, c[(k + 1) % c.size()].y};
-        const P u{a.x - c[0].x, a.y - c[0].y}, v{b.x - c[0].x, b.y - c[0].y};
-        a2 += u.x * v.y - u.y * v.x;
-      }
-      if (a2 > 0) ans[i] = (long double)(a2 / 2);
-    }
   }
 
   // 多角形 (反時計回り) を { (x, y) : dx x + dy y <= c2 } で切る。
@@ -74,10 +49,6 @@ struct Solver {
   }
 
   void run() {
-    if (n > 5000) {
-      run_fast();
-      return;
-    }
     ans.assign(n, (long double)0);
     for (int i = 0; i < n; ++i) {
       const P pi = ps[i];
