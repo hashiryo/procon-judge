@@ -1,0 +1,35 @@
+id = "self-k-path"
+title = "k 頂点の単純道 (n <= 10000、k <= 6)"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 1024
+
+[harness]
+kind = "base"
+
+# 自作の問題。n 頂点の無向グラフの辺の並びと k を読み、頂点がちょうど k 個の単純道
+# (辺が k - 1 本) があるかを求める。
+# 入力は
+#   n m k
+#   u_0 v_0
+#   ...
+#   u_{m-1} v_{m-1}
+# で、0 <= n <= 10000、0 <= m <= 20000、1 <= k <= 6、0 <= u_i, v_i < n。自己ループ (u == v) は
+# 無視し、同じ辺が複数回出ても 1 本として扱う。ハーネスは計測区間の中で solve を 1 回呼び、
+# 返った列を計測区間の外で確かめる。空の列なら 0、頂点がちょうど k 個で範囲内・重複なし・
+# 続く 2 頂点の間に辺があるなら 1、破れていたら invalid を出す。
+# テストデータは gen.py と submissions/reference.hpp (小さい n は DFS の全探索、大きい n は
+# 固定の種のカラーコーディング) で作り、愚直解 (brute.hpp、すべての単純道を試す DFS) と
+# 小さい入力 (seed 1000 以上、n <= 12) で突き合わせる。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 23
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
+
+[record]
+case_times = true
