@@ -1,0 +1,34 @@
+id = "self-dynamic-lis"
+title = "動的最長増加部分列 (n, q <= 10000)"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 1024
+
+[harness]
+kind = "base"
+
+# 自作の問題。容量 n の列に任意の位置 (rank) での挿入・削除・置換を受け付け、各操作のあとの
+# 列の厳密増加の最長部分列 (LIS) の長さを求める。
+# 入力は
+#   n q
+#   (操作: 1 i x / 2 i / 3 i x のどれか) x q 行
+# で、0 <= n <= 10000、0 <= q <= 10000、値は -10^9 以上 10^9 以下。
+# 1 i x は rank i に x を挿入 (0 <= i <= 現在の長さ、現在の長さ < n)、
+# 2 i は rank i の要素を消す (0 <= i < 現在の長さ)、
+# 3 i x は rank i の要素を x に置き換える (0 <= i < 現在の長さ)。
+# ハーネスは計測区間の中で solve を 1 回呼び、返った答えの列を 1 行ずつ出す。
+# テストデータは gen.py と submissions/reference.hpp (各操作で列を持ち直し、patience sorting で
+# LIS の長さを数え直す) で作り、愚直解 (brute.hpp、各操作で O(len^2) の DP) と小さい入力
+# (seed 1000 以上、n <= 8) で突き合わせる。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 20
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
+
+[record]
+case_times = true
