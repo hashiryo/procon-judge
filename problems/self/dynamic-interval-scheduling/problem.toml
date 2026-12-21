@@ -1,0 +1,33 @@
+id = "self-dynamic-interval-scheduling"
+title = "動的区間スケジューリング (n, q <= 10000)"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 1024
+
+[harness]
+kind = "base"
+
+# 自作の問題。容量 n の半開区間 [l, r) の集まりに挿入と削除を受け付け、各操作のあとに
+# 互いに重ならない区間の最大個数 (終点と始点が等しい 2 つは重ならない) を求める。
+# 入力は
+#   n q
+#   (操作: 1 l r / 2 l r) x q 行
+# で、0 <= n <= 10000、0 <= q <= 10000、0 <= l < r <= 10^9。
+# 1 l r は [l, r) を挿入 (生きた区間の数 < n)、2 l r は [l, r) を 1 つ削除
+# (同じ区間が挿入されて残っている)。同じ区間が複数あってもよい。
+# ハーネスは計測区間の中で solve を 1 回呼び、返った答えの列を 1 行ずつ出す。
+# テストデータは gen.py と submissions/reference.hpp (各操作で入っている区間を集めて終点の順に
+# 並べ替え、貪欲に数え直す) で作り、愚直解 (brute.hpp、部分集合の全探索) と小さい入力
+# (seed 1000 以上、n <= 10) で突き合わせる。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 20
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
+
+[record]
+case_times = true
