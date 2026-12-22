@@ -10,7 +10,8 @@ struct Mono {
   uint64_t max, sum, lcm;
  };
  static T ti() { return {0, 0, 1}; }
- static T op(const T& vl, const T& vr) { return {max(vl.max, vr.max), vl.sum + vr.sum, min(1ull * lcm(vl.lcm, vr.lcm), 1ull << 60)}; }
+ // lcm は 2^30 で頭打ちにする。gcd に渡る値は 10^9 以下なので割り切れるかの判定は変わらず、2^30 以下どうしの lcm は 64 bit に収まる。
+ static T op(const T& vl, const T& vr) { return {max(vl.max, vr.max), vl.sum + vr.sum, min<uint64_t>(lcm(vl.lcm, vr.lcm), 1u << 30)}; }
  struct E {
   uint32_t upd, gcd;
  };

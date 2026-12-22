@@ -1,5 +1,5 @@
 // lib.cpp と同じ 3 つの DFA の積を NeoLibrary の DFA (neo/algo/count/automata/DFA.hpp) で数える。桁が -2 から 2 の 5 進なので、
-// N 以下の DFA は手で書いたまま。
+// N 以下の DFA は手で書いたまま。答えに入らない状態の数は 64 bit からあふれるので、符号なしで数える。
 #include <iostream>
 #include <vector>
 #include <cstdlib>
@@ -25,6 +25,6 @@ signed main() {
  };
  DFA dfa_eq(alp, 0, tr_eq, [](int s) { return s == 0; });
  auto dfa= dfa_le & dfa_pos & dfa_eq;
- cout << dfa.count<int64_t>(60) << '\n';
+ cout << dfa.count<uint64_t>(60) << '\n';
  return 0;
 }
