@@ -1,9 +1,10 @@
 #pragma once
-// 実験: lib-neo-blocks-warm に、長さ 2^18 の順変換を 64 回足したもの。差を 64 で割ると、核の 1 回あたりの値になる。
+// 実験: lib-neo-blocks-warm に、長さ 2^18 の葉の積 (窓を並べ替えの命令で作る形)を 64 回足したもの。差を 64 で割ると、核の 1 回あたりの値になる (_shared/ntt/leaf_mul.hpp)。
 #include "neo/base/core/util/huge_heap.hpp"
 #include <vector>
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "_shared/ntt/fps_blocks.hpp"
+#include "_shared/ntt/leaf_mul.hpp"
 
 struct Solver {
  using Z= ZMod<998244353>;
@@ -14,7 +15,7 @@ struct Solver {
   run(), std::vector<Z>().swap(b);
  }
 
- void run() { b= fps_blocks::exp(a, int(a.size())), fps_blocks::repeat_op<0>(1 << 18, 64); }
+ void run() { b= fps_blocks::exp(a, int(a.size())), leaf_mul_exp::repeat_op<2>(1 << 18, 64); }
 
  std::vector<i64> answer() const {
   std::vector<i64> r(b.size());

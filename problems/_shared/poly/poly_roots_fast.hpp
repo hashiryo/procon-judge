@@ -10,6 +10,7 @@
 #include <utility>
 #include <vector>
 #include "neo/base/core/convolve/convolve.hpp"
+#include "neo/base/core/nt/sqrt_mod.hpp"
 #include "neo/base/core/poly/fps.hpp"
 #include "neo/base/core/poly/poly_divmod_fast.hpp"
 
