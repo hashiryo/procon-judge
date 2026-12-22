@@ -20,14 +20,16 @@ constexpr array<array<u64, 256>, 8> FROB_BYTE= [] {
   u64 d= h ^ (h << 1);
   return spread(u32(a)) ^ RED[h >> 60] ^ d ^ (d << 3);
  };
- array<array<u64, 256>, 8> t{};
- for(int p= 0; p < 8; ++p) {
-  for(int b= 0; b < 256; ++b) {
-   u64 v= u64(b) << (8 * p);
-   for(int i= 0; i < 16; ++i) v= sq(v);
-   t[p][b]= v;
-  }
+ // 2 乗を回すのは基底 64 個だけにし、表は XOR で広げる (constexpr の上限に収めるため)。
+ u64 basis[64]= {};
+ for(int i= 0; i < 64; ++i) {
+  u64 v= 1ull << i;
+  for(int j= 0; j < 16; ++j) v= sq(v);
+  basis[i]= v;
  }
+ array<array<u64, 256>, 8> t{};
+ for(int p= 0; p < 8; ++p)
+  for(int b= 1; b < 256; ++b) t[p][b]= t[p][b & (b - 1)] ^ basis[8 * p + countr_zero(unsigned(b))];
  return t;
 }();
 inline u64 frob16(u64 a) {
