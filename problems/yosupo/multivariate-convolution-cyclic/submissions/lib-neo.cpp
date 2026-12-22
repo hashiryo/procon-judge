@@ -1,11 +1,12 @@
-#include <cstdio>
 #include <vector>
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/base/core/convolve/crt.hpp"
-#include "neo/base/core/convolve/multivariate.hpp"
+#include "neo/base/core/convolve/multivariate_cyclic.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
-// 法 p は実行時 (ZMod<0>)。N_i は p - 1 の約数なので、p の原始根 g から N_i 乗根 g^{(p-1)/N_i} を作り、
-// 各軸を等比数列の上の評価 (chirp-z) で回す巡回の多変数畳み込みに渡す。核は 3 素数の NTT と Garner (Crt)。
+// 法 p は実行時 (ZMod<0>)。N_i は p - 1 の約数なので、p の原始根 g から N_i 乗根 g^{(p-1)/N_i} を作って渡す。
+// 短い軸は DFT、長い軸は 1 本の巡回にまとめて 3 素数の NTT と Garner (Crt) で畳み込む。入出力は Scanner と Printer。
 static unsigned pow_mod(unsigned a, unsigned long long e, unsigned p) {
  unsigned long long r= 1, b= a;
  for (; e; e>>= 1, b= b * b % p)
@@ -29,31 +30,29 @@ static unsigned primitive_root(unsigned p) {
  }
 }
 signed main() {
- int p, k;
- if (scanf("%d %d", &p, &k) != 2) return 1;
+ Scanner in;
+ Printer out;
+ unsigned p;
+ int k;
+ in >> p >> k;
  vector<int> ns(k);
- for (auto& x: ns) scanf("%d", &x);
  size_t n= 1;
- for (int e: ns) n*= size_t(e);
+ for (auto& x: ns) in >> x, n*= size_t(x);
  using Z= ZMod<0>;
- Z::set_mod((unsigned)p);
- vector<Z> f(n), g(n);
- for (auto& x: f) {
-  unsigned v;
-  scanf("%u", &v);
-  x= Z::raw(v);
- }
- for (auto& x: g) {
-  unsigned v;
-  scanf("%u", &v);
-  x= Z::raw(v);
- }
- vector<Z> roots(k);
+ Z::set_mod(p);
+ vector<Z> f(n), g(n), roots(k);
+ for (auto* v: {&f, &g})
+  for (auto& x: *v) {
+   unsigned u;
+   in >> u;
+   x= Z::raw(u);
+  }
  if (k > 0) {
-  const Z pr= Z::raw(primitive_root((unsigned)p));
+  const Z pr= Z::raw(primitive_root(p));
   for (int i= 0; i < k; ++i) roots[i]= pr.pow((unsigned long long)(p - 1) / (unsigned)ns[i]);
  }
- const auto h= multivariate_convolve_cyclic<Crt>(ns, roots, f, g);
- for (size_t i= 0; i < n; ++i) printf("%u%c", h[i].val(), i + 1 == n ? '\n' : ' ');
+ const auto h= multivariate_convolve_cyclic<Crt>(ns, roots, std::move(f), std::move(g));
+ for (size_t i= 0; i < n; ++i) out << h[i].val() << (i + 1 == n ? '\n' : ' ');
+ out.flush();
  return 0;
 }
