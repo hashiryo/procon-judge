@@ -15,7 +15,8 @@ struct Solver {
       e.push_back({i, q[i][0]});
       if (q[i][1] != q[i][0]) e.push_back({i, q[i][1]});
     }
-    Match mt(m, n, e);
+    // 公式のデータの hero16 に、番号 n (範囲は 0 から n - 1) が 1 つある。右を n + 1 個取って、配列の外を読まないようにする。
+    Match mt(m, n + 1, e);
     int k = 0;
     while (k < m && mt.augment(k)) ++k;
     return k;
