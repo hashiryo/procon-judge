@@ -1,5 +1,5 @@
 #pragma once
-// 実験: 変換の組み方は fps.hpp のままで、添字の掛け算と割り算を 8 レーンにする (_shared/ntt/fps_blocks.hpp の vec)。
+// 実験: 変換の組み方を変えて、本数と長さを減らす (_shared/ntt/fps_blocks.hpp)。
 #include <vector>
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "_shared/ntt/fps_blocks.hpp"
@@ -12,7 +12,7 @@ struct Solver {
   for (size_t i= 0; i < src.size(); ++i) a[i]= Z::raw((unsigned)src[i]);
  }
 
- void run() { b= fps_blocks::vec::exp(a, int(a.size())); }
+ void run() { b= fps_blocks::inv(a, int(a.size())); }
 
  std::vector<i64> answer() const {
   std::vector<i64> r(b.size());

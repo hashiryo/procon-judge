@@ -1,10 +1,9 @@
 #pragma once
-// 実験: lib-neo-default と同じ計算を、huge page のヒープで 1 度済ませてから測る。ページの割り当てもひねりの表作りも済んでいるので、計算だけの値になる。
+// 実験: lib-neo-blocks-warm に、長さ 2^18 の順変換を 64 回足したもの。差を 64 で割ると、核の 1 回あたりの値になる。
 #include "neo/base/core/util/huge_heap.hpp"
 #include <vector>
 #include "neo/base/core/algebra/ZMod.hpp"
-#include "neo/base/core/convolve/ntt.hpp"
-#include "neo/base/core/poly/fps.hpp"
+#include "_shared/ntt/fps_blocks.hpp"
 
 struct Solver {
  using Z= ZMod<998244353>;
@@ -15,7 +14,7 @@ struct Solver {
   run(), std::vector<Z>().swap(b);
  }
 
- void run() { b= fps::exp(a, int(a.size())); }
+ void run() { b= fps_blocks::exp(a, int(a.size())), fps_blocks::repeat_op<0>(1 << 18, 64); }
 
  std::vector<i64> answer() const {
   std::vector<i64> r(b.size());
