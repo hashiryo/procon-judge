@@ -9,7 +9,7 @@ signed main() {
  string str;
  cin >> str;
  if(str.back() != ')') str+= "(0)";
- int pw[12]= {1};
+ long long pw[12]= {1};
  for(int i= 0; i < 11; ++i) pw[i + 1]= pw[i] * 10;
  int p= str.find('.'), q= str.find('(');
  string a= str.substr(0, p);
