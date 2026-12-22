@@ -13,11 +13,11 @@ struct Kernel {
   for (int i= 0; i < n; ++i) pa[i]= Z::raw(a[i]);
   pc.resize(hi - lo);
   if (a == b && n == m) {
-   convolve_range<Fft>(pa.data(), n, pa.data(), m, lo, hi, pc.data());
+   ::convolve_range<Fft>(pa.data(), n, pa.data(), m, lo, hi, pc.data());
   } else {
    pb.resize(m);
    for (int i= 0; i < m; ++i) pb[i]= Z::raw(b[i]);
-   convolve_range<Fft>(pa.data(), n, pb.data(), m, lo, hi, pc.data());
+   ::convolve_range<Fft>(pa.data(), n, pb.data(), m, lo, hi, pc.data());
   }
   for (int i= 0; i < hi - lo; ++i) c[i]= pc[i].val();
  }
