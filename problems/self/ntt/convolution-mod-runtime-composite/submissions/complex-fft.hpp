@@ -1,9 +1,9 @@
 #pragma once
-// NeoLibrary の複素 FFT の核 (neo/base/core/convolve/fft.hpp) を実行時の素数 (ZMod<0>) で回す。
+// NeoLibrary から外した複素 FFT の核 (_shared/ntt/complex_fft.hpp) を実行時の合成数 (ZMod<0>) で回す。
 #include <vector>
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/base/core/convolve/convolve.hpp"
-#include "neo/base/core/convolve/fft.hpp"
+#include "_shared/ntt/complex_fft.hpp"
 struct Kernel {
  using Z= ZMod<0>;
  static void convolve_range(const u32* a, int n, const u32* b, int m, int lo, int hi, u32* c, u32 mod) {
