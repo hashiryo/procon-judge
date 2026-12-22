@@ -10,9 +10,9 @@ signed main() {
  ios::sync_with_stdio(0);
  int N, M;
  cin >> N >> M;
- int A[M], B[M];
- long long C[M], D[M];
- vector<int> adj[N];
+ vector<int> A(M), B(M);
+ vector<long long> C(M), D(M);
+ vector<vector<int>> adj(N);
  for(int i= 0; i < M; ++i) {
   cin >> A[i] >> B[i] >> C[i] >> D[i], --A[i], --B[i];
   adj[A[i]].push_back(i), adj[B[i]].push_back(i);

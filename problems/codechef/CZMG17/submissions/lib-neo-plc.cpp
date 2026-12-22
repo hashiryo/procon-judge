@@ -2,6 +2,7 @@
 #include <sstream>
 #include <iostream>
 #include <string>
+#include <vector>
 #include <cassert>
 #include "neo/algo/optimize/slope/PiecewiseLinearConvex.hpp"
 using namespace std;
@@ -14,7 +15,7 @@ namespace TEST {
 signed main(stringstream& scin, stringstream& scout) {
  int N;
  scin >> N;
- int A[N], B[N], C[N], D[N - 1];
+ vector<int> A(N), B(N), C(N), D(N - 1);
  for(int i= 0; i < N; ++i) scin >> A[i];
  for(int i= 0; i < N; ++i) scin >> B[i];
  for(int i= 0; i < N; ++i) scin >> C[i];
@@ -37,7 +38,7 @@ namespace TEST_conj {
 signed main(stringstream& scin, stringstream& scout) {
  int N;
  scin >> N;
- int A[N], B[N], C[N], D[N - 1];
+ vector<int> A(N), B(N), C(N), D(N - 1);
  for(int i= 0; i < N; ++i) scin >> A[i];
  for(int i= 0; i < N; ++i) scin >> B[i];
  for(int i= 0; i < N; ++i) scin >> C[i];

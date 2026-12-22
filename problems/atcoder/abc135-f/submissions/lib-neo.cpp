@@ -20,17 +20,16 @@ signed main() {
  auto th= rt.sub(0).hash();
  for(int i= 0; i < N; ++i)
   if(rs.sub(i, i + M).hash() == th) next[i]= (i + M) % N;
- vector<int> dep(N, -1);
+ vector<int> dep(N, -1), path;
  int ans= 0;
  for(int i= 0; i < N; ++i) {
-  auto dfs= [&](auto dfs, int v) {
-   if(dep[v] != -1) return dep[v];
-   int u= next[v];
-   if(u == -1) return dep[v]= 0;
-   if(u == i) return dep[v]= N;
-   return dep[v]= dfs(dfs, u) + 1;
-  };
-  ans= max(ans, dfs(dfs, i));
+  // 長さが決まっている位置か、次の無い位置か、始めの位置に戻るまでたどる。たどった位置は最大 N 個なので再帰は使わない。
+  path.clear();
+  int v= i;
+  while(v != -1 && dep[v] == -1 && (v != i || path.empty())) path.push_back(v), v= next[v];
+  int d= v == -1 ? -1 : dep[v] != -1 ? dep[v] : N;  // 始めに戻ったら限りなく続くので N 以上にする
+  for(int k= int(path.size()); k--;) dep[path[k]]= ++d;
+  ans= max(ans, d);
  }
  cout << (ans >= N ? -1 : ans) << '\n';
  return 0;
