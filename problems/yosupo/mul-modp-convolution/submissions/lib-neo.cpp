@@ -4,20 +4,24 @@
 // 0 でない所の積は長さ P-1 の巡回畳み込みになる。線形の畳み込み 1 回を折り返して巡回にする。
 // 0 が絡む組 (i = 0 か j = 0) は先に足しておく。添字の表は g の冪を 1 周して作る O(P)。
 // Library Checker のテストデータは P <= 524288 (素数)。写し (yosupo_409660.cpp) も
-// 同じく原始根で写して NTT を回す形。
+// 同じく原始根で写して NTT を回す形。入出力は Scanner と Printer。
 #include "neo/algo/compute/nt/primitive_root.hpp"
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/base/core/convolve/convolve.hpp"
 #include "neo/base/core/convolve/ntt.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 
 using Mint = ZMod<998244353>;
 
 signed main() {
+  Scanner in;
+  Printer out;
   int P;
-  must_scan(scanf("%d", &P), 1);
+  in >> P;
   vector<u32> a(P), b(P);
-  for (auto& x : a) must_scan(scanf("%u", &x), 1);
-  for (auto& x : b) must_scan(scanf("%u", &x), 1);
+  for (auto& x : a) in >> x;
+  for (auto& x : b) in >> x;
   const int L = P - 1;
   // val[k] = g^k (0 <= k < P-1)。log_g の逆引きの表になる。
   const unsigned long long g = primitive_root((unsigned long long)P);
@@ -41,5 +45,6 @@ signed main() {
     if (m + L < 2 * L - 1) v += lin[m + L];
     ans[val[m]] = v.val();
   }
-  print_all(ans, ' ');
+  for (int i = 0; i < P; ++i) out << ans[i] << (i + 1 == P ? '\n' : ' ');
+  out.flush();
 }
