@@ -14,6 +14,7 @@ signed main() {
   int t = in.read();
   while (t--) {
     BigInt a = in.read(), b = in.read();
-    out << a + b << '\n';
+    a += b;
+    out << a << '\n';
   }
 }
