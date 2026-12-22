@@ -10,17 +10,17 @@ struct Solver {
  std::vector<Z> y;
  Z c;
  int m;
- std::vector<i64> out;
+ std::vector<Z> out;
 
  Solver(const std::vector<i64>& a, i64 cv, int mv): y(a.size()), c(Z::raw((unsigned)cv)), m(mv) {
   for (size_t i= 0; i < a.size(); ++i) y[i]= Z::raw((unsigned)a[i]);
  }
 
- void run() {
-  const std::vector<Z> r= sample_points_shift<NttAvx2>(y, c, m);
-  out.resize(r.size());
-  for (size_t i= 0; i < r.size(); ++i) out[i]= r[i].val();
- }
+ void run() { out= sample_points_shift<NttAvx2>(y, c, m); }
 
- std::vector<i64> values() const { return out; }
+ std::vector<i64> values() const {
+  std::vector<i64> r(out.size());
+  for (size_t i= 0; i < out.size(); ++i) r[i]= out[i].val();
+  return r;
+ }
 };

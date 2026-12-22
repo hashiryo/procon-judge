@@ -9,17 +9,17 @@ struct Solver {
  using Z= ZMod<998244353>;
  int n;
  std::vector<Z> a;
- std::vector<i64> out;
+ std::vector<Z> out;
 
  explicit Solver(const std::vector<i64>& src): n(int(src.size())), a(src.size()) {
   for (size_t i= 0; i < src.size(); ++i) a[i]= Z::raw((unsigned)src[i]);
  }
 
- void run() {
-  const std::vector<Z> g= compose_inv(a, n);
-  out.resize(n);
-  for (int i= 0; i < n; ++i) out[i]= g[i].val();
- }
+ void run() { out= compose_inv(a, n); }
 
- std::vector<i64> answer() const { return out; }
+ std::vector<i64> answer() const {
+  std::vector<i64> r(out.size());
+  for (size_t i= 0; i < out.size(); ++i) r[i]= out[i].val();
+  return r;
+ }
 };

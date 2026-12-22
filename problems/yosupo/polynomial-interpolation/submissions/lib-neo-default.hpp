@@ -8,18 +8,18 @@
 struct Solver {
  using Z= ZMod<998244353>;
  std::vector<Z> x, y;
- std::vector<i64> out;
+ std::vector<Z> out;
 
  Solver(const std::vector<i64>& a, const std::vector<i64>& b): x(a.size()), y(b.size()) {
   for (size_t i= 0; i < a.size(); ++i) x[i]= Z::raw((unsigned)a[i]);
   for (size_t i= 0; i < b.size(); ++i) y[i]= Z::raw((unsigned)b[i]);
  }
 
- void run() {
-  const std::vector<Z> f= interpolate(x, y);
-  out.resize(f.size());
-  for (size_t i= 0; i < f.size(); ++i) out[i]= f[i].val();
- }
+ void run() { out= interpolate(x, y); }
 
- std::vector<i64> coeffs() const { return out; }
+ std::vector<i64> coeffs() const {
+  std::vector<i64> r(out.size());
+  for (size_t i= 0; i < out.size(); ++i) r[i]= out[i].val();
+  return r;
+ }
 };
