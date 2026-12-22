@@ -4,16 +4,16 @@
 // 16 進の文字列は from_hex で読み、和を to_hex で戻す。
 // T <= 160000、1 つの数は 16^1600000 未満、全体で 3.2*10^6 文字まで。
 // 写し (yosupo_414637.cpp) は 2^32 進法の多倍長で、16 進の読み書きに基数の変換が要らない。
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 #include "neo/base/core/nt/BigInt.hpp"
 
 signed main() {
-  int t;
-  must_scan(scanf("%d", &t), 1);
-  string out;
+  Scanner in;
+  Printer out;
+  int t = in.read();
   while (t--) {
-    const string a = read_token(), b = read_token();
-    out += (BigInt::from_hex(a) + BigInt::from_hex(b)).to_hex();
-    out.push_back('\n');
+    string a = in.read(), b = in.read();
+    out << (BigInt::from_hex(a) + BigInt::from_hex(b)).to_hex() << '\n';
   }
-  fwrite(out.data(), 1, out.size(), stdout);
 }

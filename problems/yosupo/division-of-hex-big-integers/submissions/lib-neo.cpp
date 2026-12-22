@@ -4,20 +4,18 @@
 // A と B を from_hex で読み、割り算の商と余りを to_hex で戻す (A >= 0、B >= 1)。
 // T <= 1600000、1 つの数は 16^1600000 未満、全体で 3.2*10^6 文字まで。
 // 写し (yosupo_414628.cpp) は 2^32 進法の多倍長で、16 進の読み書きに基数の変換が要らない。
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 #include "neo/base/core/nt/BigInt.hpp"
 
 signed main() {
-  int t;
-  must_scan(scanf("%d", &t), 1);
-  string out;
+  Scanner in;
+  Printer out;
+  int t = in.read();
   while (t--) {
-    const BigInt a = BigInt::from_hex(read_token()), b = BigInt::from_hex(read_token());
+    string a = in.read(), b = in.read();
     BigInt q, r;
-    divmod(a, b, q, r);
-    out += q.to_hex();
-    out.push_back(' ');
-    out += r.to_hex();
-    out.push_back('\n');
+    divmod(BigInt::from_hex(a), BigInt::from_hex(b), q, r);
+    out << q.to_hex() << ' ' << r.to_hex() << '\n';
   }
-  fwrite(out.data(), 1, out.size(), stdout);
 }
