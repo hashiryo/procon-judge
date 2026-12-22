@@ -1552,7 +1552,9 @@ inline vector<u64> run(const vector<u64>& a, const vector<u64>& b) {
   store_u64x4(input_a + i + 4, sum2);
  }
 
- vector<u64> res(input_a, input_a + sz);
+ // run の中では名前空間の u64 (uint64_t) とハーネスの u64 (unsigned long long) が両方見える。Linux では別の型で
+ // どちらか決まらずにコンパイルが止まるので、戻り値と同じハーネスの型を名指しする。
+ vector<::u64> res(input_a, input_a + sz);
  _mm_free(input_a);
  _mm_free(input_b);
  for (int i = 0; i <= K; ++i) _mm_free(data[i]);
