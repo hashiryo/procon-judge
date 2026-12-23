@@ -1,20 +1,21 @@
-#include <iostream>
 #include <vector>
 #include "neo/base/core/geo/Convex.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/ScannerSimd.hpp"
 using namespace std;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
+ ScannerSimd in;
+ Printer out;
  int T;
- cin >> T;
+ in >> T;
  while(T--) {
   int N;
-  cin >> N;
+  in >> N;
   vector<Point<int>> ps(N);
-  for(int i= 0; i < N; ++i) cin >> ps[i];
+  in >> ps;
   Convex ch(ps);
-  cout << ch.size() << '\n';
-  for(const auto& p: ch) cout << p.x << " " << p.y << '\n';
+  out.print(ch.size());
+  for(const auto& p: ch) out.print(p);
  }
  return 0;
 }

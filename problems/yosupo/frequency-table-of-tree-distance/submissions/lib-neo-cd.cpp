@@ -2,12 +2,13 @@
 // 算法は今の lib-neo.cpp と同じ。重心を除いた部分木ごとの深さの個数の 2 乗を引いて、全体の 2 乗を足す。
 // 係数は N^2/2 まで大きくなり ZMod の法 (2^30 未満) に収まらないので、998244353 と 897581057 の
 // 2 つの法で同じ計算をして、最後に復元する (2 つの積は 8.9e17 で、N <= 2e5 の答え 2e10 より大きい)。
-#include <cstdio>
 #include <utility>
 #include <vector>
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/base/core/convolve/convolve.hpp"
 #include "neo/base/core/convolve/ntt.hpp"
+#include "neo/base/core/io/PrinterSimd.hpp"
+#include "neo/base/core/io/ScannerSimd.hpp"
 #include "neo/base/ds/tree/CentroidDecomposition.hpp"
 using namespace std;
 
@@ -60,10 +61,12 @@ template <class Mint> vector<Mint> distance_counts(int N, const vector<pair<int,
 }  // namespace freq_table
 
 signed main() {
+ ScannerSimd in;
+ PrinterSimd out;
  int N;
- scanf("%d", &N);
+ in >> N;
  vector<pair<int, int>> es(N > 1 ? N - 1 : 0);
- for(auto& [u, v]: es) scanf("%d %d", &u, &v);
+ in >> es;
  constexpr unsigned P1= 998244353, P2= 897581057;
  const auto a1= freq_table::distance_counts<ZMod<P1>>(N, es);
  const auto a2= freq_table::distance_counts<ZMod<P2>>(N, es);
@@ -73,12 +76,11 @@ signed main() {
   if(e & 1) t2= t2 * b % P2;
   b= b * b % P2, e>>= 1;
  }
+ vector<unsigned long long> freq(N - 1);
  for(int i= 1; i < N; i++) {
   const unsigned long long r1= a1[i].val(), r2= a2[i].val();
-  const unsigned long long x= r1 + (unsigned long long)P1 * ((r2 + P2 - r1 % P2) % P2 * t2 % P2);
-  if(i > 1) putchar(' ');
-  printf("%llu", x);
+  freq[i - 1]= r1 + (unsigned long long)P1 * ((r2 + P2 - r1 % P2) % P2 * t2 % P2);
  }
- putchar('\n');
+ out.print(freq);
  return 0;
 }

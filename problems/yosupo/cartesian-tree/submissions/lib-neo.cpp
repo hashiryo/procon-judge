@@ -1,15 +1,17 @@
-#include <iostream>
 #include <vector>
+#include "neo/base/core/io/PrinterSimd.hpp"
+#include "neo/base/core/io/ScannerSimd.hpp"
 #include "neo/base/ds/tree/CartesianTree.hpp"
 using namespace std;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
+ ScannerSimd in;
+ PrinterSimd out;
  int N;
- cin >> N;
- vector<int> a(N);
- for(int i= 0; i < N; ++i) cin >> a[i];
+ in >> N;
+ vector<int> a(N), p(N);
+ in >> a;
  CartesianTree ct(a);
- for(int i= 0; i < N; ++i) cout << (ct.parent(i) == -1 ? i : ct.parent(i)) << " \n"[i == N - 1];
+ for(int i= 0; i < N; ++i) p[i]= ct.parent(i) == -1 ? i : ct.parent(i);
+ out.print(p);
  return 0;
 }

@@ -1,13 +1,15 @@
-#include <cstdio>
 #include <vector>
 #include "neo/algo/compute/geo/convex_layers.hpp"
+#include "neo/base/core/io/PrinterSimd.hpp"
+#include "neo/base/core/io/ScannerSimd.hpp"
 using namespace std;
 signed main() {
+ ScannerSimd in;
+ PrinterSimd out;
  int N;
- scanf("%d", &N);
+ in >> N;
  vector<Point<long long>> ps(N);
- for(auto& p: ps) scanf("%lld %lld", &p.x, &p.y);
- auto ans= convex_layers(ps);
- for(int x: ans) printf("%d\n", x);
+ in >> ps;
+ out.print_lines(convex_layers(ps));
  return 0;
 }

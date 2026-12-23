@@ -1,16 +1,17 @@
-#include <iostream>
 #include "neo/algo/compute/nt/StirlingNumber.hpp"
+#include "neo/base/core/io/PrinterSimd.hpp"
+#include "neo/base/core/io/ScannerSimd.hpp"
 
 signed main() {
- std::cin.tie(nullptr);
- std::ios::sync_with_stdio(false);
+ ScannerSimd in;
+ PrinterSimd out;
  int T;
  unsigned p;
- std::cin >> T >> p;
+ in >> T >> p;
  StirlingNumber sn(p, false, true);
- while(T--) {
-  unsigned long long n, k;
-  std::cin >> n >> k;
-  std::cout << sn.S2(n, k) << '\n';
- }
+ std::vector<std::pair<unsigned long long, unsigned long long>> qs(T);
+ in >> qs;
+ std::vector<unsigned> ans(T);
+ for(int i= 0; i < T; ++i) ans[i]= sn.S2(qs[i].first, qs[i].second);
+ out.print_lines(ans);
 }

@@ -1,18 +1,19 @@
-#include <cstdio>
 #include <vector>
 #include "neo/algo/compute/geo/all_furthest_neighbors.hpp"
+#include "neo/base/core/io/PrinterSimd.hpp"
+#include "neo/base/core/io/ScannerSimd.hpp"
 using namespace std;
 signed main() {
+ ScannerSimd in;
+ PrinterSimd out;
  int T;
- scanf("%d", &T);
+ in >> T;
  while(T--) {
   int n;
-  scanf("%d", &n);
+  in >> n;
   vector<Point<long long>> p(n);
-  for(auto& q: p) scanf("%lld %lld", &q.x, &q.y);
-  auto ans= all_furthest_neighbors(p);
-  for(int i= 0; i < n; ++i) printf(i ? " %d" : "%d", ans[i]);
-  puts("");
+  in >> p;
+  out.print(all_furthest_neighbors(p));
  }
  return 0;
 }

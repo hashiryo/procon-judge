@@ -1,19 +1,17 @@
-#include <iostream>
 #include <vector>
 #include "neo/base/core/algebra/ZMod.hpp"
+#include "neo/base/core/io/PrinterSimd.hpp"
+#include "neo/base/core/io/ScannerSimd.hpp"
 #include "neo/base/core/set_fps/zeta.hpp"
 using namespace std;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
+ ScannerSimd in;
+ PrinterSimd out;
  using Z= ZMod<998244353>;
  int N;
- cin >> N;
- int S= 1 << N;
- vector<Z> a(S), b(S);
- for(int i= 0; i < S; i++) cin >> a[i];
- for(int i= 0; i < S; i++) cin >> b[i];
- auto c= sps::xor_convolve(a, b);
- for(int i= 0; i < S; i++) cout << c[i] << " \n"[i + 1 == S];
+ in >> N;
+ vector<Z> a(1 << N), b(1 << N);
+ in >> a >> b;
+ out.print(sps::xor_convolve(a, b));
  return 0;
 }

@@ -1,15 +1,16 @@
-#include <iostream>
 #include "neo/algo/compute/nt/BinomialCoefficient.hpp"
+#include "neo/base/core/io/PrinterSimd.hpp"
+#include "neo/base/core/io/ScannerSimd.hpp"
 
 int main() {
- std::cin.tie(nullptr);
- std::ios::sync_with_stdio(false);
+ ScannerSimd in;
+ PrinterSimd out;
  int T, m;
- std::cin >> T >> m;
+ in >> T >> m;
  const BinomialCoefficient binom(m);
- while(T--) {
-  long long n, k;
-  std::cin >> n >> k;
-  std::cout << binom.nCr(n, k) << '\n';
- }
+ std::vector<std::pair<long long, long long>> qs(T);
+ in >> qs;
+ std::vector<int> ans(T);
+ for(int i= 0; i < T; ++i) ans[i]= binom.nCr(qs[i].first, qs[i].second);
+ out.print_lines(ans);
 }

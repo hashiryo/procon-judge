@@ -1,16 +1,17 @@
 #include <algorithm>
-#include <iostream>
 #include <vector>
 #include "neo/base/core/geo/angle.hpp"
+#include "neo/base/core/io/PrinterSimd.hpp"
+#include "neo/base/core/io/ScannerSimd.hpp"
 using namespace std;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
+ ScannerSimd in;
+ PrinterSimd out;
  int N;
- cin >> N;
+ in >> N;
  vector<Point<int>> ps(N);
- for(int i= 0; i < N; ++i) cin >> ps[i];
+ in >> ps;
  sort(ps.begin(), ps.end(), AngleComp<int>());
- for(auto& p: ps) cout << p.x << " " << p.y << "\n";
+ out.print_lines(ps);
  return 0;
 }

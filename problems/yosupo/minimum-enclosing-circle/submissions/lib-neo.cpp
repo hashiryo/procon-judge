@@ -1,14 +1,17 @@
-#include <cstdio>
 #include <vector>
 #include "neo/algo/compute/geo/min_enclosing_circle.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/ScannerSimd.hpp"
 using namespace std;
 signed main() {
+ ScannerSimd in;
+ Printer out;
  int N;
- if(scanf("%d", &N) != 1) return 0;
+ in >> N;
  vector<Point<long long>> ps(N);
- for(auto& p: ps) scanf("%lld %lld", &p.x, &p.y);
+ in >> ps;
  auto s= min_enclosing_circle(ps);
- for(int i= 0; i < N; ++i) putchar(s.side(ps[i]) == 0 ? '1' : '0');
- putchar('\n');
+ for(int i= 0; i < N; ++i) out << (s.side(ps[i]) == 0 ? '1' : '0');
+ out << '\n';
  return 0;
 }

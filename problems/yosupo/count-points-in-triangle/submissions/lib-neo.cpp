@@ -1,22 +1,20 @@
 #include <array>
-#include <cstdio>
 #include <vector>
 #include "neo/algo/compute/geo/count_points_in_triangle.hpp"
+#include "neo/base/core/io/PrinterSimd.hpp"
+#include "neo/base/core/io/ScannerSimd.hpp"
 using namespace std;
 signed main() {
- int N;
- scanf("%d", &N);
+ ScannerSimd in;
+ PrinterSimd out;
+ int N, M, Q;
+ in >> N;
  vector<Point<long long>> A(N);
- for(auto& p: A) scanf("%lld %lld", &p.x, &p.y);
- int M;
- scanf("%d", &M);
+ in >> A >> M;
  vector<Point<long long>> B(M);
- for(auto& p: B) scanf("%lld %lld", &p.x, &p.y);
- int Q;
- scanf("%d", &Q);
+ in >> B >> Q;
  vector<array<int, 3>> qs(Q);
- for(auto& q: qs) scanf("%d %d %d", &q[0], &q[1], &q[2]);
- auto ans= count_points_in_triangle(A, B, qs);
- for(int x: ans) printf("%d\n", x);
+ in >> qs;
+ out.print_lines(count_points_in_triangle(A, B, qs));
  return 0;
 }

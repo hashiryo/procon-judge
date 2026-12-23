@@ -1,17 +1,19 @@
-#include <iostream>
 #include <vector>
 #include "neo/algo/optimize/sequence/longest_increasing_subsequence.hpp"
+#include "neo/base/core/io/PrinterSimd.hpp"
+#include "neo/base/core/io/ScannerSimd.hpp"
 using namespace std;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
+ ScannerSimd in;
+ PrinterSimd out;
  int N;
- cin >> N;
+ in >> N;
  vector<int> A(N);
- for(int i= 0; i < N; ++i) cin >> A[i];
- auto [_, cand]= longest_increasing_subsequence(A);
- int K= cand.size();
- cout << K << '\n';
- for(int i= 0; i < K; ++i) cout << cand[i].front() << " \n"[i + 1 == K];
+ in >> A;
+ const auto [_, cand]= longest_increasing_subsequence(A);
+ vector<int> ids;
+ for(const auto& c: cand) ids.push_back(c.front());
+ out.print(ids.size());
+ out.print(ids);
  return 0;
 }

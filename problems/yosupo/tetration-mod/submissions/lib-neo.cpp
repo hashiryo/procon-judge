@@ -1,14 +1,15 @@
-#include <iostream>
 #include "neo/algo/compute/nt/tetration.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 
 signed main() {
- std::cin.tie(nullptr);
- std::ios::sync_with_stdio(false);
+ Scanner in;
+ Printer out;
  int T;
- std::cin >> T;
+ in >> T;
  while(T--) {
   unsigned long long A, B, M;
-  std::cin >> A >> B >> M;
-  std::cout << mod_tetration(A, B, M) << '\n';
+  in >> A >> B >> M;
+  out << mod_tetration(A, B, M) << '\n';
  }
 }
