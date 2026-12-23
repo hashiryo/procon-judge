@@ -10,9 +10,7 @@ signed main() {
  in >> N;
  vector<int> A(N);
  in >> A;
- const auto [_, cand]= longest_increasing_subsequence(A);
- vector<int> ids;
- for(const auto& c: cand) ids.push_back(c.front());
+ const auto ids= longest_increasing_subsequence_indices(A);
  out.print(ids.size());
  out.print(ids);
  return 0;
