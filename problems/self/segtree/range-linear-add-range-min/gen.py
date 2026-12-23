@@ -42,6 +42,8 @@ class SplitMix64:
 #   swing_rand: a_i = -i に、乱数の区間へ +2 (i - l) と -2 (i - l) を交互に足す
 #   forward: b が正だけ (時刻が前にだけ進む)
 #   small: 値も b も c も絶対値 3 以下 (同じ値と一直線に並ぶ点が多い)
+#   kill: Library Checker の kinetic_segtree_killer と同じ作り。a_i = s i + (小さい乱数) の単調な列の、ほぼ全体の区間に、
+#         足すたびに傾きの符号を反転させて足し、その直後に区間の最小を取る
 CASES = {
     0: (8, 12, 50, "random"),
     1: (100000, 100000, 50, "random"),
@@ -53,8 +55,27 @@ CASES = {
     7: (100000, 100000, 50, "forward"),
     8: (100000, 100000, 50, "small"),
     9: (1, 10, 50, "random"),
+    10: (100000, 100000, 50, "kill"),
 }
 KINDS = ["random", "swing_all", "swing_edge", "swing_rand", "forward", "small"]
+
+
+def kill(r: SplitMix64, n: int, q: int) -> None:
+    top, noise = 49, 24  # 傾きの絶対値の上限。|b| < 100 に収まるようにする
+    s = -(noise + r.below(top - noise + 1))
+    out = [f"{n} {q}", " ".join(str(s * i + r.below(noise)) for i in range(n))]
+    for i in range(q):
+        if i % 2 == 0:
+            t = noise + r.below(top - noise + 1)
+            if s > 0:
+                t = -t
+            lo, hi = r.below(n // 16 + 1), n - r.below(n // 16 + 1)
+            out.append(f"0 {lo} {hi} {t - s} {r.sym(10**7)}")
+            s = t
+        else:
+            lo, hi = r.below(n // 2), n // 2 + 1 + r.below(n - n // 2)
+            out.append(f"1 {lo} {hi}")
+    sys.stdout.write("\n".join(out) + "\n")
 
 
 def main() -> None:
@@ -65,6 +86,9 @@ def main() -> None:
         get_pct, kind = 50, KINDS[r.below(len(KINDS))]
     else:
         n, q, get_pct, kind = CASES[seed]
+    if kind == "kill":
+        kill(r, n, q)
+        return
     swing = kind.startswith("swing")
     if swing:
         a = [-i for i in range(n)]
