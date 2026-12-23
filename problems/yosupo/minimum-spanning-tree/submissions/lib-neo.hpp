@@ -1,41 +1,34 @@
 #pragma once
-#include <algorithm>
-#include <numeric>
 #include "pj.hpp"
-#include "neo/base/core/graph/EdgeList.hpp"
+#include "neo/base/core/util/radix_sort.hpp"
 #include "neo/base/ds/set/UnionFind.hpp"
-// 無向の最小全域木を Kruskal で解く。辺は NeoLibrary の EdgeList に入れ、合併は UnionFind で行う。
-// MST の算法は NeoLibrary に閉じ込めないと決めているので、重みの小さい順に辺を並べて
-// 両端が別の成分なら採る、という走査は提出の中に書く。
-// EdgeList は重みを持たないので、重みは辺の番号で引く別の配列に持つ。
+// 無向の最小全域木を Kruskal で解く。MST の算法は NeoLibrary に閉じ込めないと決めているので、
+// 重みの小さい順に辺を並べて、両端が別の成分なら採る、という走査は提出の中に書く。
+// 並べ替えは NeoLibrary の radix_sort で、端点と番号を付けたまま動かす。合併は UnionFind で行う。
 struct Solver {
+  struct Edge {
+    int c, u, v, id;  // 重みは 10^9 まで
+  };
   int n;
-  EdgeList g;
-  std::vector<long long> c;
-  std::vector<int> ord, chosen;
+  std::vector<Edge> es;
+  std::vector<int> chosen;
   long long w = 0;
 
-  Solver(int n_, std::vector<int> a, std::vector<int> b, std::vector<long long> c_)
-      : n(n_), g(n_), c(std::move(c_)) {
-    const int m = (int)a.size();
-    g.es.reserve(m);
-    for (int i = 0; i < m; ++i) g.add_edge(a[i], b[i]);
+  Solver(int n_, std::vector<int> a, std::vector<int> b, std::vector<long long> c) : n(n_), es(a.size()) {
+    for (int i = 0; i < (int)es.size(); ++i) es[i] = {(int)c[i], a[i], b[i], i};
   }
 
   void run() {
-    const int m = (int)g.es.size();
-    ord.resize(m);
-    std::iota(ord.begin(), ord.end(), 0);
-    std::sort(ord.begin(), ord.end(), [&](int x, int y) { return c[x] < c[y]; });
+    radix_sort(es, [](const Edge &e) { return e.c; });
     UnionFind uf(n);
     chosen.clear();
     chosen.reserve(n > 0 ? n - 1 : 0);
     w = 0;
-    for (int i = 0; i < m && (int)chosen.size() < n - 1; ++i) {
-      const int e = ord[i];
-      if (!uf.unite(g.es[e].u, g.es[e].v)) continue;
-      chosen.push_back(e);
-      w += c[e];
+    for (const Edge &e : es) {
+      if (!uf.unite(e.u, e.v)) continue;
+      chosen.push_back(e.id);
+      w += e.c;
+      if ((int)chosen.size() == n - 1) break;
     }
   }
 
