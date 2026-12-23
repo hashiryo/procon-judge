@@ -1,4 +1,3 @@
-#include <algorithm>
 #include <vector>
 #include "neo/base/core/geo/angle.hpp"
 #include "neo/base/core/io/PrinterSimd.hpp"
@@ -11,7 +10,7 @@ signed main() {
  in >> N;
  vector<Point<int>> ps(N);
  in >> ps;
- sort(ps.begin(), ps.end(), AngleComp<int>());
+ sort_by_angle(ps);
  out.print_lines(ps);
  return 0;
 }
