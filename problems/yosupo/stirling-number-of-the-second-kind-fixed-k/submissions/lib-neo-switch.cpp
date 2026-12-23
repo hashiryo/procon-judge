@@ -7,10 +7,10 @@
 //   K > 0 では K <= len のとき積の形が速く (K = 200000、len = 300001 で 積の形 120〜140 対 fps::pow 160〜180)、
 //   K > len のとき fps::pow の形が速い (K = 300000、len = 200001 で fps::pow 100〜140 対 積の形 150〜170)。
 //   積の形は葉が K 本の積の木と逆元 1 回、fps::pow の形は exp と log なので、K が len に比べて大きいほど後者が勝つ。
-// 入出力は NeoLibrary の Scanner と Printer (neo/base/core/io/) で行う (lib-neo.cpp、lib-neo-prod.cpp と同じ)。
+// 入力は NeoLibrary の Scanner、出力は PrinterSimd (neo/base/core/io/) で行う (lib-neo.cpp、lib-neo-prod.cpp と同じ)。
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/base/core/convolve/ntt.hpp"
-#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/PrinterSimd.hpp"
 #include "neo/base/core/io/Scanner.hpp"
 #include "neo/base/core/poly/fps.hpp"
 #include "neo/base/core/poly/poly_product.hpp"
@@ -19,7 +19,7 @@ using Mint = ZMod<998244353>;
 
 signed main() {
   Scanner in;
-  Printer out;
+  PrinterSimd out;
   int n, k;
   in >> n >> k;
   const int len = n - k + 1;
@@ -35,7 +35,9 @@ signed main() {
     for (int i = 1; i < N; ++i) f[i] = ifact[i];
     const std::vector<Mint> g = fps::pow(f, (unsigned long long)k, N);
     const Mint ik = ifact[k];
-    for (int i = k; i <= n; ++i) out << (g[i] * fact[i] * ik).val() << (i < n ? ' ' : '\n');
+    std::vector<Mint> ans(n - k + 1);
+    for (int i = k; i <= n; ++i) ans[i - k] = g[i] * fact[i] * ik;
+    out.print(ans);
   } else {
     // 積の形。答えは Π_{i=1}^{K} (1 - i x) の逆元の先頭 len 項。
     std::vector<std::vector<Mint>> fs(k);
@@ -45,6 +47,6 @@ signed main() {
     // 積の次数より後ろの 0 を落として渡す (K が小さいと、詰めた分だけ変換の長さが伸びる)。
     while (!p.empty() && p.back() == Mint(0)) p.pop_back();
     const std::vector<Mint> q = fps::inv(p, len);
-    for (int i = 0; i < len; ++i) out << q[i].val() << (i + 1 < len ? ' ' : '\n');
+    out.print(q);
   }
 }
