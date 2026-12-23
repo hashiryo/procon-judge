@@ -1,4 +1,3 @@
-#include <algorithm>
 #include <vector>
 #include "neo/algo/compute/geo/euclidean_mst.hpp"
 #include "neo/base/core/io/PrinterSimd.hpp"
@@ -11,10 +10,6 @@ signed main() {
  in >> N;
  vector<Point<long long>> ps(N);
  in >> ps;
- auto es= euclidean_mst(ps);
- for(auto& [u, v]: es)
-  if(u > v) swap(u, v);
- sort(es.begin(), es.end());
- out.print_lines(es);
+ out.print_lines(euclidean_mst(ps));
  return 0;
 }
