@@ -1,0 +1,22 @@
+id = "atcoder-abc221-g"
+title = "G - Jumping sequence"
+url = "https://atcoder.jp/contests/abc221/tasks/abc221_g"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 1024
+
+[harness]
+kind = "raw"
+
+# AtCoder はテストケースを公開していないので、自作する (gen.py と reference.cpp)。跳び方は 1 つに決まらないので、checker.cpp が、
+# Yes と No が期待出力と同じことと、跳び方どおりに動くと (A, B) に着くことを確かめる。
+# NeoLibrary の ReachableSums を、使う数を復元する使い方で確かめるために足した。
+[testdata]
+source = "local"
+count = 18
+generator = "gen.py"
+reference = "reference.cpp"
+
+[compare]
+kind = "checker"

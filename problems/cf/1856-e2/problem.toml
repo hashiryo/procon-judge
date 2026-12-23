@@ -1,0 +1,21 @@
+id = "cf-1856-e2"
+title = "PermuTree (hard version)"
+url = "https://codeforces.com/problemset/problem/1856/E2"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 1024
+
+[harness]
+kind = "raw"
+
+# Codeforces はテストケースを公開していないので、自作する (gen.py と、bitset で解く reference.cpp)。
+# NeoLibrary の ReachableSums を、大きさの違う部分和を何度も解く使い方で確かめるために足した。
+[testdata]
+source = "local"
+count = 16
+generator = "gen.py"
+reference = "reference.cpp"
+
+[compare]
+kind = "tokens"

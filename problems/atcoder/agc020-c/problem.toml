@@ -1,0 +1,21 @@
+id = "atcoder-agc020-c"
+title = "C - Median Sum"
+url = "https://atcoder.jp/contests/agc020/tasks/agc020_c"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 1024
+
+[harness]
+kind = "raw"
+
+# AtCoder はテストケースを公開していないので、自作する (gen.py と、bitset で解く reference.cpp)。
+# NeoLibrary の ReachableSums を、作れる数の中から近いものを探す使い方で確かめるために足した。
+[testdata]
+source = "local"
+count = 16
+generator = "gen.py"
+reference = "reference.cpp"
+
+[compare]
+kind = "tokens"

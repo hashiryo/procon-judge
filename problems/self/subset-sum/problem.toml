@@ -1,0 +1,29 @@
+id = "self-subset-sum"
+title = "部分和と、その選び方 (合計 <= 2.5e7)"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 1024
+
+[harness]
+kind = "base"
+
+# 自作の問題。正の整数 a_1, ..., a_n と、問い x_1, ..., x_q について、和が x_j になる選び方を 1 つずつ求める。
+# 入力は
+#   n q
+#   a_1 ... a_n
+#   x_1 ... x_q
+# で、1 <= n <= 10^6、1 <= q <= 100、合計は 2.5e7 以下、0 <= x_j <= 合計。
+# 選び方は 1 つに決まらないので、ハーネスが、添字に重なりが無いことと和が x_j になることを確かめ、作れるなら 1、作れないなら 0 を出す。
+# テストデータは gen.py と submissions/reference.hpp で作り、部分集合を全部試す愚直解 (brute.hpp) と小さい入力 (seed 1000 以上) で突き合わせる。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 16
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
+
+[record]
+case_times = true
