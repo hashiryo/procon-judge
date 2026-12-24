@@ -1,0 +1,19 @@
+id = "yosupo-bipartite-independent-set"
+title = "Maximum Independent Set in a Bipartite Graph"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+[testdata]
+source = "library_checker"
+name = "graph/bipartite_independent_set"
+
+[compare]
+kind = "checker"
+
+[record]
+case_times = true
