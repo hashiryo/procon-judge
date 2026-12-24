@@ -1,0 +1,29 @@
+id = "self-poly-multivariate-composition"
+title = "多変数の多項式への合成 (mod 998244353)"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 1024
+
+[harness]
+kind = "base"
+
+# 自作の問題。1 変数の多項式 f に k 変数の多項式 g を代入し、各変数 x_j の次数が n_j 未満の項の係数を全部出す。
+# 入力は
+#   k m
+#   n_1 ... n_k
+#   f_0 ... f_{m-1}
+#   g_0 ... g_{N-1}   (N = n_1 ... n_k。x_1^{e_1} ... x_k^{e_k} の係数の添字は e_1 + n_1 (e_2 + n_2 (...)))
+# で、1 <= k、1 <= m <= 65536、N <= 65536。出力は N 個の係数を同じ並びで 1 行に 1 個。
+# テストデータは gen.py と submissions/reference.hpp で作り、項を全部掛ける愚直解 (brute.hpp) と小さい入力 (seed 1000 以上) で突き合わせる。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 16
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
+
+[record]
+case_times = true
