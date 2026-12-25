@@ -449,4 +449,6 @@ int main()
     {
         verify_out << answer.class_id[i] << (i + 1 == n ? '\n' : ' ');
     }
+    // 同じ回で測り直すため、return 0; を足した (動作は同じ)。
+    return 0;
 }
