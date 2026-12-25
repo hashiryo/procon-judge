@@ -1,0 +1,23 @@
+id = "atcoder-abc472-f"
+title = "F - Centroid of a Slice"
+url = "https://atcoder.jp/contests/abc472/tasks/abc472_f"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 1024
+
+[harness]
+kind = "raw"
+
+# AtCoder はテストケースを公開していないので、自作する (gen.py と、lib-neo.cpp を固定した reference.cpp)。
+# 出力の比較は、問題文の許容誤差 10^-6 に合わせた浮動小数点の比較にする。
+[testdata]
+source = "local"
+count = 16
+generator = "gen.py"
+reference = "reference.cpp"
+
+[compare]
+kind = "float"
+abs_tol = 1e-6
+rel_tol = 1e-6
