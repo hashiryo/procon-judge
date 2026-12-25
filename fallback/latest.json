@@ -1,11 +1,11 @@
 {
  "schema": 1,
- "generated_at": "2026-12-25T04:15:09Z",
- "judge_sha": "22e2bfa65c7614183233b240507b078f2d0e6c72",
+ "generated_at": "2026-12-25T04:44:09Z",
+ "judge_sha": "005d160deefeb908f145ccf71fbfe0d232559269",
  "library_sha": "1ba471a5038fbf69d2dcad64641f0c0e116cec2a",
  "library_shas": {
   "Library": "1ba471a5038fbf69d2dcad64641f0c0e116cec2a",
-  "NeoLibrary": "c4581cf0dd7697e69014b77a8beba07a58b7cdde"
+  "NeoLibrary": "0ef5bfa5c31efd64cada08fb787353fef6405c05"
  },
  "env": "x64-gcc",
  "cpu": "QEMU Haswell-noTSX (AVX2、BMI2、FMA、pclmul。vpclmulqdq、GFNI、AVX-512 なし)",
@@ -317,6 +317,28 @@
    ],
    "status": "AC",
    "case_count": 31,
+   "failed_cases": [],
+   "failed_case": null
+  },
+  {
+   "problem": "yosupo-dirichlet-convolution-and-prefix-sums",
+   "submission": "submissions/lib-neo-dps.hpp",
+   "headers": [
+    "neo/base/core/nt/DirichletPrefixSums.hpp"
+   ],
+   "status": "AC",
+   "case_count": 24,
+   "failed_cases": [],
+   "failed_case": null
+  },
+  {
+   "problem": "yosupo-dirichlet-inverse-and-prefix-sums",
+   "submission": "submissions/lib-neo-dps.hpp",
+   "headers": [
+    "neo/base/core/nt/DirichletPrefixSums.hpp"
+   ],
+   "status": "AC",
+   "case_count": 25,
    "failed_cases": [],
    "failed_case": null
   },
