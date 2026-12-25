@@ -1,0 +1,20 @@
+id = "atcoder-abc258-g"
+title = "G - Triangle"
+url = "https://atcoder.jp/contests/abc258/tasks/abc258_g"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 1024
+
+[harness]
+kind = "raw"
+
+# AtCoder はテストケースを公開していないので、自作する (gen.py と、lib-neo.cpp を固定した reference.cpp)。
+[testdata]
+source = "local"
+count = 23
+generator = "gen.py"
+reference = "reference.cpp"
+
+[compare]
+kind = "tokens"
