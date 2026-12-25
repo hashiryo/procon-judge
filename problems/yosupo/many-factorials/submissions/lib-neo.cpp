@@ -6,8 +6,8 @@
 // 問いが T <= 100000 本あるので、B は 2^11 (表 487425 項、問い 1 本あたり B/2 = 1024 回まで) にした。
 // 最速の 385399 は 2496 ごとに控えた 200000 項の表を埋め込んでいて、表の大きさと問いの費用の釣り合いが違う。
 // Library Checker の log_time_multieval の解は、x(x-1)...(x-2^b+1) を問いの点で多点評価して
-// 問い 1 本を log 時間にする。NeoLibrary には多項式の列の積 (x(x-1)... の係数) を作る部品が無いので、
-// こちらは問い 1 本が O(B) の素直な形までしか届かない (多点評価そのものは multipoint_eval にある)。
+// 問い 1 本を log 時間にする。NeoLibrary の poly_product と multipoint_eval で書いた形は
+// lib-neo-prod.cpp と lib-neo-faclarge-prod.cpp にあり、こちらは問い 1 本が O(B) の素直な形である。
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/base/core/convolve/ntt.hpp"
 #include "neo/base/core/poly/sample_shift.hpp"
