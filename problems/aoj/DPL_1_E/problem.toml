@@ -1,0 +1,16 @@
+id = "aoj-DPL_1_E"
+title = "Edit Distance (Levenshtein Distance)"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 512
+
+[harness]
+kind = "raw"
+
+[testdata]
+source = "aoj"
+name = "DPL_1_E"
+
+[compare]
+kind = "tokens"
