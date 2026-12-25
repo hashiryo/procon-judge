@@ -1,11 +1,11 @@
 {
  "schema": 1,
- "generated_at": "2026-12-25T07:30:42Z",
- "judge_sha": "c8ff7d21d78965500403bc15170b26fbd781f1e8",
+ "generated_at": "2026-12-25T07:51:03Z",
+ "judge_sha": "79eed26bfd5cd7c3bc57e7a6cf6a18b30b0bdb59",
  "library_sha": "1ba471a5038fbf69d2dcad64641f0c0e116cec2a",
  "library_shas": {
   "Library": "1ba471a5038fbf69d2dcad64641f0c0e116cec2a",
-  "NeoLibrary": "206a15e371cb1e8df06a1968585052ea9d812e8c"
+  "NeoLibrary": "340f6fdbe8853005ce516decb3e7826c09a1de26"
  },
  "env": "x64-gcc",
  "cpu": "QEMU Haswell-noTSX (AVX2、BMI2、FMA、pclmul。vpclmulqdq、GFNI、AVX-512 なし)",
@@ -343,6 +343,17 @@
    "failed_case": null
   },
   {
+   "problem": "yosupo-dynamic-point-set-rectangle-affine-rectangle-sum",
+   "submission": "submissions/lib-neo-kdaffine.hpp",
+   "headers": [
+    "neo/base/ds/kd/PointRectangleAffineKDTree.hpp"
+   ],
+   "status": "AC",
+   "case_count": 25,
+   "failed_cases": [],
+   "failed_case": null
+  },
+  {
    "problem": "yosupo-nim-product-64",
    "submission": "submissions/lib-GF2p64.hpp",
    "headers": [
@@ -350,6 +361,39 @@
    ],
    "status": "AC",
    "case_count": 10,
+   "failed_cases": [],
+   "failed_case": null
+  },
+  {
+   "problem": "yosupo-rectangle-add-point-get",
+   "submission": "submissions/lib-neo-ops.hpp",
+   "headers": [
+    "neo/base/ds/2d/rectangle_add_point_get.hpp"
+   ],
+   "status": "AC",
+   "case_count": 19,
+   "failed_cases": [],
+   "failed_case": null
+  },
+  {
+   "problem": "yosupo-static-range-lis-query",
+   "submission": "submissions/lib-neo-static.hpp",
+   "headers": [
+    "neo/base/ds/range/StaticRangeLIS.hpp"
+   ],
+   "status": "AC",
+   "case_count": 15,
+   "failed_cases": [],
+   "failed_case": null
+  },
+  {
+   "problem": "yosupo-wildcard-pattern-matching",
+   "submission": "submissions/lib-neo-fast.hpp",
+   "headers": [
+    "neo/algo/count/string/wildcard_pattern_matching_fast.hpp"
+   ],
+   "status": "AC",
+   "case_count": 19,
    "failed_cases": [],
    "failed_case": null
   },
