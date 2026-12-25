@@ -1,0 +1,29 @@
+id = "self-compow-row"
+title = "合成羃 f^{<k>} mod x^n (mod 998244353、g と k ごとのケース)"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 1024
+
+[harness]
+kind = "base"
+
+# 自作の問題。yukicoder No.3885 General Compositional Power の row の出力だけを切り出した問題。
+# 入力は
+#   n k
+#   f_0 ... f_{n-1}
+# で、n <= 10^5、k <= 10^9、f(0) = 0、f'(0) != 0 (mod 998244353)。出力は f を k 回合成した
+# f^{<k>} mod x^n の係数 n 個を 1 行に 1 個。
+# テストデータは gen.py と submissions/reference.hpp で作り、愚直解 (brute.hpp、合成の繰り返し二乗) と
+# 小さい入力 (seed 1000 以上) で突き合わせる。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 24
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
+
+[record]
+case_times = true
