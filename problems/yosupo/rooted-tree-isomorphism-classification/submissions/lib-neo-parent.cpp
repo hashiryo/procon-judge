@@ -10,7 +10,7 @@ using namespace std;
 signed main() {
  ScannerSimd in;
  PrinterSimd out;
- int N;
+ int N = 0;
  in >> N;
  vector<int> par(N, -1);
  if (N > 1) in >> std::span<int>(par).subspan(1);

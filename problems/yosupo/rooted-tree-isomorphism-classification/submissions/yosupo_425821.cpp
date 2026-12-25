@@ -436,7 +436,8 @@ inline VerifyOutput verify_out;
 
 int main()
 {
-    int n;
+    // 同じ回で測り直すため、初期化を足した (動作は同じ)。
+    int n = 0;
     verify_in >> n;
     std::vector<int> parent(n, -1);
     for (int i = 1; i < n; ++i)
