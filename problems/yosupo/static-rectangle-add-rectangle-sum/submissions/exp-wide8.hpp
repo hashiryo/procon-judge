@@ -372,7 +372,7 @@ std::vector<std::uint32_t> static_rectangle_add_rectangle_sum(
     };
     const auto prefix_area = [&](std::size_t count, std::uint32_t x, std::uint32_t y)
     {
-        const Moments sum = tree.prod(0, static_cast<int>(count));
+        const Moments sum = tree.prefix(static_cast<int>(count));
         // 左下の角(x0,y0)からの寄与w(x-x0)(y-y0)を4項に展開する。
         // a, b, c は Mod 未満なので、a*b + Mod - c は64ビット符号なし整数に収まる。
         const auto mul_sub = [](std::uint32_t a, std::uint32_t b, std::uint32_t c)
