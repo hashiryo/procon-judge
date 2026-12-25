@@ -10,6 +10,10 @@
 
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/base/engine/tree/StaticTopTree.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
+Scanner in;
+Printer out;
 
 using Z = ZMod<998244353>;
 
@@ -20,17 +24,17 @@ using Point = Z;  // 軽い子の f の積
 
 int main() {
   int n, q;
-  must_scan(scanf("%d %d", &n, &q), 2);
+  in >> n >> q;
   std::vector<std::array<int, 2>> edges(n - 1);
   for (int i = 1; i < n; ++i) {
     int p;
-    must_scan(scanf("%d", &p), 1);
+    in >> p;
     edges[i - 1] = {p - 1, i};
   }
   std::vector<Z> a(n);
   for (auto &x : a) {
     u32 t;
-    must_scan(scanf("%u", &t), 1);
+    in >> t;
     x = Z(t);
   }
   auto vertex = [&](int v) { return Path{Z(0), a[v]}; };
@@ -44,7 +48,7 @@ int main() {
   for (int i = 0; i < q; ++i) {
     int v;
     u32 x;
-    must_scan(scanf("%d %u", &v, &x), 2);
+    in >> v >> x;
     a[v - 1] = Z(x);
     stt.update(v - 1);
     ans[i] = (stt.root().a + stt.root().b).val();

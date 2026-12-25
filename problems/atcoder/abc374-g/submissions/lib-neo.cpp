@@ -7,12 +7,17 @@
 #include <vector>
 #include "neo/algo/optimize/cover/path_cover.hpp"
 #include "neo/algo/decide/graph/strongly_connected_components.hpp"
+#include <string>
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
+Scanner in;
+Printer out;
 int main() {
  int n;
- if(scanf("%d", &n) != 1) return 1;
+ in >> n;
  std::vector<std::array<char, 3>> s(n);
  for(auto& x: s)
-  if(scanf("%2s", x.data()) != 1) return 1;
+  { std::string t; in >> t; x[0]= t[0], x[1]= t[1]; }
  std::vector<std::vector<int>> by_first(26);
  for(int j= 0; j < n; ++j) by_first[s[j][0] - 'A'].push_back(j);
  std::vector<std::array<int, 2>> es;
@@ -22,5 +27,5 @@ int main() {
  std::vector<std::array<int, 2>> dag;
  for(auto [u, v]: es)
   if(comp[u] != comp[v]) dag.push_back({comp[u], comp[v]});
- printf("%d\n", (int)max_antichain(k, dag).size());
+ out << ((int)max_antichain(k, dag).size()) << '\n';
 }

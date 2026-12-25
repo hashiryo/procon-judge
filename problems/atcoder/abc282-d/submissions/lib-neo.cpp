@@ -5,17 +5,21 @@
 #include <cstdio>
 #include <vector>
 #include "neo/algo/decide/graph/bipartite_coloring.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
+Scanner in;
+Printer out;
 int main() {
  int n, m;
- if(scanf("%d %d", &n, &m) != 2) return 1;
+ in >> n >> m;
  std::vector<std::array<int, 2>> es(m);
  std::vector<std::vector<int>> adj(n);
  for(auto& [u, v]: es) {
-  if(scanf("%d %d", &u, &v) != 2) return 1;
+  in >> u >> v;
   --u, --v, adj[u].push_back(v), adj[v].push_back(u);
  }
  const auto col= bipartite_coloring(n, es);
- if(col.empty()) return puts("0"), 0;
+ if(col.empty()) return out << "0" << '\n', 0;
  std::vector<int> comp(n, -1), q;
  std::vector<std::array<long long, 2>> cnt;
  for(int s= 0; s < n; ++s)
@@ -29,5 +33,5 @@ int main() {
   }
  long long ans= 0;
  for(auto& c: cnt) ans+= c[0] * (n - c[0]) + c[1] * (n - c[1]);
- printf("%lld\n", ans / 2 - m);
+ out << ans / 2 - m << '\n';
 }

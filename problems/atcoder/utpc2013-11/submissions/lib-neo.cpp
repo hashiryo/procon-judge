@@ -5,19 +5,23 @@
 #include <cstdio>
 #include <vector>
 #include "neo/algo/optimize/matching/BipartiteMatching.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
+Scanner in;
+Printer out;
 int main() {
  int n, m;
- if(scanf("%d %d", &n, &m) != 2) return 1;
+ in >> n >> m;
  std::vector<std::array<int, 2>> es(m);
  for(auto& [a, b]: es) {
   int f;
-  if(scanf("%d %d %d", &a, &b, &f) != 3) return 1;
+  in >> a >> b >> f;
   --a, --b;
  }
  std::vector<int> color(2 * n);
  for(int v= 0; v < 2 * n; ++v) color[v]= v & 1;
  BipartiteMatching bm(color, es);
  const auto vc= bm.min_vertex_cover();
- std::printf("%d\n", (int)vc.size());
- for(int v: vc) std::printf("%d\n", v + 1);
+ out << (int)vc.size() << '\n';
+ for(int v: vc) out << (v + 1) << '\n';
 }

@@ -3,15 +3,20 @@
 #include <cstdio>
 #include <vector>
 #include "neo/base/engine/query/Mo.hpp"
+#include <string>
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner scanner;
+Printer printer;
 // 区間 [L, R) の値の多重集合を持ち、値の集合の隣り合う差の多重集合を 64 分木で保つ。
 // 値を 1 つ足す/外すと、その前後の値との差が 3 つだけ入れ替わる。
 // 差の問い合わせは、差の 64 分木で X 以下の最大/以上の最小を返す。
 int main() {
  int n, q;
- scanf("%d %d", &n, &q);
+ scanner >> n >> q;
  vector<int> av(n);
- for(auto& x: av) scanf("%d", &x);
+ for(auto& x: av) scanner >> x;
  vector<int> xs(av);
  sort(xs.begin(), xs.end()), xs.erase(unique(xs.begin(), xs.end()), xs.end());
  const int u= (int)xs.size();
@@ -23,8 +28,8 @@ int main() {
  Mo mo;
  for(int i= 0; i < q; ++i) {
   int l, r, x;
-  char c[3];
-  scanf("%d %d %d %2s", &l, &r, &x, c), --l;
+  std::string c;
+  scanner >> l >> r >> x >> c, --l;
   ql[i]= l, qr[i]= r, qx[i]= x, qc[i]= c[0];
   mo.query(l, r);
  }
@@ -210,6 +215,6 @@ int main() {
   ans[id]= v;
  };
  mo.run(add, erase, out);
- for(int i= 0; i < q; ++i) printf("%d\n", ans[i]);
+ for(int i= 0; i < q; ++i) printer << ans[i] << '\n';
  return 0;
 }

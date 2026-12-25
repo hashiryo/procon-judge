@@ -8,12 +8,16 @@
 //   X^q S = w の最小の q を解き、k = m0 q + r とする。X のノルムは 1 なので位数は p + 1 以下 (p = 1 mod 4 なら p - 1 以下)。
 #include "pj.hpp"
 #include "neo/algo/compute/DiscreteLogAction.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 using Cx = array<long long, 2>;
 
 signed main() {
   long long A, B, C, D, p;
-  must_scan(scanf("%lld %lld %lld %lld %lld", &A, &B, &C, &D, &p), 5);
+  in >> A >> B >> C >> D >> p;
   auto mul = [p](Cx x, Cx y) {
     long long re = (x[0] * y[0] - x[1] * y[1]) % p;
     if (re < 0) re += p;
@@ -51,6 +55,6 @@ signed main() {
       if (q >= 0) ans = m0 * q + r;
     }
   }
-  printf("%lld\n", ans);
+  out << ans << '\n';
   return 0;
 }

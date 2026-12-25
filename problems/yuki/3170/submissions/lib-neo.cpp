@@ -4,18 +4,22 @@
 #include <array>
 #include "pj.hpp"
 #include "neo/algo/compute/DiscreteLogAction.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 using Mat = array<long long, 4>;
 
 signed main() {
   int T;
-  must_scan(scanf("%d", &T), 1);
+  in >> T;
   while (T--) {
     long long P;
-    must_scan(scanf("%lld", &P), 1);
+    in >> P;
     Mat A, B;
-    for (auto &v : A) must_scan(scanf("%lld", &v), 1);
-    for (auto &v : B) must_scan(scanf("%lld", &v), 1);
+    for (auto &v : A) in >> v;
+    for (auto &v : B) in >> v;
     auto mul = [P](Mat f, Mat g) {
       Mat r;
       r[0] = (f[0] * g[0] + f[1] * g[2]) % P;
@@ -27,7 +31,7 @@ signed main() {
     auto hash = [](Mat v) { return (unsigned)v[0]; };
     DiscreteLogAction dlog(mul, mul, hash, P * P);
     const long long ans = dlog(A, Mat{1 % P, 0, 0, 1 % P}, B, P * P);
-    printf("%lld\n", ans);
+    out << ans << '\n';
   }
   return 0;
 }

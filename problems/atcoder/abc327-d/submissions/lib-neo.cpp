@@ -4,14 +4,18 @@
 #include <cstdio>
 #include <vector>
 #include "neo/algo/decide/graph/bipartite_coloring.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
+Scanner in;
+Printer out;
 int main() {
  int n, m;
- if(scanf("%d %d", &n, &m) != 2) return 1;
+ in >> n >> m;
  std::vector<std::array<int, 2>> es(m);
  for(auto& e: es)
-  if(scanf("%d", &e[0]) != 1) return 1;
+  in >> e[0];
  for(auto& e: es)
-  if(scanf("%d", &e[1]) != 1) return 1;
+  in >> e[1];
  for(auto& e: es) --e[0], --e[1];
- puts(bipartite_coloring(n, es).empty() ? "No" : "Yes");
+ out << (bipartite_coloring(n, es).empty() ? "No" : "Yes") << '\n';
 }

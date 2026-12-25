@@ -7,15 +7,17 @@
 #include <string>
 #include <vector>
 #include "neo/algo/decide/graph/euler_split.hpp"
+#include "neo/base/core/io/Scanner.hpp"
+Scanner scanner;
 int main() {
  int m;
- if(scanf("%d", &m) != 1) return 1;
+ scanner >> m;
  std::vector<int> len(m), val, who;
  for(int i= 0; i < m; ++i) {
-  if(scanf("%d", &len[i]) != 1) return 1;
+  scanner >> len[i];
   for(int j= 0; j < len[i]; ++j) {
    int a;
-   if(scanf("%d", &a) != 1) return 1;
+   scanner >> a;
    val.push_back(a), who.push_back(i);
   }
  }

@@ -5,13 +5,15 @@
 #include <string>
 #include <vector>
 #include "neo/algo/decide/graph/euler_split.hpp"
+#include "neo/base/core/io/Scanner.hpp"
+Scanner scanner;
 int main() {
  constexpr int C= 200000;
  int n;
- if(scanf("%d", &n) != 1) return 1;
+ scanner >> n;
  std::vector<std::array<int, 2>> es(n);
  for(auto& [x, y]: es) {
-  if(scanf("%d %d", &x, &y) != 2) return 1;
+  scanner >> x >> y;
   --x, y+= C - 1;
  }
  const std::vector<int> col= euler_split(2 * C, es);

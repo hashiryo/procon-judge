@@ -13,15 +13,17 @@
 #include "neo/base/ds/tree/AuxiliaryTree.hpp"
 #include "neo/base/ds/tree/LCA.hpp"
 #include "neo/base/ds/tree/Tree.hpp"
+#include "neo/base/core/io/Scanner.hpp"
+Scanner scanner;
 
 int main() {
   int n;
-  must_scan(scanf("%d", &n), 1);
+  scanner >> n;
   std::vector<std::array<int, 2>> es(std::size_t(n > 0 ? n - 1 : 0));
   std::vector<int> eu(std::size_t(n > 0 ? n - 1 : 0)), ev(std::size_t(n > 0 ? n - 1 : 0));
   std::vector<long long> ew(std::size_t(n > 0 ? n - 1 : 0));
   for (int i = 0; i < n - 1; ++i) {
-    must_scan(scanf("%d %d %lld", &eu[std::size_t(i)], &ev[std::size_t(i)], &ew[std::size_t(i)]), 3);
+    scanner >> eu[std::size_t(i)] >> ev[std::size_t(i)] >> ew[std::size_t(i)];
     --eu[std::size_t(i)], --ev[std::size_t(i)];
     es[std::size_t(i)]= {eu[std::size_t(i)], ev[std::size_t(i)]};
   }
@@ -41,16 +43,16 @@ int main() {
     mn[std::size_t(v)]= std::min(mn[std::size_t(t.parent(v))], wv[std::size_t(v)]);
   }
   int m;
-  must_scan(scanf("%d", &m), 1);
+  scanner >> m;
   std::vector<int> keys;
   std::vector<long long> acc;
   std::string out;
   for (int qi = 0; qi < m; ++qi) {
     int k;
-    must_scan(scanf("%d", &k), 1);
+    scanner >> k;
     keys.resize(std::size_t(k));
     for (auto &v: keys) {
-      must_scan(scanf("%d", &v), 1);
+      scanner >> v;
       --v;
     }
     auto r= at.build(keys);

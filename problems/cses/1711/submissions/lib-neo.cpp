@@ -4,21 +4,25 @@
 #include <cstdio>
 #include <vector>
 #include "neo/algo/optimize/flow/MaxFlow.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
+Scanner in;
+Printer out;
 int main() {
  int n, m;
- if(scanf("%d %d", &n, &m) != 2) return 1;
+ in >> n >> m;
  MaxFlow<int> g(n + 1);
  std::vector<std::array<int, 2>> es(m);
  for(auto& [a, b]: es) {
-  if(scanf("%d %d", &a, &b) != 2) return 1;
+  in >> a >> b;
   g.add_edge(a, b, 1);
  }
  const int k= g.flow(1, n);
- printf("%d\n", k);
+ out << k << '\n';
  for(auto& [d, path]: g.decompose(1, n))
   for(int rep= 0; rep < d; ++rep) {
-   printf("%d\n1", (int)path.size() + 1);
-   for(int e: path) printf(" %d", es[e][1]);
-   printf("\n");
+   out << (int)path.size() + 1 << "\n1";
+   for(int e: path) out << ' ' << es[e][1];
+   out << '\n';
   }
 }

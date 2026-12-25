@@ -5,12 +5,14 @@
 #include <string>
 #include <vector>
 #include "neo/algo/optimize/matching/BipartiteMatching.hpp"
+#include "neo/base/core/io/Scanner.hpp"
+Scanner scanner;
 int main() {
  int n, m, l;
- if(scanf("%d %d %d", &n, &m, &l) != 3) return 1;
+ scanner >> n >> m >> l;
  std::vector<std::array<int, 2>> es(l);
  for(auto& [a, b]: es) {
-  if(scanf("%d %d", &a, &b) != 2) return 1;
+  scanner >> a >> b;
   --a, --b;
  }
  BipartiteMatching bm(n, m, es);

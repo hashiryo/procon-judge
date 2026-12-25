@@ -6,6 +6,8 @@
 #include <utility>
 #include <vector>
 #include "neo/base/core/set_fps/zeta.hpp"
+#include "neo/base/core/io/Scanner.hpp"
+Scanner scanner;
 struct Top2 {
  using T= std::pair<int, int>;  // 大きい順の 2 個 (A_i >= 1 なので、無い値は 0)
  static T ti() { return {0, 0}; }
@@ -16,11 +18,11 @@ struct Top2 {
 };
 int main() {
  int n;
- if(scanf("%d", &n) != 1) return 1;
+ scanner >> n;
  const int m= 1 << n;
  std::vector<Top2::T> f(m);
  for(auto& p: f)
-  if(scanf("%d", &p.first) != 1) return 1;
+  scanner >> p.first;
  sps::subset_zeta<Top2>(f);
  std::string out;
  out.reserve(size_t(m) * 12);

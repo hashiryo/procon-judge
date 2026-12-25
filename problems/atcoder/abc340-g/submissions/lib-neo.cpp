@@ -13,16 +13,20 @@
 #include "neo/base/ds/tree/AuxiliaryTree.hpp"
 #include "neo/base/ds/tree/LCA.hpp"
 #include "neo/base/ds/tree/Tree.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
+Scanner in;
+Printer out;
 
 static constexpr unsigned MOD = 998244353;
 
 int main() {
   int n;
-  must_scan(scanf("%d", &n), 1);
+  in >> n;
   std::vector<int> a(n);
-  for (auto &x : a) must_scan(scanf("%d", &x), 1);
+  for (auto &x : a) in >> x;
   std::vector<std::array<int, 2>> es(std::size_t(n > 0 ? n - 1 : 0));
-  for (auto &e : es) must_scan(scanf("%d %d", &e[0], &e[1]), 2), --e[0], --e[1];
+  for (auto &e : es) in >> e[0] >> e[1], --e[0], --e[1];
   Tree t(n, es);
   LCA lca(t);
   AuxiliaryTree at(t, lca);
@@ -63,6 +67,6 @@ int main() {
       }
     }
   }
-  printf("%u\n", unsigned(ans % MOD));
+  out << unsigned(ans % MOD) << '\n';
   return 0;
 }

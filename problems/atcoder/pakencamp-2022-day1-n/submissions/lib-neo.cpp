@@ -6,17 +6,21 @@
 // 各 r で g_r^q(x_r) = t を離散対数で解き (q < P)、n = 3q + r の最小を取る。
 #include "pj.hpp"
 #include "neo/algo/compute/DiscreteLogAction.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 using Aff = array<long long, 2>;
 
 signed main() {
   int T;
-  must_scan(scanf("%d", &T), 1);
+  in >> T;
   while (T--) {
     long long s, t, P;
-    must_scan(scanf("%lld %lld %lld", &s, &t, &P), 3);
+    in >> s >> t >> P;
     Aff f[3];
-    for (int c = 0; c < 3; ++c) must_scan(scanf("%lld %lld", &f[c][0], &f[c][1]), 2);
+    for (int c = 0; c < 3; ++c) in >> f[c][0] >> f[c][1];
     auto apply = [P](Aff m, long long x) { return (m[0] * x + m[1]) % P; };
     auto compose = [P](Aff m1, Aff m2) {
       return Aff{m1[0] * m2[0] % P, (m1[0] * m2[1] + m1[1]) % P};
@@ -34,7 +38,7 @@ signed main() {
         if (best < 0 || n < best) best = n;
       }
     }
-    printf("%lld\n", best);
+    out << best << '\n';
   }
   return 0;
 }

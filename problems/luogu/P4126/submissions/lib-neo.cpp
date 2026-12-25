@@ -3,13 +3,15 @@
 #include <cstdio>
 #include <string>
 #include "neo/algo/optimize/flow/MaxFlow.hpp"
+#include "neo/base/core/io/Scanner.hpp"
+Scanner scanner;
 int main() {
  int n, m, s, t;
- if(scanf("%d %d %d %d", &n, &m, &s, &t) != 4) return 1;
+ scanner >> n >> m >> s >> t;
  MaxFlow<long long> g(n);
  for(int i= 0; i < m; ++i) {
   int u, v, c;
-  if(scanf("%d %d %d", &u, &v, &c) != 3) return 1;
+  scanner >> u >> v >> c;
   g.add_edge(u - 1, v - 1, c);
  }
  g.flow(s - 1, t - 1);

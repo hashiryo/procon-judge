@@ -5,15 +5,19 @@
 #include <cstdio>
 #include <vector>
 #include "neo/algo/optimize/matching/BipartiteMatching.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
+Scanner in;
+Printer out;
 int main() {
  constexpr int N= 300'001;
  int n;
- if(scanf("%d", &n) != 1) return 1;
+ in >> n;
  // 列ごとに、塗られた行の区間を集めて合わせる。
  std::vector<std::vector<std::array<int, 2>>> ys(N);
  for(int i= 0; i < n; ++i) {
   int x1, y1, x2, y2;
-  if(scanf("%d %d %d %d", &x1, &y1, &x2, &y2) != 4) return 1;
+  in >> x1 >> y1 >> x2 >> y2;
   for(int x= x1; x <= x2; ++x) ys[x].push_back({y1, y2});
  }
  std::vector<std::array<int, 2>> es;
@@ -29,9 +33,9 @@ int main() {
  BipartiteMatching bm(N, N, es);
  std::vector<int> l, r;
  for(int v: bm.min_vertex_cover()) (v < N ? l : r).push_back(v < N ? v : v - N);
- std::printf("%d\n%d\n", (int)(l.size() + r.size()), (int)l.size());
- for(size_t i= 0; i < l.size(); ++i) std::printf(i ? " %d" : "%d", l[i]);
- std::printf("\n%d\n", (int)r.size());
- for(size_t i= 0; i < r.size(); ++i) std::printf(i ? " %d" : "%d", r[i]);
- std::printf("\n");
+ out << ((int)(l.size() + r.size())) << '\n' << (int)l.size() << '\n';
+ for(size_t i= 0; i < l.size(); ++i) out << (i ? " " : "") << l[i];
+ out << '\n' << (int)r.size() << '\n';
+ for(size_t i= 0; i < r.size(); ++i) out << (i ? " " : "") << r[i];
+ out << '\n';
 }

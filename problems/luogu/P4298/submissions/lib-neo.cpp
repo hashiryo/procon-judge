@@ -9,12 +9,16 @@
 #include <string>
 #include <vector>
 #include "neo/algo/optimize/cover/path_cover.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
+Scanner in;
+Printer out;
 int main() {
  int n, m;
- if(scanf("%d %d", &n, &m) != 2) return 1;
+ in >> n >> m;
  std::vector<std::array<int, 2>> es(m);
  for(auto& [u, v]: es) {
-  if(scanf("%d %d", &u, &v) != 2) return 1;
+  in >> u >> v;
   --u, --v;
  }
  const std::vector<int> anti= max_antichain(n, es);
@@ -43,5 +47,5 @@ int main() {
     if(reach[a][b]) ce.push_back({id[a], id[b]});
   if((int)min_path_cover(rest.size(), ce).size() == k - 1) can[v]= '1';
  }
- printf("%d\n%s\n%s\n", k, pick.c_str(), can.c_str());
+ out << k << '\n' << pick << '\n' << can << '\n';
 }

@@ -8,7 +8,11 @@
 #include <limits>
 #include <vector>
 #include "neo/algo/optimize/line/LiChaoTree.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 using i64 = long long;
 using i128 = __int128;
 
@@ -26,10 +30,10 @@ template <bool MAX> struct Fn {
 
 int main() {
   int Q;
-  if (scanf("%d", &Q) != 1) return 0;
+  in >> Q;
   vector<i64> X(Q), Y(Q), A(Q), B(Q);
   for (int i = 0; i < Q; ++i) {
-    if (scanf("%lld %lld %lld %lld", &X[i], &Y[i], &A[i], &B[i]) != 4) return 0;
+    in >> X[i] >> Y[i] >> A[i] >> B[i];
   }
   vector<int> grp[2];
   for (int i = 0; i < Q; ++i) {
@@ -64,7 +68,7 @@ int main() {
     if (B[i] > 0) ans = tree[0]->query(rank[0][i]);
     else if (B[i] < 0) ans = tree[1]->query(rank[1][i]);
     else ans = A[i] > 0 ? maxX * A[i] : A[i] < 0 ? minX * A[i] : 0;
-    printf("%lld\n", ans);
+    out << ans << '\n';
   }
   return 0;
 }

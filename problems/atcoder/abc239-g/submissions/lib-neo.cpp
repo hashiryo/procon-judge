@@ -4,15 +4,19 @@
 #include <cstdio>
 #include <vector>
 #include "neo/algo/optimize/flow/MaxFlow.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
+Scanner in;
+Printer out;
 int main() {
  int n, m;
- if(scanf("%d %d", &n, &m) != 2) return 1;
+ in >> n >> m;
  std::vector<std::array<int, 2>> es(m);
  for(auto& [a, b]: es)
-  if(scanf("%d %d", &a, &b) != 2) return 1;
+  in >> a >> b;
  std::vector<long long> c(n + 1);
  for(int i= 1; i <= n; ++i)
-  if(scanf("%lld", &c[i]) != 1) return 1;
+  in >> c[i];
  const long long INF= 1LL << 60;
  MaxFlow<long long> g(2 * n + 1);
  for(int v= 1; v <= n; ++v) g.add_edge(v, v + n, v == 1 || v == n ? INF : c[v]);
@@ -22,7 +26,7 @@ int main() {
  std::vector<int> wall;
  for(int v= 2; v < n; ++v)
   if(cut[v] && !cut[v + n]) wall.push_back(v);
- printf("%lld\n%d\n", C, (int)wall.size());
- for(size_t i= 0; i < wall.size(); ++i) printf("%d%c", wall[i], i + 1 == wall.size() ? '\n' : ' ');
- if(wall.empty()) printf("\n");
+ out << C << '\n' << (int)wall.size() << '\n';
+ for(size_t i= 0; i < wall.size(); ++i) out << wall[i] << char(i + 1 == wall.size() ? '\n' : ' ');
+ if(wall.empty()) out << '\n';
 }

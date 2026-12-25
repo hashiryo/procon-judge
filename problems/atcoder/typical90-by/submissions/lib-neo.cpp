@@ -6,16 +6,20 @@
 #include <utility>
 #include <vector>
 #include "neo/algo/optimize/matching/BipartiteMatching.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
+Scanner in;
+Printer out;
 int main() {
  constexpr int DX[8]= {1, 1, 0, -1, -1, -1, 0, 1}, DY[8]= {0, 1, 1, 1, 0, -1, -1, -1};
  int n;
  long long t;
- if(scanf("%d %lld", &n, &t) != 2) return 1;
+ in >> n >> t;
  std::vector<std::pair<long long, long long>> a(n), b(n);
  for(auto& [x, y]: a)
-  if(scanf("%lld %lld", &x, &y) != 2) return 1;
+  in >> x >> y;
  for(auto& [x, y]: b)
-  if(scanf("%lld %lld", &x, &y) != 2) return 1;
+  in >> x >> y;
  std::vector<int> ord(n);
  for(int j= 0; j < n; ++j) ord[j]= j;
  std::sort(ord.begin(), ord.end(), [&](int i, int j) { return b[i] < b[j]; });
@@ -29,9 +33,9 @@ int main() {
    if(auto p= std::lower_bound(sb.begin(), sb.end(), q); p != sb.end() && *p == q) es.push_back({i, ord[p - sb.begin()]}), dir.push_back(d);
   }
  BipartiteMatching bm(n, n, es);
- if(bm.size() < n) return puts("No"), 0;
+ if(bm.size() < n) return out << "No" << '\n', 0;
  std::vector<int> ans(n);
  for(int i: bm.matching()) ans[es[i][0]]= dir[i] + 1;
- puts("Yes");
- for(int i= 0; i < n; ++i) printf("%d%c", ans[i], i + 1 == n ? '\n' : ' ');
+ out << "Yes" << '\n';
+ for(int i= 0; i < n; ++i) out << ans[i] << char(i + 1 == n ? '\n' : ' ');
 }

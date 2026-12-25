@@ -7,17 +7,19 @@
 #include <vector>
 #include "common.hpp"
 #include "neo/algo/optimize/cover/path_cover.hpp"
+#include "neo/base/core/io/Scanner.hpp"
+Scanner scanner;
 int main() {
  int t;
- if(scanf("%d", &t) != 1) return 1;
+ scanner >> t;
  std::vector<int> pos(50001, -1);
  std::string out;
  while(t--) {
   int n;
-  if(scanf("%d", &n) != 1) return 1;
+  scanner >> n;
   std::vector<int> a(n);
   for(int& x: a)
-   if(scanf("%d", &x) != 1) return 1;
+   scanner >> x;
   std::vector<std::array<int, 2>> es;
   cf1630f_edges(a, pos, [&](int u, int v) { es.push_back({u, v}); });
   const int w= min_path_cover(2 * n, es).size();

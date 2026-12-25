@@ -11,17 +11,21 @@
 #include <cstdio>
 #include <vector>
 #include "neo/base/engine/query/Mo.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner scanner;
+Printer printer;
 using i64 = long long;
 static constexpr i64 MOD= 998244353;
 
 signed main() {
  int T;
- scanf("%d", &T);
+ scanner >> T;
  vector<int> qn(T), qm(T);
  int maxn= 0;
  for(int i= 0; i < T; ++i) {
-  scanf("%d %d", &qn[i], &qm[i]);
+  scanner >> qn[i] >> qm[i];
   if(qn[i] > maxn) maxn= qn[i];
  }
  const int LIM= maxn + 5;
@@ -97,5 +101,5 @@ signed main() {
  vector<i64> ans(T);
  auto out= [&](int id) { ans[id]= F0; };
  mo.run(m_down, n_up, m_up, n_down, out);
- for(int i= 0; i < T; ++i) printf("%lld\n", (long long)ans[i]);
+ for(int i= 0; i < T; ++i) printer << (long long)ans[i] << '\n';
 }

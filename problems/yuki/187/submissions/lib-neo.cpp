@@ -6,21 +6,25 @@
 #include <cstdio>
 #include <vector>
 #include "neo/base/core/nt/chinese_remainder.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 using u32= unsigned;
 using u64= unsigned long long;
 signed main() {
  int n;
- scanf("%d", &n);
+ in >> n;
  vector<u32> x(n), y(n);
  bool zero= true;
  for(int i= 0; i < n; ++i) {
-  scanf("%u %u", &x[i], &y[i]);
+  in >> x[i] >> y[i];
   x[i]%= y[i];
   if(x[i]) zero= false;
  }
  constexpr u64 MOD= 1000000007ull;
  auto res= chinese_remainder_mod<u32>(x.data(), y.data(), n, MOD);
- if(!res) puts("-1");
- else printf("%llu\n", zero ? res->second : res->first);
+ if(!res) out << ("-1") << '\n';
+ else out << (zero ? res->second : res->first) << '\n';
 }

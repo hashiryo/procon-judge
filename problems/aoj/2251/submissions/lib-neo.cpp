@@ -5,13 +5,17 @@
 #include <cstdio>
 #include <vector>
 #include "neo/algo/optimize/cover/path_cover.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
+Scanner in;
+Printer out;
 int main() {
  constexpr int INF= 1 << 29;
- for(int n, m, l; scanf("%d %d %d", &n, &m, &l) == 3 && (n | m | l);) {
+ for(int n, m, l; in >> n >> m >> l && (n | m | l);) {
   std::vector<std::vector<int>> d(n, std::vector<int>(n, INF));
   for(int i= 0; i < n; ++i) d[i][i]= 0;
   for(int i= 0, u, v, w; i < m; ++i) {
-   if(scanf("%d %d %d", &u, &v, &w) != 3) return 1;
+   in >> u >> v >> w;
    if(w < d[u][v]) d[u][v]= d[v][u]= w;
   }
   for(int k= 0; k < n; ++k)
@@ -20,11 +24,11 @@ int main() {
      if(d[i][k] + d[k][j] < d[i][j]) d[i][j]= d[i][k] + d[k][j];
   std::vector<int> p(l), t(l);
   for(int i= 0; i < l; ++i)
-   if(scanf("%d %d", &p[i], &t[i]) != 2) return 1;
+   in >> p[i] >> t[i];
   std::vector<std::array<int, 2>> es;
   for(int i= 0; i < l; ++i)
    for(int j= 0; j < l; ++j)
     if(i != j && d[p[i]][p[j]] < INF && t[i] + d[p[i]][p[j]] <= t[j]) es.push_back({i, j});
-  printf("%d\n", (int)min_path_cover(l, es).size());
+  out << ((int)min_path_cover(l, es).size()) << '\n';
  }
 }

@@ -5,7 +5,11 @@
 #include <numeric>
 #include <vector>
 #include "neo/base/engine/query/Mo.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner scanner;
+Printer printer;
 // クエリ点を Mo の順に動かし、点を含む長方形の色の重複なし XOR を持つ。
 // x を動かすときは、その x で始まる/終わる長方形のうち y が範囲内のものを足し引きし、
 // y を動かすときは、x が範囲内のものを足し引きする。
@@ -16,22 +20,22 @@ struct Ev {
 };
 int main() {
  int n;
- scanf("%d", &n);
+ scanner >> n;
  const int lim= 2 * n;
  vector<unsigned long long> h(n + 1);
- for(int i= 1; i <= n; ++i) scanf("%llu", &h[i]);
+ for(int i= 1; i <= n; ++i) scanner >> h[i];
  vector<int> a(n), b(n), c(n), d(n), e(n);
  vector<int> wxs(lim, 0), wys(lim, 0);
  for(int i= 0; i < n; ++i) {
-  scanf("%d %d %d %d %d", &a[i], &b[i], &c[i], &d[i], &e[i]);
+  scanner >> a[i] >> b[i] >> c[i] >> d[i] >> e[i];
   ++wxs[a[i]], ++wxs[c[i]], ++wys[b[i]], ++wys[d[i]];
  }
  int q;
- scanf("%d", &q);
+ scanner >> q;
  vector<int> px(q), py(q);
  int maxp= 0, maxq= 0;
  for(int i= 0; i < q; ++i) {
-  scanf("%d %d", &px[i], &py[i]);
+  scanner >> px[i] >> py[i];
   if(maxp < px[i]) maxp= px[i];
   if(maxq < py[i]) maxq= py[i];
  }
@@ -188,6 +192,6 @@ int main() {
   auto erase_right= [&](int t) { move_x_to(t - offy); };
   mo.run(add_left, add_right, erase_left, erase_right, out);
  }
- for(int i= 0; i < q; ++i) printf("%llu\n", ans[i]);
+ for(int i= 0; i < q; ++i) printer << ans[i] << '\n';
  return 0;
 }

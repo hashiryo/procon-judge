@@ -5,20 +5,24 @@
 #include <cstdio>
 #include <vector>
 #include "neo/algo/optimize/matching/BipartiteMatching.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
+Scanner in;
+Printer out;
 int main() {
  int n, m;
- if(scanf("%d %d", &n, &m) != 2) return 1;
+ in >> n >> m;
  std::vector<std::array<int, 2>> es(n * m);
  for(int i= 0; i < n; ++i)
   for(int j= 0; j < m; ++j) {
    int a;
-   if(scanf("%d", &a) != 1) return 1;
+   in >> a;
    es[i * m + j]= {i, a - 1};
   }
  std::vector<std::vector<int>> b(n, std::vector<int>(m));
  for(int c= 0; c < m; ++c) {
   BipartiteMatching bm(n, n, es);
-  if(bm.size() < n) return puts("No"), 0;  // 正則なので起きない
+  if(bm.size() < n) return out << "No" << '\n', 0;  // 正則なので起きない
   std::vector<char> used(es.size());
   for(int i: bm.matching()) b[es[i][0]][c]= es[i][1] + 1, used[i]= 1;
   std::vector<std::array<int, 2>> rest;
@@ -27,7 +31,7 @@ int main() {
    if(!used[i]) rest.push_back(es[i]);
   es.swap(rest);
  }
- puts("Yes");
+ out << "Yes" << '\n';
  for(int i= 0; i < n; ++i)
-  for(int j= 0; j < m; ++j) printf("%d%c", b[i][j], j + 1 == m ? '\n' : ' ');
+  for(int j= 0; j < m; ++j) out << b[i][j] << char(j + 1 == m ? '\n' : ' ');
 }

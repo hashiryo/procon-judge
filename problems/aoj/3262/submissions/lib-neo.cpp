@@ -4,7 +4,11 @@
 #include <cstdio>
 #include <vector>
 #include "neo/base/engine/query/Mo.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner scanner;
+Printer printer;
 
 namespace {
 constexpr int MOD= 998244353;
@@ -13,15 +17,15 @@ constexpr int VMAX= 1000000;
 
 signed main() {
  int n;
- if(scanf("%d", &n) != 1) return 0;
+ scanner >> n;
  vector<int> a(n);
- for(auto& x: a) scanf("%d", &x);
+ for(auto& x: a) scanner >> x;
  int q;
- scanf("%d", &q);
+ scanner >> q;
  Mo mo;
  for(int i= 0; i < q; ++i) {
   int l, r;
-  scanf("%d %d", &l, &r), --l;
+  scanner >> l >> r, --l;
   mo.query(l, r);
  }
  // 最小素因数。素数のところは自分自身にしておく。
@@ -65,5 +69,5 @@ signed main() {
  };
  auto out= [&](int id) { ans[id]= (int)(prod * mult % MOD); };
  mo.run(add, erase, out);
- for(int i= 0; i < q; ++i) printf("%d\n", ans[i]);
+ for(int i= 0; i < q; ++i) printer << ans[i] << '\n';
 }

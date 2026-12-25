@@ -4,12 +4,14 @@
 #include <string>
 #include <vector>
 #include "neo/algo/optimize/cover/path_cover.hpp"
+#include "neo/base/core/io/Scanner.hpp"
+Scanner scanner;
 int main() {
  int n, m;
- if(scanf("%d %d", &n, &m) != 2) return 1;
+ scanner >> n >> m;
  std::vector<std::array<int, 2>> es(m);
  for(auto& [u, v]: es) {
-  if(scanf("%d %d", &u, &v) != 2) return 1;
+  scanner >> u >> v;
   --u, --v;
  }
  const auto paths= min_path_cover(n, es);

@@ -3,13 +3,17 @@
 #include <cstdio>
 #include <vector>
 #include "neo/base/core/set_fps/zeta.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
+Scanner in;
+Printer out;
 int main() {
  int n;
- if(scanf("%d", &n) != 1) return 1;
+ in >> n;
  std::vector<int> a(n);
  std::vector<long long> c(1000000, 0);
  for(auto& v: a) {
-  if(scanf("%d", &v) != 1) return 1;
+  in >> v;
   ++c[v];
  }
  sps::subset_zeta(c, 10);
@@ -20,5 +24,5 @@ int main() {
   for(int x= v; x; x/= 10) self&= x % 10 <= 4;
   ans-= self;
  }
- printf("%lld\n", ans / 2);
+ out << ans / 2 << '\n';
 }

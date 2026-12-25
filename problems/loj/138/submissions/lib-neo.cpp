@@ -4,18 +4,20 @@
 // neo の FloorSumPower は i = 0 から n-1 までの和なので、n+1 項を渡す。
 #include "neo/base/core/nt/floor_sum.hpp"
 #include "neo/base/core/algebra/ZMod.hpp"
+#include "neo/base/core/io/Scanner.hpp"
+Scanner scanner;
 
 using Z = ZMod<1000000007>;
 
 signed main() {
   int t;
-  must_scan(scanf("%d", &t), 1);
+  scanner >> t;
   string out;
   out.reserve((size_t)t * 11);
   while (t--) {
     long long n, a, b, c;
     int k1, k2;
-    must_scan(scanf("%lld %lld %lld %lld %d %d", &n, &a, &b, &c, &k1, &k2), 6);
+    scanner >> n >> a >> b >> c >> k1 >> k2;
     const auto table = FloorSumPower<Z, 9, 9>::solve(n + 1, a, b, c, k1, k2);
     out += to_string(table[k1][k2].val());
     out += '\n';

@@ -5,12 +5,16 @@
 #include <vector>
 #include "neo/base/core/algebra/semiring.hpp"
 #include "neo/base/core/set_fps/exp.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
+Scanner in;
+Printer out;
 int main() {
  int n;
- if(scanf("%d", &n) != 1) return 1;
+ in >> n;
  std::vector<long long> a(n * n);
  for(auto& v: a)
-  if(scanf("%lld", &v) != 1) return 1;
+  in >> v;
  const int N= 1 << n;
  std::vector<long long> w(N, 0);
  for(int s= 1; s < N; ++s) {
@@ -20,5 +24,5 @@ int main() {
    if(rest >> j & 1) x+= a[hi * n + j];
   w[s]= x;
  }
- printf("%lld\n", sps::exp<MaxPlus<long long>>(w)[N - 1]);
+ out << sps::exp<MaxPlus<long long>>(w)[N - 1] << '\n';
 }
