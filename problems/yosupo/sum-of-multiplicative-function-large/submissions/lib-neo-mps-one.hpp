@@ -1,9 +1,5 @@
 #pragma once
-// 実験: 翻訳単位全体を gcc の -O3 にする (元の提出と同じ)。結果を見たら消す。
-#if defined(__GNUC__) && !defined(__clang__)
-#pragma GCC optimize("O3")
-#endif
-// NeoLibrary の MultiplicativePrefixSums (reinsirk の sirkit-cpp-library の写し、CC0)。素数の個数と和を組の型で
+// lib-neo-mps.hpp の組の型の掛け算で、個数の成分が 1 のときに掛け算を省く版。NeoLibrary の MultiplicativePrefixSums (reinsirk の sirkit-cpp-library の写し、CC0)。素数の個数と和を組の型で
 // 1 回の篩にまとめ、f(p^e) = a e + b p の n までの和を prefix_sum で求める。値の型は NeoLibrary の ZMod。
 #include "common.hpp"
 #include "neo/algo/count/nt/MultiplicativePrefixSums.hpp"
@@ -20,7 +16,8 @@ struct Solver {
     Pair &operator-=(const Pair &o) { return c -= o.c, s -= o.s, *this; }
     friend Pair operator+(Pair x, const Pair &y) { return x += y; }
     friend Pair operator-(Pair x, const Pair &y) { return x -= y; }
-    friend Pair operator*(const Pair &x, const Pair &y) { return {x.c * y.c, x.s * y.s}; }
+    // 素数の重み (1, p) を掛けるときは、個数の成分の掛け算を省く (元の提出の PrimeSums と同じ)。
+    friend Pair operator*(const Pair &x, const Pair &y) { return x.c == Z(1) ? Pair{y.c, x.s * y.s} : Pair{x.c * y.c, x.s * y.s}; }
   };
   u64 n, a, b;
   u32 ans = 0;
