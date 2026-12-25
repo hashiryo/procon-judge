@@ -1,0 +1,21 @@
+id = "atcoder-dp-i"
+title = "I - Coins"
+url = "https://atcoder.jp/contests/dp/tasks/dp_i"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 1024
+
+[harness]
+kind = "raw"
+
+# AtCoder はテストケースを公開していないので、自作する (gen.py と、lib-neo.cpp を固定した reference.cpp)。
+[testdata]
+source = "local"
+count = 19
+generator = "gen.py"
+reference = "reference.cpp"
+
+[compare]
+kind = "float"
+abs_tol = 1e-9

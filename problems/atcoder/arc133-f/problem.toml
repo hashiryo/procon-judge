@@ -1,0 +1,20 @@
+id = "atcoder-arc133-f"
+title = "F - Random Transition"
+url = "https://atcoder.jp/contests/arc133/tasks/arc133_f"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 1024
+
+[harness]
+kind = "raw"
+
+# AtCoder はテストケースを公開していないので、自作する (gen.py と、lib-neo.cpp を固定した reference.cpp)。
+[testdata]
+source = "local"
+count = 22
+generator = "gen.py"
+reference = "reference.cpp"
+
+[compare]
+kind = "tokens"
