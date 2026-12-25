@@ -1,0 +1,20 @@
+id = "atcoder-abc454-g"
+title = "G - Mode in the Subtree"
+url = "https://atcoder.jp/contests/abc454/tasks/abc454_g"
+
+[limits]
+tle_sec = 6.0
+mle_mb = 1024
+
+[harness]
+kind = "raw"
+
+# AtCoder はテストケースを公開していないので、自作する (gen.py と、lib-neo.cpp を固定した reference.cpp)。
+[testdata]
+source = "local"
+count = 18
+generator = "gen.py"
+reference = "reference.cpp"
+
+[compare]
+kind = "tokens"
