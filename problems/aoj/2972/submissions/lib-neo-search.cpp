@@ -4,15 +4,17 @@
 #include <iomanip>
 #include "neo/base/core/util/golden_search.hpp"
 #include "neo/base/core/geo/Point.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  using R= long double;
  int N, K;
- cin >> N >> K;
+ in >> N >> K;
  vector<Point<R>> ps(N);
- for(int i= 0; i < N; ++i) cin >> ps[i];
+ for(int i= 0; i < N; ++i) in >> ps[i];
  auto score= [&](const Point<R>& p) {
   vector<R> dis(N);
   for(int i= 0; i < N; ++i) dis[i]= dist(ps[i], p);
@@ -25,6 +27,6 @@ signed main() {
   auto g= [&](R y) { return score({x, y}); };
   return golden_search<false>(g, -1000.0, 1000.0).second;
  };
- cout << fixed << setprecision(10) << golden_search<false>(f, -1000.0, 1000.0).second << '\n';
+ out.fixed(10), out <<golden_search<false>(f, -1000.0, 1000.0).second << '\n';
  return 0;
 }

@@ -4,25 +4,27 @@
 #include <bitset>
 #include <iostream>
 #include "neo/base/ds/set/PotentializedUnionFind.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N, M;
- cin >> N >> M;
+ in >> N >> M;
  bool adj[N][N];
  for(int i= N; i--;)
   for(int j= i; j--;) adj[i][j]= adj[j][i]= 1;
  for(int i= M; i--;) {
   int A, B;
-  cin >> A >> B, --A, --B;
+  in >> A >> B, --A, --B;
   adj[A][B]= adj[B][A]= 0;
  }
  PotentializedUnionFind<bool> uf(N);
  for(int i= N; i--;)
   for(int j= i; j--;)
    if(adj[i][j])
-    if(uf.unite(i, j, 1) == 2) return cout << "-1\n", 0;
+    if(uf.unite(i, j, 1) == 2) return out << "-1\n", 0;
  int cnt[N];
  fill_n(cnt, N, 0);
  for(int i= N; i--;)
@@ -36,6 +38,6 @@ signed main() {
  int ans= N * N;
  for(int i= N + 1; i--;)
   if(dp[i]) ans= min(ans, i * (i - 1) / 2 + (N - i) * (N - i - 1) / 2);
- cout << ans << '\n';
+ out << ans << '\n';
  return 0;
 }

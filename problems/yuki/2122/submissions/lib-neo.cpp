@@ -5,17 +5,19 @@
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/algo/compute/poly/linear_recurrence.hpp"
 #include "neo/base/ds/tree/FunctionalGraph.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  constexpr int N= 10000;
  using Mint= ZMod<N>;
  string s;
- cin >> s;
+ in >> s;
  int a= stoi(s);
  long long M, L;
- cin >> M >> L;
+ in >> M >> L;
  vector<int> to(N);
  for(int n= 0; n < N; ++n) {
   auto x= linear_recurrence<Mint>({n, 1}, {0, 1}, M);
@@ -24,6 +26,6 @@ signed main() {
  }
  string ans= to_string(FunctionalGraph(to).jump(a, L));
  ans= string(4 - ans.length(), '0') + ans;
- cout << ans << '\n';
+ out << ans << '\n';
  return 0;
 }

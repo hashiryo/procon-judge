@@ -2,22 +2,24 @@
 // 今の lib-neo.cpp は IncrementalConvexHull::where で、std::set の lower_bound を 2 回使う。
 #include <iostream>
 #include "neo/base/core/geo/Convex.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N;
- cin >> N;
+ in >> N;
  vector<Point<int>> ps(N);
- for(auto& p: ps) cin >> p;
+ for(auto& p: ps) in >> p;
  Convex<int> cv(ps);
  int Q;
- cin >> Q;
+ in >> Q;
  while(Q--) {
   Point<int> p;
-  cin >> p;
+  in >> p;
   int ans= cv.where(p);
-  cout << (ans > 0 ? "IN" : ans < 0 ? "OUT" : "ON") << '\n';
+  out << (ans > 0 ? "IN" : ans < 0 ? "OUT" : "ON") << '\n';
  }
  return 0;
 }

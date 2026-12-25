@@ -6,13 +6,17 @@
 #include <climits>
 #include <cstdlib>
 #include "neo/algo/count/automata/DFA.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
  int D, N;
- cin >> D >> N;
+ in >> D >> N;
  vector<int> T(D), A(N), B(N), C(N);
- for(auto& t: T) cin >> t;
- for(int j= 0; j < N; ++j) cin >> A[j] >> B[j] >> C[j];
+ for(auto& t: T) in >> t;
+ for(int j= 0; j < N; ++j) in >> A[j] >> B[j] >> C[j];
  vector<int> alp(N);
  for(int j= 0; j < N; ++j) alp[j]= j;
  using state_t= pair<int, int>;
@@ -25,6 +29,6 @@ signed main() {
   const int prev= t.from.get<state_t>().second;
   return prev < 0 ? v : v + abs(C[prev] - C[c]);
  };
- cout << d.dp(D, [](int a, int b) { return max(a, b); }, INT_MIN, f, 0) << '\n';
+ out << d.dp(D, [](int a, int b) { return max(a, b); }, INT_MIN, f, 0) << '\n';
  return 0;
 }

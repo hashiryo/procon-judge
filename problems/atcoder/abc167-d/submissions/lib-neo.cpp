@@ -2,15 +2,17 @@
 #include <iostream>
 #include <vector>
 #include "neo/base/ds/tree/FunctionalGraph.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N;
  long long K;
- cin >> N >> K;
+ in >> N >> K;
  vector<int> A(N);
- for(int i= 0; i < N; ++i) cin >> A[i], --A[i];
- cout << FunctionalGraph(A).jump(0, K) + 1 << '\n';
+ for(int i= 0; i < N; ++i) in >> A[i], --A[i];
+ out << FunctionalGraph(A).jump(0, K) + 1 << '\n';
  return 0;
 }

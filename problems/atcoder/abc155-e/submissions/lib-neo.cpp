@@ -5,14 +5,16 @@
 #include <array>
 #include <algorithm>
 #include "neo/algo/count/automata/DFA.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  vector<int> alp(19);
  for(int i= 0; i < 19; ++i) alp[i]= i - 9;
  string N;
- cin >> N;
+ in >> N;
  N= "0" + N;
  int n= N.length();
  using state_t= array<int, 2>;
@@ -27,6 +29,6 @@ signed main() {
  DFA dfa(alp, state_t{n - 1, 0}, tr, ac, state_t{-1, -1});
  auto op= [&](int l, int r) { return min(l, r); };
  auto f= [&](int x, int c, int) { return x + abs(c); };
- cout << dfa.dp(n, op, 1 << 30, f, 0) << '\n';
+ out << dfa.dp(n, op, 1 << 30, f, 0) << '\n';
  return 0;
 }

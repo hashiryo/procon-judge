@@ -6,20 +6,22 @@
 #include <vector>
 #include "neo/base/core/graph/EdgeList.hpp"
 #include "neo/base/ds/graph/IncrementalBridgeConnectivity.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int V, E;
- cin >> V >> E;
+ in >> V >> E;
  EdgeList g(V, E);
- for(int i= 0; i < E; ++i) cin >> g.es[i].u >> g.es[i].v;
+ for(int i= 0; i < E; ++i) in >> g.es[i].u >> g.es[i].v;
  IncrementalBridgeConnectivity ibc(V);
  for(auto [u, v]: g.es) ibc.add_edge(u, v);
  vector<pair<int, int>> ans;
  for(auto [u, v]: g.es)
   if(!ibc.two_edge_connected(u, v)) ans.emplace_back(min(u, v), max(u, v));
  sort(ans.begin(), ans.end());
- for(auto [a, b]: ans) cout << a << " " << b << '\n';
+ for(auto [a, b]: ans) out << a << " " << b << '\n';
  return 0;
 }

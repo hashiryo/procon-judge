@@ -4,22 +4,24 @@
 #include <iostream>
 #include <vector>
 #include "neo/algo/optimize/burn_bury/KaryOptimization.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int n, m;
- cin >> n >> m;
+ in >> n >> m;
  vector<vector<long long>> a(n, vector<long long>(m)), c(n, vector<long long>(m));
  for(int i= 0; i < n; ++i)
-  for(int k= 0; k < m; ++k) cin >> a[i][k] >> c[i][k];
+  for(int k= 0; k < m; ++k) in >> a[i][k] >> c[i][k];
  KaryOptimization<long long> ko(n, m);
  for(int i= 0; i < n; ++i) ko.add(i, c[i]);
  for(int i= 0; i < n; ++i)
   for(int j= i + 1; j < n; ++j) {
    long long w;
-   cin >> w;
+   in >> w;
    ko.add(i, j, [&](int x, int y) { return llabs(a[i][x] - a[j][y]) * w; });
   }
- cout << *ko.solve() << '\n';
+ out << *ko.solve() << '\n';
 }

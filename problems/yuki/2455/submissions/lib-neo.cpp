@@ -5,17 +5,19 @@
 #include <string>
 #include <algorithm>
 #include "neo/algo/count/automata/DFA.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  DFA<int> d({0, 1, 2, 3, 4, 5, 6, 7, 8, 9}, 0, [](int s, int c) { return s == 0 && c == 0 ? -1 : 1; }, [](int s) { return s == 1; }, -1);
  auto R= d.ranker<unsigned long long>(18);
  int T;
- cin >> T;
+ in >> T;
  while(T--) {
   string Ns, Ks;
-  cin >> Ns >> Ks;
+  in >> Ns >> Ks;
   vector<int> N, K;
   for(char ch: Ns) N.push_back(ch - '0');
   for(char ch: Ks) K.push_back(ch - '0');
@@ -33,7 +35,7 @@ signed main() {
     else ans+= R.count_less(B);
    }
   }
-  cout << ans << '\n';
+  out << ans << '\n';
  }
  return 0;
 }

@@ -7,28 +7,30 @@
 #include <string>
 #include "neo/base/ds/range/SegmentTree.hpp"
 #include "_shared/hashlazy/PolyHash61Gf2.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner scanner;
+Printer printer;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int n, q;
- cin >> n >> q;
+ scanner >> n >> q;
  string s;
- cin >> s;
+ scanner >> s;
  SegmentTree<monoid::PolyHash61Gf2> seg(n, [&](int i) { return monoid::PolyHash61Gf2::from_char(s[i]); });
  string out;
  out.reserve(q * 4);
  for(int i= 0; i < q; ++i) {
   int t;
-  cin >> t;
+  scanner >> t;
   if(t == 1) {
    int x;
    char c;
-   cin >> x >> c;
+   scanner >> x >> c;
    seg.set(x - 1, monoid::PolyHash61Gf2::from_char(c));
   } else {
    int l, r;
-   cin >> l >> r;
+   scanner >> l >> r;
    const int L= l - 1, R= r, half= (R - L) / 2;
    out+= seg.prod(L, L + half).h == seg.prod(R - half, R).hr ? "Yes\n" : "No\n";
   }

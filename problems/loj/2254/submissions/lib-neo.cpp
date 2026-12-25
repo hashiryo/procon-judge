@@ -7,22 +7,25 @@
 #include <iostream>
 #include <vector>
 #include "neo/base/engine/query/Mo2D.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner scanner;
+Printer printer;
 
 signed main() {
- cin.tie(0), ios::sync_with_stdio(0);
  int n;
- cin >> n;
+ scanner >> n;
  vector<int> a(n);
- for(auto& x: a) cin >> x;
+ for(auto& x: a) scanner >> x;
  int q;
- cin >> q;
+ scanner >> q;
  Mo2D mo;
  vector<int> qid, sign;
  qid.reserve(4 * q), sign.reserve(4 * q);
  for(int i= 0; i < q; ++i) {
   int l1, r1, l2, r2;
-  cin >> l1 >> r1 >> l2 >> r2;
+  scanner >> l1 >> r1 >> l2 >> r2;
   // 0-indexed の半開区間 [l1, r1), [l2, r2) にする。S(p) は [p, n) の個数。
   --l1, --l2;
   const int p1= l1, p2= r1, q1= l2, q2= r2;
@@ -49,5 +52,5 @@ signed main() {
  };
  auto out= [&](int id) { ans[qid[id]]+= (long long)sign[id] * s; };
  mo.run(add_x, erase_x, add_y, erase_y, out);
- for(int i= 0; i < q; ++i) cout << ans[i] << '\n';
+ for(int i= 0; i < q; ++i) printer << ans[i] << '\n';
 }

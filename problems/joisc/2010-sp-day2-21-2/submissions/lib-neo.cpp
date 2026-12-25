@@ -1,16 +1,18 @@
 #include <iostream>
 #include "neo/base/ds/string/AhoCorasickAutomaton.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 int main() {
- ios::sync_with_stdio(0);
- cin.tie(0);
  int N;
- cin >> N;
+ in >> N;
  string S;
- cin >> S;
+ in >> S;
  int M= S.length();
  vector<string> t(N);
- for(int i= 0; i < N; i++) cin >> t[i];
+ for(int i= 0; i < N; i++) in >> t[i];
  AhoCorasickAutomaton<char> ac(t);
  vector<int> dp(M + 1, 1 << 30);
  dp[0]= 0;
@@ -26,6 +28,6 @@ int main() {
   if(i == M) break;
   s= ac.transition(s, S[i++]);
  }
- cout << dp[M] << '\n';
+ out << dp[M] << '\n';
  return 0;
 }

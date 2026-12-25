@@ -4,17 +4,19 @@
 #include <vector>
 #include "neo/algo/compute/nt/order_fp.hpp"
 #include "neo/base/core/nt/ArrayOnDivisors.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  long long N, P;
- cin >> N >> P;
+ in >> N >> P;
  vector<long long> a(N);
  OrderFp ord(P);
  for(int i= 0; i < N; i++) {
   long long A;
-  cin >> A;
+  in >> A;
   a[i]= ord(A);
  }
  ArrayOnDivisors<long long, long long> x(P - 1, ord.factors());
@@ -22,6 +24,6 @@ signed main() {
  x.divisor_zeta();
  long long ans= 0;
  for(int i= 0; i < N; ++i) ans+= x[a[i]];
- cout << ans << '\n';
+ out << ans << '\n';
  return 0;
 }

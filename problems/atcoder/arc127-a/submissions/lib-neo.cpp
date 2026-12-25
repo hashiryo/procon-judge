@@ -4,12 +4,14 @@
 #include <vector>
 #include <array>
 #include "neo/algo/count/automata/DFA.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  int64_t N;
- cin >> N;
+ in >> N;
  auto dfa= leq_digits_lsb(N, 10);
  using T= array<int64_t, 2>;
  auto op= [](const T& l, const T& r) { return T{l[0] + r[0], l[1] + r[1]}; };
@@ -21,6 +23,6 @@ signed main() {
  auto res= dfa.dp_all(60, op, T{0, 0}, f, T{1, 0});
  int64_t ans= 0;
  for(int i= 1; i <= 60; ++i) ans+= res[i][1];
- cout << ans << '\n';
+ out << ans << '\n';
  return 0;
 }

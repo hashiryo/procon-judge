@@ -4,13 +4,15 @@
 #include <numeric>
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/base/ds/string/AhoCorasickAutomaton.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 int main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  using Mint= ZMod<1000000007>;
  long long N, L, R;
- cin >> N >> L >> R;
+ in >> N >> L >> R;
  vector<vector<int>> Fs;
  long long fp= 1, fpp= 1;
  if(L <= 1 && 1 <= R) Fs.push_back({1}), Fs.push_back({1});
@@ -40,6 +42,6 @@ int main() {
   }
   dp.swap(next);
  }
- cout << accumulate(dp.begin(), dp.end(), Mint(0)) - 1 << '\n';
+ out << accumulate(dp.begin(), dp.end(), Mint(0)) - 1 << '\n';
  return 0;
 }

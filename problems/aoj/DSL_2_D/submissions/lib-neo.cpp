@@ -1,6 +1,10 @@
 #include <iostream>
 #include "neo/base/ds/range/SegmentTree.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 struct RupdQ {
  using T= int;
  using E= int;
@@ -8,21 +12,19 @@ struct RupdQ {
  static void cp(E& pre, E suf) { pre= suf; }
 };
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int n, q;
- cin >> n >> q;
+ in >> n >> q;
  SegmentTree<RupdQ> seg(n, 0x7fffffff);
  while(q--) {
   bool com;
-  cin >> com;
+  in >> com;
   if(com) {
    int i;
-   cin >> i;
-   cout << seg[i] << '\n';
+   in >> i;
+   out << seg[i] << '\n';
   } else {
    int s, t, x;
-   cin >> s >> t >> x;
+   in >> s >> t >> x;
    seg.apply(s, t + 1, x);
   }
  }

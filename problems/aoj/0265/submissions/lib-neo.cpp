@@ -2,15 +2,17 @@
 #include <iostream>
 #include <vector>
 #include "neo/base/core/geo/Polygon.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner scanner;
+Printer printer;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  using R= long double;
  using u128= __uint128_t;
- for(int n; cin >> n && n;) {
+ for(int n; scanner >> n && n;) {
   vector<Point<R>> ps(n);
-  for(int i= 0; i < n; ++i) cin >> ps[i];
+  for(int i= 0; i < n; ++i) scanner >> ps[i];
   Polygon g(ps);
   auto es= g.edges();
   vector<Segment<R>> ss;
@@ -37,7 +39,7 @@ signed main() {
     if((s >> i) & 1) f|= flg[i];
    if(f == all) ans= c;
   }
-  cout << ans << '\n';
+  printer << ans << '\n';
  }
  return 0;
 }

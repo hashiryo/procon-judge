@@ -2,21 +2,23 @@
 #include <iostream>
 #include <vector>
 #include "neo/base/core/geo/Line.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  using R= long double;
  using P= Point<R>;
- for(int n, m, w, h, S; cin >> n >> m >> w >> h >> S && n;) {
+ for(int n, m, w, h, S; in >> n >> m >> w >> h >> S && n;) {
   S= (w * h - S) * 2;
   vector<int> l(m + 1), r(m + 1);
   vector<Line<R>> ls{line_through(P(0, 0), P(w, 0))};
-  for(int i= 1; i <= m; ++i) cin >> l[i] >> r[i], ls.push_back(line_through(P(0, l[i]), P(w, r[i])));
+  for(int i= 1; i <= m; ++i) in >> l[i] >> r[i], ls.push_back(line_through(P(0, l[i]), P(w, r[i])));
   vector<int> cnt(m + 1);
   for(int i= n; i--;) {
    P p;
-   cin >> p;
+   in >> p;
    int low= 0, high= m;
    while(high - low > 1) {
     int mid= (low + high) / 2;
@@ -31,7 +33,7 @@ signed main() {
    while((l[b] - l[a] + r[b] - r[a]) * w > S) ++a;
    ans= max(ans, cnt[b] - cnt[a]);
   }
-  cout << n - ans << '\n';
+  out << n - ans << '\n';
  }
  return 0;
 }

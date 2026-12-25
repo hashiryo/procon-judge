@@ -1,15 +1,17 @@
 #include <iostream>
 #include <vector>
 #include "neo/base/core/geo/Polygon.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  int n;
- cin >> n;
+ in >> n;
  vector<Point<int>> ps(n);
- for(auto& p: ps) cin >> p;
+ for(auto& p: ps) in >> p;
  Polygon<int> g(ps);
- cout << g.is_convex() << '\n';
+ out << g.is_convex() << '\n';
  return 0;
 }

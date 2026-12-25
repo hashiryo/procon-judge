@@ -2,16 +2,18 @@
 #include <vector>
 #include <algorithm>
 #include "neo/base/ds/string/AhoCorasickAutomaton.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  string S;
- cin >> S;
+ in >> S;
  int N;
- cin >> N;
+ in >> N;
  vector<string> P(N);
- for(int i= 0; i < N; ++i) cin >> P[i];
+ for(int i= 0; i < N; ++i) in >> P[i];
  AhoCorasickAutomaton<char> aho(P);
  int n= S.length();
  int ans= 0;
@@ -20,6 +22,6 @@ signed main() {
   if(aho.is_accept(ns)) ++ans, ns= aho.initial_state();
   s= ns;
  }
- cout << ans << '\n';
+ out << ans << '\n';
  return 0;
 }

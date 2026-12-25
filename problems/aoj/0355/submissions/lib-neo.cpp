@@ -8,7 +8,11 @@
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/base/core/util/rng.hpp"
 #include "neo/base/ds/range/SegmentTree.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 using Mint= ZMod<int(1e9) + 7>;
 using K= Pointwise<Mint, Mint>;
 K bs, iv;
@@ -31,29 +35,27 @@ struct M {
  static void cp(E& f, E g) { f= g; }
 };
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N;
- cin >> N;
+ in >> N;
  init(N);
  string U;
- cin >> U;
+ in >> U;
  vector<M::T> A(N);
  for(int i= 0; i < N; ++i) A[i]= {K(U[i]), 1};
  SegmentTree<M> seg(A);
  int Q;
- cin >> Q;
+ in >> Q;
  while(Q--) {
   string op;
-  cin >> op;
+  in >> op;
   if(op == "set") {
    int x, y;
    char z;
-   cin >> x >> y >> z, --x;
+   in >> x >> y >> z, --x;
    seg.apply(x, y, z);
   } else {
    int a, b, c, d;
-   cin >> a >> b >> c >> d, --a, --c;
+   in >> a >> b >> c >> d, --a, --c;
    int s= b - a, t= d - c, m= min(s, t);
    int ok= 0, ng= m + 1;
    while(ng - ok > 1) {
@@ -62,11 +64,11 @@ signed main() {
     else ng= x;
    }
    if(ok == m) {
-    cout << (s < t ? "s" : s > t ? "t" : "e") << '\n';
+    out << (s < t ? "s" : s > t ? "t" : "e") << '\n';
    } else {
     K sck= seg[a + ok].val, tck= seg[c + ok].val;
     char sc= std::get<0>(sck).val(), tc= std::get<0>(tck).val();
-    cout << (sc < tc ? "s" : "t") << '\n';
+    out << (sc < tc ? "s" : "t") << '\n';
    }
   }
  }

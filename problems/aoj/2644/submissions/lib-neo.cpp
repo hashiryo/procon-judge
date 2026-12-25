@@ -7,7 +7,11 @@
 #include <vector>
 #include "neo/base/ds/range/SparseTable.hpp"
 #include "neo/base/ds/string/suffix_array.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 struct Mn {
  using T= int;
  static T op(T a, T b) { return min(a, b); }
@@ -17,10 +21,8 @@ struct Mx {
  static T op(T a, T b) { return max(a, b); }
 };
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  string S;
- cin >> S;
+ in >> S;
  vector<int> sa= suffix_array(S);
  SparseTable<Mn> mn(sa);
  SparseTable<Mx> mx(sa);
@@ -34,17 +36,17 @@ signed main() {
   return pair{int(L - sa.begin()), int(R - sa.begin())};
  };
  int m;
- cin >> m;
+ in >> m;
  while(m--) {
   string x, y;
-  cin >> x >> y;
+  in >> x >> y;
   auto [lx, rx]= pattern_matching(x);
   auto [ly, ry]= pattern_matching(y);
-  if(rx == lx || ry == ly) cout << 0 << '\n';
+  if(rx == lx || ry == ly) out << 0 << '\n';
   else {
    int X= mn.prod(lx, rx), Y= mx.prod(ly, ry);
-   if(X + (int)x.length() > Y + (int)y.length()) cout << 0 << '\n';
-   else cout << Y - X + (int)y.length() << '\n';
+   if(X + (int)x.length() > Y + (int)y.length()) out << 0 << '\n';
+   else out << Y - X + (int)y.length() << '\n';
   }
  }
  return 0;

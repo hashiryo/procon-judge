@@ -7,16 +7,18 @@
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/base/core/linalg/Matrix.hpp"
 #include "neo/base/core/nt/factorial.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 using Mint= ZMod<998244353>;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  Factorial<Mint> F;
  int a[4];
- cin >> a[0] >> a[1] >> a[2] >> a[3];
+ in >> a[0] >> a[1] >> a[2] >> a[3];
  for(int i= 4; i--;)
-  if((a[i] ^ a[0]) & 1) return cout << 0 << '\n', 0;
+  if((a[i] ^ a[0]) & 1) return out << 0 << '\n', 0;
  int mn= min({a[0], a[1], a[2], a[3]});
  Mint ans= 0;
  for(int x= 0; x <= mn; ++x) {
@@ -38,6 +40,6 @@ signed main() {
   s*= A[0][0];
   ans+= s;
  }
- cout << ans << '\n';
+ out << ans << '\n';
  return 0;
 }

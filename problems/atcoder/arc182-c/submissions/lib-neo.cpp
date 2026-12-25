@@ -5,14 +5,16 @@
 #include "neo/base/core/set_fps/composite.hpp"
 #include "neo/base/core/set_fps/inv.hpp"
 #include "neo/base/core/set_fps/zeta.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  using Z= ZMod<998244353>;
  long long N, M;
- cin >> N >> M;
- if(M == 1) return cout << Z(N) << '\n', 0;
+ in >> N >> M;
+ if(M == 1) return out << Z(N) << '\n', 0;
  vector<int> p= {2, 3, 5, 7, 11, 13};
  vector<Z> f(1 << 6);
  for(int i= 1; i <= M; ++i) {
@@ -33,6 +35,6 @@ signed main() {
  for(int s= 1 << 6; s--;) g[s]*= iv;
  g= sps::div(g, f);
  sps::subset_zeta(g);
- cout << g.back() << '\n';
+ out << g.back() << '\n';
  return 0;
 }

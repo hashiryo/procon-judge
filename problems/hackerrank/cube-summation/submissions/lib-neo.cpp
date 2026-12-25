@@ -5,34 +5,36 @@
 #include <array>
 #include <string>
 #include "neo/base/ds/kd/KdTree.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 // 3次元
 using namespace std;
+Scanner in;
+Printer out;
 struct RSQ {
  using T= long long;
  static T ti() { return 0; }
  static T op(T l, T r) { return l + r; }
 };
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int T;
- cin >> T;
+ in >> T;
  while(T--) {
   int n, m;
-  cin >> n >> m;
+  in >> n >> m;
   set<array<int, 3>> xyz;
   vector<array<int, 7>> query;
   while(m--) {
    string op;
-   cin >> op;
+   in >> op;
    if(op[0] == 'U') {
     int x, y, z, w;
-    cin >> x >> y >> z >> w;
+    in >> x >> y >> z >> w;
     xyz.insert({x, y, z});
     query.push_back({0, x, y, z, w, 0, 0});
    } else {
     int x1, y1, z1, x2, y2, z2;
-    cin >> x1 >> y1 >> z1 >> x2 >> y2 >> z2;
+    in >> x1 >> y1 >> z1 >> x2 >> y2 >> z2;
     query.push_back({1, x1, y1, z1, x2, y2, z2});
    }
   }
@@ -47,7 +49,7 @@ signed main() {
    if(q[0] == 0) {
     kdt.set(index_of(q[1], q[2], q[3]), q[4]);
    } else {
-    cout << kdt.prod({q[1], q[2], q[3]}, {q[4] + 1, q[5] + 1, q[6] + 1}) << '\n';
+    out << kdt.prod({q[1], q[2], q[3]}, {q[4] + 1, q[5] + 1, q[6] + 1}) << '\n';
    }
   }
  }

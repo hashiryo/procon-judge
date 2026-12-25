@@ -5,14 +5,16 @@
 #include <vector>
 #include "neo/algo/decide/graph/strongly_connected_components.hpp"
 #include "neo/base/ds/graph/RangeToRangeGraph.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N, A, B;
- cin >> N >> A >> B;
+ in >> N >> A >> B;
  vector<int> x(N);
- for(int i= 0; i < N; ++i) cin >> x[i];
+ for(int i= 0; i < N; ++i) in >> x[i];
  RangeToRangeGraph<int> r2r(N);
  for(int i= 0; i < N; ++i) {
   int l= lower_bound(x.begin(), x.end(), x[i] + A) - x.begin();
@@ -24,6 +26,6 @@ signed main() {
  const int C= scc.count;
  vector<int> cnt(C, 0);
  for(int i= 0; i < N; ++i) ++cnt[scc.comp[i]];
- for(int i= 0; i < N; ++i) cout << cnt[scc.comp[i]] << '\n';
+ for(int i= 0; i < N; ++i) out << cnt[scc.comp[i]] << '\n';
  return 0;
 }

@@ -4,7 +4,11 @@
 #include <numeric>
 #include <cstdint>
 #include "neo/base/ds/range/SegmentTree.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 struct Mono {
  struct T {
   uint64_t max, sum, lcm;
@@ -27,26 +31,24 @@ struct Mono {
  }
 };
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  int N, Q;
- cin >> N >> Q;
+ in >> N >> Q;
  SegmentTree<Mono> seg(N, [](int) {
   unsigned a;
-  cin >> a;
+  in >> a;
   return Mono::T{a, a, a};
  });
  while(Q--) {
   int op, l, r;
-  cin >> op >> l >> r, l--;
+  in >> op >> l >> r, l--;
   if(op < 3) {
    unsigned x;
-   cin >> x;
+   in >> x;
    if(op == 1) seg.apply(l, r, {x, 0});
    if(op == 2) seg.apply(l, r, {0, x});
   } else {
-   if(op == 3) cout << seg.prod(l, r).max << '\n';
-   if(op == 4) cout << seg.prod(l, r).sum << '\n';
+   if(op == 3) out << seg.prod(l, r).max << '\n';
+   if(op == 4) out << seg.prod(l, r).sum << '\n';
   }
  }
  return 0;

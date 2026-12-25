@@ -6,15 +6,17 @@
 #include <string>
 #include <vector>
 #include "neo/base/ds/string/SuffixTree.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N;
- cin >> N;
+ in >> N;
  string S;
- cin >> S;
+ in >> S;
  const vector<int> sa= suffix_array(S);
  const vector<int> lcp= lcp_array(S, sa);
  SuffixTree st(sa, lcp);
@@ -29,7 +31,7 @@ signed main() {
   long long ans= 0;
   int v= st.substr(i);
   st.tree.path(0, v, [&](int a, int b) { ans+= sum[max(a, b) + 1] - sum[min(a, b)]; });
-  cout << ans << '\n';
+  out << ans << '\n';
  }
  return 0;
 }

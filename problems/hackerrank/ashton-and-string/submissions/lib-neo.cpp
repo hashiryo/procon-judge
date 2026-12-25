@@ -5,17 +5,19 @@
 #include <vector>
 #include "neo/base/ds/string/SuffixTree.hpp"
 #include "neo/base/ds/string/suffix_array.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int t;
- cin >> t;
+ in >> t;
  while(t--) {
   string s;
-  cin >> s;
+  in >> s;
   long long k;
-  cin >> k, --k;
+  in >> k, --k;
   vector<int> sa= suffix_array(s);
   SuffixTree st(sa, lcp_array(s, sa));
   for(auto [l, r, h, hh]: st) {
@@ -25,7 +27,7 @@ signed main() {
     continue;
    }
    for(int a= h + 1; a <= k; ++a) k-= a;
-   cout << s[sa[l] + k] << '\n';
+   out << s[sa[l] + k] << '\n';
    break;
   }
  }

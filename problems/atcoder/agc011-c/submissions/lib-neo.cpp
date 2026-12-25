@@ -1,17 +1,19 @@
 // ポテンシャルUF (2部グラフ判定+連結成分)
 #include <iostream>
 #include "neo/base/ds/set/PotentializedUnionFind.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N, M;
- cin >> N >> M;
+ in >> N >> M;
  PotentializedUnionFind<bool> uf(N);
  vector<int> b(N, 1);
  for(int i= 0; i < M; ++i) {
   int u, v;
-  cin >> u >> v, --u, --v;
+  in >> u >> v, --u, --v;
   int x= uf.find(u), y= uf.find(v);
   b[x]= b[y]= b[x] & b[y];
   if(uf.unite(u, v, 1) == 2) b[x]= b[y]= 0;
@@ -26,6 +28,6 @@ signed main() {
   else if(b[v]) ++bin;
   else ++oth;
  }
- cout << one * N * 2 - one * one + bin * bin * 2 + bin * oth * 2 + oth * oth << '\n';
+ out << one * N * 2 - one * one + bin * bin * 2 + bin * oth * 2 + oth * oth << '\n';
  return 0;
 }

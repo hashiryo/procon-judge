@@ -4,13 +4,15 @@
 #include <string>
 #include "neo/algo/count/automata/DFA.hpp"
 #include "neo/base/core/algebra/ZMod.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  using Mint= ZMod<int(1e9 + 7)>;
  string S;
- cin >> S;
+ in >> S;
  int n= S.length();
  vector alp= {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
  auto tr_s= [&](int s, int c) {
@@ -23,6 +25,6 @@ signed main() {
  auto ac_13= [](int s) { return s == 5; };
  DFA dfa_13(alp, 0, tr_13, ac_13);
  auto dfa= dfa_s & dfa_13;
- cout << dfa.count<Mint>(n) << '\n';
+ out << dfa.count<Mint>(n) << '\n';
  return 0;
 }

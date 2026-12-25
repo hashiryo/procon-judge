@@ -4,15 +4,17 @@
 #include <iostream>
 #include <vector>
 #include "neo/base/core/geo/Circle.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
- cout << fixed << setprecision(12);
+ out.fixed(12);
  using R= long double;
- for(int N; cin >> N && N;) {
+ for(int N; in >> N && N;) {
   vector<Circle<R>> cs(N);
-  for(int i= 0; i < N; i++) cin >> cs[i].o >> cs[i].r;
+  for(int i= 0; i < N; i++) in >> cs[i].o >> cs[i].r;
   vector<Point<R>> ps;
   for(int i= N; i--;) {
    ps.push_back(cs[i].o);
@@ -36,7 +38,7 @@ signed main() {
    for(const auto& c: cs) a= min(a, c.r * c.r - dist2(c.o, p));
    ans= max(ans, a);
   }
-  cout << sqrt(ans) << '\n';
+  out << sqrt(ans) << '\n';
  }
  return 0;
 }

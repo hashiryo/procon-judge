@@ -6,19 +6,21 @@
 #include <array>
 #include <algorithm>
 #include "neo/base/ds/2d/SegTree2D.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 struct RSQ {
  using T= int;
  static T ti() { return 0; }
  static T op(T a, T b) { return a + b; }
 };
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N, D, E;
- cin >> N >> D >> E;
+ in >> N >> D >> E;
  vector<int> A(N);
- for(int i= 0; i < N; i++) cin >> A[i];
+ for(int i= 0; i < N; i++) in >> A[i];
  vector<array<long long, 2>> v[2][3];
  auto dfs= [&](auto& dfs, int i, int s, int g, int e, long long x, long long y) {
   if(s == g) {
@@ -43,6 +45,6 @@ signed main() {
   for(int f= 0; e + f <= E; ++f)
    for(auto& p: v[0][f]) ans+= seg.prod(-D - p[0], -D - p[1], D - p[0] + 1, D - p[1] + 1);
  }
- cout << ans << '\n';
+ out << ans << '\n';
  return 0;
 }

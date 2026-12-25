@@ -4,15 +4,17 @@
 #include <iostream>
 #include <vector>
 #include "neo/base/engine/tree/Rerooting.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int n;
- cin >> n;
+ in >> n;
  vector<array<int, 2>> es(n - 1);
  vector<vector<int>> adj(n);
- for(auto& [a, b]: es) cin >> a >> b, adj[a].push_back(b), adj[b].push_back(a);
+ for(auto& [a, b]: es) in >> a >> b, adj[a].push_back(b), adj[b].push_back(a);
  auto put_edge= [&](int, int, int d) { return d + 1; };
  auto op= [&](int l, int r) { return max(l, r); };
  auto put_vertex= [&](int, int d) { return d; };
@@ -33,6 +35,6 @@ signed main() {
   }
   if(mx + mx2 == di) ans.push_back(v);
  }
- for(auto a: ans) cout << a << '\n';
+ for(auto a: ans) out << a << '\n';
  return 0;
 }

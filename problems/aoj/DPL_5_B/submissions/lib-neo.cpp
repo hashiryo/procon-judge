@@ -2,14 +2,16 @@
 #include <iostream>
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/base/core/nt/factorial.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  int n, k;
- cin >> n >> k;
+ in >> n >> k;
  using Mint= ZMod<int(1e9 + 7)>;
  Factorial<Mint> F;
- cout << F.nPr(k, n) << '\n';
+ out << F.nPr(k, n) << '\n';
  return 0;
 }

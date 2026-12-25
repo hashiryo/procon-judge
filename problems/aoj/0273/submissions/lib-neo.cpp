@@ -2,18 +2,20 @@
 #include <queue>
 #include <vector>
 #include "neo/base/core/geo/SegmentArrangement.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  using R= long double;
- for(int C, W; cin >> C >> W && C;) {
+ for(int C, W; in >> C >> W && C;) {
   vector<Point<R>> ps(C);
-  for(int i= 0; i < C; ++i) cin >> ps[i];
+  for(int i= 0; i < C; ++i) in >> ps[i];
   vector<Segment<R>> ss(W);
   for(int i= 0; i < W; ++i) {
    int s, t;
-   cin >> s >> t;
+   in >> s >> t;
    ss[i]= {ps[--s], ps[--t]};
   }
   SegmentArrangement sa(ss);
@@ -35,7 +37,7 @@ signed main() {
     if(e= sa.next(e); e == a) break;
    }
   }
-  cout << ans << '\n';
+  out << ans << '\n';
  }
  return 0;
 }

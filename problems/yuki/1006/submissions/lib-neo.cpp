@@ -3,12 +3,14 @@
 #include <iostream>
 #include <vector>
 #include "neo/base/core/nt/multiplicative_table.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  int X;
- cin >> X;
+ in >> X;
  LeastPrimeFactorTable lpf(X);
  auto f= [&](int N) {
   int d= 1;
@@ -22,6 +24,6 @@ signed main() {
   if(best > val) best= val, ans.clear();
   if(best == val) ans.push_back(A);
  }
- for(auto A: ans) cout << A << ' ' << X - A << '\n';
+ for(auto A: ans) out << A << ' ' << X - A << '\n';
  return 0;
 }

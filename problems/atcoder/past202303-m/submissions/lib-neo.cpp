@@ -3,22 +3,24 @@
 #include <vector>
 #include "neo/base/ds/range/SegmentTree.hpp"
 #include "neo/base/ds/range/segtree/Min.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  int N, M;
- cin >> N >> M;
+ in >> N >> M;
  vector<int> A(N), B(M);
- for(int i= 0; i < N; ++i) cin >> A[i];
- for(int i= 0; i < M; ++i) cin >> B[i];
+ for(int i= 0; i < N; ++i) in >> A[i];
+ for(int i= 0; i < M; ++i) in >> B[i];
  SegmentTree<monoid::Max<int>> seg(B);
  for(int i= 0; i < N; ++i) {
   int j= seg.max_right(0, [&](int x) { return x < A[i]; });
-  if(j == M) return cout << "No\n" << i + 1 << '\n', 0;
+  if(j == M) return out << "No\n" << i + 1 << '\n', 0;
   seg.set(j, seg[j] - A[i]);
  }
- cout << "Yes\n";
- for(int i= 0; i < M; ++i) cout << B[i] - seg[i] << " \n"[i + 1 == M];
+ out << "Yes\n";
+ for(int i= 0; i < M; ++i) out << B[i] - seg[i] << " \n"[i + 1 == M];
  return 0;
 }

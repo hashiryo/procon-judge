@@ -6,19 +6,21 @@
 #include <array>
 #include "neo/algo/count/automata/DFA.hpp"
 #include "neo/base/core/algebra/ZMod.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  using Mint= ZMod<int(1e9 + 7)>;
  string L;
- cin >> L;
+ in >> L;
  int n= L.length();
  vector<int> d(n);
  for(int i= 0; i < n; ++i) d[i]= L[i] - '0';
  using symbol_t= array<bool, 2>;
  vector<symbol_t> alp= {{0, 0}, {0, 1}, {1, 0}};
  auto dfa= leq_digits(d, 2).map_symbols(alp, [](symbol_t c) { return c[0] ^ c[1]; });
- cout << dfa.count<Mint>(n) << '\n';
+ out << dfa.count<Mint>(n) << '\n';
  return 0;
 }

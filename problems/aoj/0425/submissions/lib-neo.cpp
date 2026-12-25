@@ -2,19 +2,21 @@
 #include <numeric>
 #include <algorithm>
 #include "neo/base/engine/query/Mo.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner scanner;
+Printer printer;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N, K, Q;
- cin >> N >> K >> Q;
+ scanner >> N >> K >> Q;
  int a[K], b[K];
- for(int k= 0; k < K; k++) cin >> a[k] >> b[k], a[k]--, b[k]--;
+ for(int k= 0; k < K; k++) scanner >> a[k] >> b[k], a[k]--, b[k]--;
  Mo mo;
  int op[Q], x[Q];
  for(int q= 0; q < Q; q++) {
   int s, t;
-  cin >> op[q] >> s >> t >> x[q], x[q]--;
+  scanner >> op[q] >> s >> t >> x[q], x[q]--;
   mo.query(--s, t);
  }
  int ord[N], pos[N];
@@ -24,6 +26,6 @@ signed main() {
  int ans[Q];
  auto out= [&](int q) { ans[q]= (op[q] == 1 ? ord[x[q]] : pos[x[q]]) + 1; };
  mo.run(movel, mover, movel, mover, out);
- for(int q= 0; q < Q; q++) cout << ans[q] << "\n";
+ for(int q= 0; q < Q; q++) printer << ans[q] << "\n";
  return 0;
 }

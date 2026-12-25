@@ -3,18 +3,20 @@
 #include <iostream>
 #include <vector>
 #include "neo/base/core/geo/Segment.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
- cout << fixed << setprecision(12);
+ out.fixed(12);
  using R= long double;
  static constexpr R INF= 1e10;
- for(int n; cin >> n && n;) {
+ for(int n; in >> n && n;) {
   vector<Segment<R>> ss(n);
-  for(int i= 0; i < n; ++i) cin >> ss[i].p >> ss[i].q;
+  for(int i= 0; i < n; ++i) in >> ss[i].p >> ss[i].q;
   Point<R> T, L;
-  cin >> T >> L;
+  in >> T >> L;
   auto score= [&](const vector<int>& sq) -> R {
    auto tar= T;
    auto ts= ss;
@@ -56,7 +58,7 @@ signed main() {
     ans= min(ans, score(sq));
    }
   }
-  cout << ans << '\n';
+  out << ans << '\n';
  }
  return 0;
 }

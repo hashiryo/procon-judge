@@ -5,15 +5,17 @@
 #include "neo/base/core/geo/Circle.hpp"
 #include "neo/base/core/geo/Polygon.hpp"
 #include "neo/base/core/geo/angle.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  using Real= long double;
- cout << fixed << setprecision(12);
- for(int N, R, Q; cin >> N >> R >> Q && N;) {
+ out.fixed(12);
+ for(int N, R, Q; in >> N >> R >> Q && N;) {
   vector<Point<Real>> ps(N);
-  for(auto& p: ps) cin >> p;
+  for(auto& p: ps) in >> p;
   Polygon<Real> g(ps);
   int cur= -1;
   for(int i= N; i--;)
@@ -31,7 +33,7 @@ signed main() {
    }
    g= rotate(g[cur], mn)(g);
    cur= nxt;
-   cout << g[cur].x << " " << g[cur].y << '\n';
+   out << g[cur].x << " " << g[cur].y << '\n';
   }
  }
  return 0;

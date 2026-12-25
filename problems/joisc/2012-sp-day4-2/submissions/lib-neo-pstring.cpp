@@ -5,26 +5,28 @@
 #include <iostream>
 #include <string>
 #include "neo/base/ds/string/PersistentString.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
-  cin.tie(0);
-  ios::sync_with_stdio(false);
   int M;
-  cin >> M;
+  in >> M;
   string str;
-  cin >> str;
+  in >> str;
   PersistentString s(str);
   int N;
-  cin >> N;
+  in >> N;
   while (N--) {
     int a, b, c;
-    cin >> a >> b >> c;
+    in >> a >> b >> c;
     const PersistentString t = s.substr(a, b - a);
     s.insert(c, t);
     s.truncate(M);
     if (PersistentString::pool_empty()) PersistentString::gc(s);
   }
   const string ans = s.to_string();
-  cout << ans << '\n';
+  out << ans << '\n';
   return 0;
 }

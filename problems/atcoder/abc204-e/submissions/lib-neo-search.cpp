@@ -4,17 +4,19 @@
 #include <cmath>
 #include "neo/base/core/util/fibonacci_search.hpp"
 #include "neo/base/core/algebra/Rational.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N, M;
- cin >> N >> M;
+ in >> N >> M;
  vector<int> A(M), B(M);
  vector<long long> C(M), D(M);
  vector<vector<int>> adj(N);
  for(int i= 0; i < M; ++i) {
-  cin >> A[i] >> B[i] >> C[i] >> D[i], --A[i], --B[i];
+  in >> A[i] >> B[i] >> C[i] >> D[i], --A[i], --B[i];
   adj[A[i]].push_back(i), adj[B[i]].push_back(i);
  }
  priority_queue<pair<long long, int>> pq;
@@ -35,6 +37,6 @@ signed main() {
    if(dist[v] > nd) dist[v]= nd, pq.emplace(-nd, v);
   }
  }
- cout << (dist[N - 1] == INF ? -1 : dist[N - 1]) << '\n';
+ out << (dist[N - 1] == INF ? -1 : dist[N - 1]) << '\n';
  return 0;
 }

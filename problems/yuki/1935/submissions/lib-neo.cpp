@@ -7,14 +7,16 @@
 #include <unordered_map>
 #include <vector>
 #include "neo/base/ds/tree/FunctionalGraph.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  using Dat= array<int, 4>;
  Dat V;
  long long N;
- cin >> V[0] >> V[1] >> V[2] >> V[3] >> N;
+ in >> V[0] >> V[1] >> V[2] >> V[3] >> N;
  auto f= [&](int& a, int& b, int v) {
   int x= min(a, v - b);
   a-= x, b+= x;
@@ -41,6 +43,6 @@ signed main() {
  auto [q, r]= div(N, 4LL);
  auto v= st[FunctionalGraph(to).jump(0, q)];
  for(int i= 0; i < r; ++i) f(v[i], v[i + 1], V[i + 1]);
- cout << v[0] << ' ' << v[1] << ' ' << v[2] << ' ' << v[3] << '\n';
+ out << v[0] << ' ' << v[1] << ' ' << v[2] << ' ' << v[3] << '\n';
  return 0;
 }

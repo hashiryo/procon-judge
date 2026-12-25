@@ -1,16 +1,18 @@
 #include <iostream>
 #include "neo/algo/optimize/slope/PiecewiseLinearConvex.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N;
- cin >> N;
+ in >> N;
  PiecewiseLinearConvex<long long> f;
  long long pT= 0;
  for(int i= 0; i < N; ++i) {
   long long i64, D, X;
-  cin >> i64 >> D >> X;
+  in >> i64 >> D >> X;
   long long dT= i64 - pT;
   f.add_abs(dT, 0);
   f.add_linear(-X);
@@ -19,6 +21,6 @@ signed main() {
   f.add_linear(X);
   pT= i64;
  }
- cout << (long long)-f(0).value() << '\n';
+ out << (long long)-f(0).value() << '\n';
  return 0;
 }

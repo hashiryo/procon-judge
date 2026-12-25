@@ -9,7 +9,11 @@
 
 #include "neo/base/ds/2d/SegTree2D.hpp"
 #include "neo/base/core/algebra/ZMod.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 using Mint= ZMod<998244353>;
 struct RSQ {
  using T= array<Mint, 4>;
@@ -17,12 +21,10 @@ struct RSQ {
  static T op(const T& l, const T& r) { return {l[0] + r[0], l[1] + r[1], l[2] + r[2], l[3] + r[3]}; }
 };
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  int N;
- cin >> N;
+ in >> N;
  vector<tuple<int, int, array<Mint, 4>>> v(N);
- for(auto& [x, y, c]: v) cin >> x >> y, c= {1, x, y, Mint(x) * y};
+ for(auto& [x, y, c]: v) in >> x >> y, c= {1, x, y, Mint(x) * y};
  vector<int> xc, yc;
  vector<array<Mint, 4>> val;
  for(auto& [x, y, c]: v) xc.push_back(x), yc.push_back(y), val.push_back(c);
@@ -38,6 +40,6 @@ signed main() {
   auto [cnt, ax, ay, axy]= seg.prod(x, 0, 0x7fffffff, y);
   ans-= (axy - ax * y - ay * x + cnt * x * y) * 2;
  }
- cout << ans << '\n';
+ out << ans << '\n';
  return 0;
 }

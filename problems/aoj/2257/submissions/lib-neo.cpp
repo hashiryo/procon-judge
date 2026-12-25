@@ -6,18 +6,20 @@
 #include <cstdint>
 #include "neo/base/ds/string/AhoCorasickAutomaton.hpp"
 #include "neo/base/core/algebra/ZMod.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 int main() {
- ios::sync_with_stdio(0);
- cin.tie(0);
  using Mint= ZMod<1000000007>;
- for(int N, M, K; cin >> N >> M >> K && N;) {
+ for(int N, M, K; in >> N >> M >> K && N;) {
   map<string, int> s2i;
   vector<string> i2s= {""};
   vector<vector<int>> adj(1);
   for(int i= 0; i < N; i++) {
    string from, to;
-   cin >> from >> to;
+   in >> from >> to;
    if(!s2i.count(from)) {
     i2s.push_back(from);
     s2i[from]= adj.size();
@@ -34,7 +36,7 @@ int main() {
   int n= adj.size();
   for(int i= 1; i < n; i++) adj[0].push_back(i);
   vector<string> seasonword(K);
-  for(int i= 0; i < K; i++) cin >> seasonword[i];
+  for(int i= 0; i < K; i++) in >> seasonword[i];
   AhoCorasickAutomaton<char> ac(seasonword);
   unordered_map<uint64_t, Mint> memo;
   auto dfs= [&](auto self, int v, int l, bool kigo, int s) -> Mint {
@@ -55,7 +57,7 @@ int main() {
    }
    return memo[tmp]= ret;
   };
-  cout << dfs(dfs, 0, 0, 0, ac.initial_state()) << '\n';
+  out << dfs(dfs, 0, 0, 0, ac.initial_state()) << '\n';
  }
  return 0;
 }

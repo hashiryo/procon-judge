@@ -4,18 +4,20 @@
 #include <iostream>
 #include <vector>
 #include "neo/algo/optimize/flow/PrimalDual.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int n, m;
- cin >> n >> m;
+ in >> n >> m;
  vector<int> p(n);
  int total= 0;
- for(int& x: p) cin >> x, total+= x;
+ for(int& x: p) in >> x, total+= x;
  vector<vector<long long>> t(n, vector<long long>(m));
  for(auto& row: t)
-  for(auto& x: row) cin >> x;
+  for(auto& x: row) in >> x;
  const int S= 0, T= 1;
  PrimalDual<int, long long> g(2 + n);
  for(int i= 0; i < n; ++i) g.add_edge(S, 2 + i, p[i], 0);
@@ -32,5 +34,5 @@ signed main() {
   for(int j= 0; j < m; ++j)
    if(g.get_edge(front[j]).flow) ++kth[j], add_slot(j);
  }
- cout << ans << '\n';
+ out << ans << '\n';
 }

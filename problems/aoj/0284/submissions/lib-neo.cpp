@@ -3,14 +3,16 @@
 #include <numeric>
 #include <vector>
 #include "neo/base/core/geo/Point.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  int N;
- cin >> N;
+ in >> N;
  vector<Point<int>> ps(N);
- for(int i= 0; i < N; ++i) cin >> ps[i];
+ for(int i= 0; i < N; ++i) in >> ps[i];
  int ord[N];
  iota(ord, ord + N, 0), sort(ord, ord + N, [&](int i, int j) { return ps[i] < ps[j]; });
  static constexpr int INF= 5e8;
@@ -42,17 +44,17 @@ signed main() {
    }
   }
  int Q;
- cin >> Q;
+ in >> Q;
  while(Q--) {
   int k;
-  cin >> k;
+  in >> k;
   int mn= INF, ii= -1, jj= -1, ll= -1;
   for(int i= N; i--;)
    for(int j= i; j--;)
     for(int l= i; l--;)
      if(mn > dp[k][i][j][l]) mn= dp[k][i][j][l], ii= i, jj= j, ll= l;
   if(ii == -1) {
-   cout << "NA" << '\n';
+   out << "NA" << '\n';
    continue;
   }
   vector<int> ch;
@@ -66,7 +68,7 @@ signed main() {
   int st= 0;
   for(int i= 0; i < k; ++i)
    if(auto p= ps[ch[st]], q= ps[ch[i]]; p.y > q.y || (p.y == q.y && p.x > q.x)) st= i;
-  for(int i= 0; i < k; ++i) cout << ch[(i + st) % k] + 1 << " \n"[i + 1 == k];
+  for(int i= 0; i < k; ++i) out << ch[(i + st) % k] + 1 << " \n"[i + 1 == k];
  }
  return 0;
 }

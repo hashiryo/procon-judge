@@ -5,14 +5,16 @@
 #include <iostream>
 #include <vector>
 #include "neo/base/engine/tree/Rerooting.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N;
- cin >> N;
+ in >> N;
  vector<array<int, 2>> es(N - 1);
- for(auto& [a, b]: es) cin >> a >> b, --a, --b;
+ for(auto& [a, b]: es) in >> a >> b, --a, --b;
  using Dat= array<int, 2>;
  using Data= array<int, 3>;
  auto put_edge= [&](int, int, const Dat& d) { return Data{d[0] + 1, 0, d[1]}; };
@@ -28,6 +30,6 @@ signed main() {
   int X= dp(u, v)[1], Y= dp(v, u)[1];
   ans= min(ans, max({X, Y, (X + 1) / 2 + (Y + 1) / 2 + 1}));
  }
- cout << ans << '\n';
+ out << ans << '\n';
  return 0;
 }

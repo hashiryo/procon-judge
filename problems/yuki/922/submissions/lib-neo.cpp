@@ -6,20 +6,22 @@
 #include <vector>
 #include "neo/base/ds/tree/HeavyLightDecomposition.hpp"
 #include "neo/base/engine/tree/Rerooting.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N, M, Q;
- cin >> N >> M >> Q;
+ in >> N >> M >> Q;
  vector<array<int, 2>> es(M);
- for(auto& [a, b]: es) cin >> a >> b, --a, --b;
+ for(auto& [a, b]: es) in >> a >> b, --a, --b;
  HeavyLightDecomposition forest(N, es);
  vector<int> cnt(N);
  long long ans= 0;
  while(Q--) {
   int a, b;
-  cin >> a >> b;
+  in >> a >> b;
   --a, --b;
   if(forest.connected(a, b)) ans+= forest.dist(a, b);
   else ++cnt[a], ++cnt[b];
@@ -37,6 +39,6 @@ signed main() {
  }
  for(int i= 0; i < N; ++i)
   if(mn[i] != INF) ans+= mn[i];
- cout << ans << '\n';
+ out << ans << '\n';
  return 0;
 }

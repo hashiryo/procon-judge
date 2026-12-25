@@ -3,15 +3,17 @@
 #include <vector>
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/base/core/geo/Polygon.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  using Mint= ZMod<1000000007>;
  int N;
- cin >> N;
+ in >> N;
  vector<Point<int>> ps(N);
- for(int i= 0; i < N; ++i) cin >> ps[i];
+ for(int i= 0; i < N; ++i) in >> ps[i];
  sort(ps.begin(), ps.end());
  int parity[N][N][N], inside[N][N][N];
  for(int i= N; i--;)
@@ -52,6 +54,6 @@ signed main() {
     ans+= up * lo;
    }
  }
- cout << ans - N * (N - 1) / 2 << '\n';
+ out << ans - N * (N - 1) / 2 << '\n';
  return 0;
 }

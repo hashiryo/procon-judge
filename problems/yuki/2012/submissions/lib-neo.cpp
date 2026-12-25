@@ -6,17 +6,19 @@
 #include <iostream>
 #include <vector>
 #include "neo/algo/optimize/line/ConvexHullTrickXY.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N;
- cin >> N;
+ in >> N;
  vector<int> x(N), y(N);
  ConvexHullTrickXY<long long> cht;
- for(int i= 0; i < N; ++i) cin >> x[i] >> y[i], cht.insert(x[i], -y[i]);
+ for(int i= 0; i < N; ++i) in >> x[i] >> y[i], cht.insert(x[i], -y[i]);
  long long ans= 0;
  for(int i= N; i--;) ans= max(ans, cht.get_max(y[i], x[i]));
- cout << ans << '\n';
+ out << ans << '\n';
  return 0;
 }

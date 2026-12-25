@@ -1,14 +1,16 @@
 #include <iostream>
 #include <vector>
 #include "neo/base/ds/range/WaveletMatrix.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N;
- cin >> N;
+ in >> N;
  vector<int> A(N);
- for(int i= 0; i < N; ++i) cin >> A[i], --A[i];
+ for(int i= 0; i < N; ++i) in >> A[i], --A[i];
  if(A[0] < A[1])
   for(auto& x: A) x= N - 1 - x;
  vector<int> B(N);
@@ -39,6 +41,6 @@ signed main() {
   }
  }
  ans= (ans - N) / 2;
- cout << ans << '\n';
+ out << ans << '\n';
  return 0;
 }

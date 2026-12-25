@@ -3,16 +3,18 @@
 #include <vector>
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/base/core/set_fps/exp.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  using Z= ZMod<998244353>;
  long long N, M;
- cin >> N >> M;
+ in >> N >> M;
  long long S= 1 << N;
  vector<long long> D(N), f(S);
- for(int i= 0; i < N; ++i) cin >> D[i];
+ for(int i= 0; i < N; ++i) in >> D[i];
  f[0]= 1;
  for(int i= 0, I= 1; i < N; ++i, I<<= 1)
   for(int s= 0; s < I; ++s) {
@@ -27,6 +29,6 @@ signed main() {
   Z tmp= fact[n - 1] * Z(M / f[s]);
   g[s]= n & 1 ? tmp : -tmp;
  }
- cout << sps::exp(g)[S - 1] << '\n';
+ out << sps::exp(g)[S - 1] << '\n';
  return 0;
 }

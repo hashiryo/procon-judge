@@ -4,24 +4,26 @@
 #include <iostream>
 #include <vector>
 #include "neo/base/ds/kd/KdTree.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 struct RSQ {
  using T= int;
  static T ti() { return 0; }
  static T op(T l, T r) { return l + r; }
 };
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
- for(int AN, BN, R; cin >> AN >> BN >> R && AN;) {
+ for(int AN, BN, R; in >> AN >> BN >> R && AN;) {
   vector<array<int, 2>> A(AN), B(BN);
-  for(int i= 0; i < AN; ++i) cin >> A[i][0] >> A[i][1];
-  for(int i= 0; i < BN; ++i) cin >> B[i][0] >> B[i][1];
+  for(int i= 0; i < AN; ++i) in >> A[i][0] >> A[i][1];
+  for(int i= 0; i < BN; ++i) in >> B[i][0] >> B[i][1];
   KdTree<int, 2, RSQ> kdt(B, vector<int>(BN, 1));
   const long long r4= 4LL * R, r2= r4 * r4;
   long long ans= 0;
   for(auto [x, y]: A) ans+= kdt.prod_ball({x, y}, r2);
-  cout << ans << '\n';
+  out << ans << '\n';
  }
  return 0;
 }

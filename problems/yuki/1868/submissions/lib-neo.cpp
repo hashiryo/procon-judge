@@ -6,16 +6,18 @@
 #include <deque>
 #include "neo/base/core/graph/adjacency.hpp"
 #include "neo/base/ds/graph/RangeToRangeGraph.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N;
- cin >> N;
+ in >> N;
  RangeToRangeGraph<int> r2r(N);
  for(int i= 1; i < N; ++i) {
   int R;
-  cin >> R;
+  in >> R;
   r2r.add_to_range(i - 1, i, R, 1);
  }
  int n= r2r.n;
@@ -42,6 +44,6 @@ signed main() {
    }
   }
  }
- cout << dist[N - 1] << '\n';
+ out << dist[N - 1] << '\n';
  return 0;
 }

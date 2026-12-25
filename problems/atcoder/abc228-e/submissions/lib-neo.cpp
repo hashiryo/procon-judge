@@ -3,14 +3,16 @@
 // Neo の型には入出力の演算子が無いので、整数で読んでから組み立て、値は val() で出す。
 #include <iostream>
 #include "neo/base/core/algebra/ModIntExp.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  using Mint= ModIntExp<998244353>;
  unsigned long long n, k, m;
- cin >> n >> k >> m;
+ in >> n >> k >> m;
  Mint mn(m), mk(k), nn(n);
- cout << mn.pow(mk.pow(nn)).val() << '\n';
+ out << mn.pow(mk.pow(nn)).val() << '\n';
  return 0;
 }

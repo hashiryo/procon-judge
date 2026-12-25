@@ -3,18 +3,20 @@
 #include <string>
 #include "neo/base/ds/string/AhoCorasickAutomaton.hpp"
 #include "neo/base/core/algebra/ZMod.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 int main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  using Mint= ZMod<1000000007>;
  int N;
- cin >> N;
+ in >> N;
  vector<string> S(N);
- for(int i= 0; i < N; i++) cin >> S[i];
+ for(int i= 0; i < N; i++) in >> S[i];
  AhoCorasickAutomaton<char> ac(S);
  string t;
- cin >> t;
+ in >> t;
  int M= t.length();
  Mint dp[M + 1];
  fill_n(dp, M + 1, 0);
@@ -29,6 +31,6 @@ int main() {
   if(i == M) break;
   s= ac.transition(s, t[i++]);
  }
- cout << dp[M] << '\n';
+ out << dp[M] << '\n';
  return 0;
 }

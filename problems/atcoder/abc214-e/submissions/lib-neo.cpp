@@ -4,17 +4,19 @@
 #include <algorithm>
 #include <numeric>
 #include "neo/base/ds/set/RangeSet.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int T;
- cin >> T;
+ in >> T;
  while(T--) {
   int N;
-  cin >> N;
+  in >> N;
   int L[N], R[N];
-  for(int i= 0; i < N; ++i) cin >> L[i] >> R[i];
+  for(int i= 0; i < N; ++i) in >> L[i] >> R[i];
   int ord[N];
   iota(ord, ord + N, 0), sort(ord, ord + N, [&](int l, int r) { return R[l] < R[r]; });
   RangeSet<int> rs;
@@ -24,7 +26,7 @@ signed main() {
    isok&= l <= R[i];
    rs.insert(l);
   }
-  cout << (isok ? "Yes" : "No") << '\n';
+  out << (isok ? "Yes" : "No") << '\n';
  }
  return 0;
 }

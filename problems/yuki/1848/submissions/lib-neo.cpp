@@ -6,17 +6,19 @@
 #include <vector>
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/base/ds/string/z_algorithm.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  using Mint= ZMod<1000000007>;
  int N;
- cin >> N;
+ in >> N;
  vector<int> A(N);
- for(int i= 0; i < N; ++i) cin >> A[i];
+ for(int i= 0; i < N; ++i) in >> A[i];
  string S;
- cin >> S;
+ in >> S;
  vector<long long> sum(N + 1);
  for(int i= 0; i < N; ++i) sum[i + 1]= sum[i] + A[i];
  vector<pair<char, int>> B(N - 1);
@@ -34,6 +36,6 @@ signed main() {
   if(i + z + 1 < N && S[1 + z] == S[1 + z + i]) s+= min(A[1 + z], A[1 + z + i]);
   ans+= s - a;
  }
- cout << ans << '\n';
+ out << ans << '\n';
  return 0;
 }

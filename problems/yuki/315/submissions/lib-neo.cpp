@@ -5,15 +5,17 @@
 #include <algorithm>
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/algo/count/automata/DFA.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  using Mint= ZMod<int(1e9 + 7)>;
  string A, B;
- cin >> A >> B;
+ in >> A >> B;
  int P;
- cin >> P;
+ in >> P;
  vector alp= {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
  int n_a= A.length(), n_b= B.length();
  for(int i= n_a; i--;) {  // A を A - 1 にする (桁の数は変えない)
@@ -35,6 +37,6 @@ signed main() {
  auto dfa3= leq_digits(A.substr(0, max(n_a, 0))) & dfa_3 & dfa_P;
  auto dfa4= leq_digits(B.substr(0, max(n_b, 0))) & dfa_3 & dfa_P;
  ans-= dfa4.count<Mint>(n_b) - dfa3.count<Mint>(n_a);
- cout << ans << '\n';
+ out << ans << '\n';
  return 0;
 }

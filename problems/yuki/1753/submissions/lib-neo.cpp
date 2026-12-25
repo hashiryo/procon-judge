@@ -3,16 +3,18 @@
 #include <vector>
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/base/core/set_fps/zeta.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  using Z= ZMod<998244353>;
  int N;
- cin >> N;
+ in >> N;
  vector<Z> A(N + 1);
  Z sum= 0;
- for(int i= 0; i <= N; ++i) cin >> A[i], sum+= A[i];
+ for(int i= 0; i <= N; ++i) in >> A[i], sum+= A[i];
  Z iv= Z(1) / sum;
  for(int i= 0; i <= N; ++i) A[i]*= iv;
  Z ans= 0;
@@ -28,6 +30,6 @@ signed main() {
   ans+= a[X];
  }
  ans/= 1024;
- cout << ans << '\n';
+ out << ans << '\n';
  return 0;
 }

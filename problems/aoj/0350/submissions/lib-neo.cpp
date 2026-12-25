@@ -3,13 +3,15 @@
 #include <iostream>
 #include <string>
 #include "neo/base/core/algebra/Rational.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  using Q= Rational<long long>;
  string str;
- cin >> str;
+ in >> str;
  if(str.back() != ')') str+= "(0)";
  long long pw[12]= {1};
  for(int i= 0; i < 11; ++i) pw[i + 1]= pw[i] * 10;
@@ -21,6 +23,6 @@ signed main() {
  Q ans= stoi(a);
  if(n) ans+= Q(stoi(b), pw[n]);
  ans+= Q(stoi(c), pw[n] * (pw[c.length()] - 1));
- cout << ans.num << "/" << ans.den << '\n';
+ out << ans.num << "/" << ans.den << '\n';
  return 0;
 }

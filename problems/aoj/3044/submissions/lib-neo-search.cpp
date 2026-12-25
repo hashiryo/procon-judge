@@ -3,18 +3,20 @@
 #include <queue>
 #include <cmath>
 #include "neo/base/core/util/fibonacci_search.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N, M, S, G;
- cin >> N >> M >> S >> G;
+ in >> N >> M >> S >> G;
  --S, --G;
  int U[M], V[M];
  long long A[M], B[M];
  vector<int> adj[N];
  for(int i= 0; i < M; ++i) {
-  cin >> U[i] >> V[i] >> A[i] >> B[i], --U[i], --V[i];
+  in >> U[i] >> V[i] >> A[i] >> B[i], --U[i], --V[i];
   adj[U[i]].push_back(i), adj[V[i]].push_back(i);
  }
  priority_queue<pair<long long, int>> pq;
@@ -35,6 +37,6 @@ signed main() {
    if(dist[v] > nd) dist[v]= nd, pq.emplace(-nd, v);
   }
  }
- cout << (dist[G] == INF ? -1 : dist[G]) << '\n';
+ out << (dist[G] == INF ? -1 : dist[G]) << '\n';
  return 0;
 }

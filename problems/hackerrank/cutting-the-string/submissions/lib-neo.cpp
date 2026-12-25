@@ -3,12 +3,14 @@
 #include <string>
 #include <vector>
 #include "neo/base/ds/string/prefix_function.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  string s;
- cin >> s;
+ in >> s;
  int N= s.length();
  long long ans= 0;
  for(int i= 0; i < N; ++i) {
@@ -22,6 +24,6 @@ signed main() {
    ans+= 1;
   }
  }
- cout << ans << '\n';
+ out << ans << '\n';
  return 0;
 }

@@ -1,7 +1,11 @@
 #include <iostream>
 #include <vector>
 #include "neo/base/ds/tree/EulerTourTree.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 // lib.cpp (今の Library) と同じ形で、EulerTourTree だけ NeoLibrary のものにした。
 struct RaddQ {
  using T = long long;
@@ -12,17 +16,15 @@ struct RaddQ {
  static void cp(E& pre, E suf) { pre += suf; }
 };
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N;
- cin >> N;
+ in >> N;
  int r[N];
- for (int i = 0; i < N; i++) cin >> r[i];
+ for (int i = 0; i < N; i++) in >> r[i];
  EulerTourTree<RaddQ> ett(N);
  vector<int> tree[N];
  for (int i = 0; i < N - 1; i++) {
   int u, v;
-  cin >> u >> v;
+  in >> u >> v;
   u--, v--;
   if (u > v) swap(u, v);
   ett.link(u, v);
@@ -34,6 +36,6 @@ signed main() {
  }
  long long ans = 1;
  for (int i = 0; i < N; i++) (ans *= r[i] + ett.get(i)) %= int(1e9 + 7);
- cout << ans << '\n';
+ out << ans << '\n';
  return 0;
 }

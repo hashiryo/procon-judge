@@ -5,16 +5,18 @@
 #include <vector>
 #include "neo/base/ds/tree/HeavyLightDecomposition.hpp"
 #include "neo/algo/decide/graph/biconnected_components.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N, M;
- cin >> N >> M;
+ in >> N >> M;
  vector<array<int, 2>> es;
  es.reserve(M);
  for(int i= 0, a, b; i < M; ++i) {
-  cin >> a >> b, --a, --b;
+  in >> a >> b, --a, --b;
   if(a != b) es.push_back({a, b});
  }
  const auto bc= biconnected_components(N, es);
@@ -23,12 +25,12 @@ signed main() {
   for(int j= bc.start[k]; j < bc.start[k + 1]; ++j) te.push_back({N + k, bc.vertex[j]});
  HeavyLightDecomposition bct(N + bc.count, te, 0);
  int Q;
- cin >> Q;
+ in >> Q;
  while(Q--) {
   int x, y;
-  cin >> x >> y;
-  if(x == y) cout << 0 << '\n';
-  else cout << bct.dist(--x, --y) / 2 - 1 << '\n';
+  in >> x >> y;
+  if(x == y) out << 0 << '\n';
+  else out << bct.dist(--x, --y) / 2 - 1 << '\n';
  }
  return 0;
 }

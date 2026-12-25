@@ -2,7 +2,11 @@
 #include <iostream>
 #include <vector>
 #include "neo/base/engine/query/Mo.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner scanner;
+Printer printer;
 // 区間 [l, r) の答は、その中で両端が l, r に近い順に足し引きして作る。
 // 右端を 1 つ伸ばすときに増えるのは、新しい右端で終わる部分列の最小値の和で、
 // これは「右端より左で最後に a[i] より小さい位置」の鎖 (狭義単調減少) を使うと
@@ -10,11 +14,10 @@ using namespace std;
 // 左端を伸ばすときは、逆向きの鎖と g で同じ形になる。
 // 最小値の位置は sparse table で O(1) に取り、左右で違うので run の 4 引数の形を使う。
 int main() {
- cin.tie(0), ios::sync_with_stdio(0);
  int n, q;
- cin >> n >> q;
+ scanner >> n >> q;
  vector<long long> a(n);
- for(auto& x: a) cin >> x;
+ for(auto& x: a) scanner >> x;
  // pre[i] は i より左で a[i] より真に小さい最後の位置。nxt[i] は右で最初の位置。
  // f[i] は a[0..i] の中で i で終わる部分列の最小値の和、g[i] は i で始まる部分列の和。
  vector<long long> f(n), g(n);
@@ -61,7 +64,7 @@ int main() {
  Mo mo;
  for(int i= 0; i < q; ++i) {
   int l, r;
-  cin >> l >> r, --l;
+  scanner >> l >> r, --l;
   mo.query(l, r);
  }
  vector<long long> ans(q);
@@ -89,5 +92,5 @@ int main() {
  };
  auto out= [&](int id) { ans[id]= cur; };
  mo.run(add_l, add_r, erase_l, erase_r, out);
- for(int i= 0; i < q; ++i) cout << ans[i] << '\n';
+ for(int i= 0; i < q; ++i) printer << ans[i] << '\n';
 }

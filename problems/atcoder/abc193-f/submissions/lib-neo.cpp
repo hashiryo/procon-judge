@@ -5,14 +5,16 @@
 #include <string>
 #include <vector>
 #include "neo/algo/optimize/burn_bury/BinaryOptimization.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int n;
- cin >> n;
+ in >> n;
  vector<string> c(n);
- for(auto& row: c) cin >> row;
+ for(auto& row: c) in >> row;
  const long long INF= 1e18;
  BinaryOptimization<long long> bo(n * n);
  for(int i= 0; i < n; ++i)
@@ -23,5 +25,5 @@ signed main() {
    if(i + 1 < n) bo.add(v, v + n, 0, -1, -1, 0);
    if(j + 1 < n) bo.add(v, v + 1, 0, -1, -1, 0);
   }
- cout << -*bo.solve() << '\n';
+ out << -*bo.solve() << '\n';
 }

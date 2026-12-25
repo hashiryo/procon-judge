@@ -1,22 +1,24 @@
 #include <iostream>
 #include <vector>
 #include "neo/base/core/geo/Polygon.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  using P= Point<int>;
  int n;
- cin >> n;
+ in >> n;
  vector<P> ps(n);
- for(auto& p: ps) cin >> p;
+ for(auto& p: ps) in >> p;
  Polygon<int> g(ps);
  int q;
- cin >> q;
+ in >> q;
  while(q--) {
   P p;
-  cin >> p;
-  cout << g.where(p) + 1 << '\n';
+  in >> p;
+  out << g.where(p) + 1 << '\n';
  }
  return 0;
 }

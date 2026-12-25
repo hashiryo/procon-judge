@@ -4,20 +4,22 @@
 #include <iostream>
 #include <vector>
 #include "neo/algo/optimize/burn_bury/BinaryOptimization.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int n;
- cin >> n;
+ in >> n;
  const long long INF= 1e18;
  BinaryOptimization<long long> bo(n);
  for(int i= 0; i < n; ++i) {
   long long a;
-  cin >> a;
+  in >> a;
   bo.add(i, -a, 0);
  }
  for(int i= 1; i <= n; ++i)
   for(int j= 2 * i; j <= n; j+= i) bo.add(i - 1, j - 1, 0, 0, INF, 0);
- cout << -*bo.solve() << '\n';
+ out << -*bo.solve() << '\n';
 }

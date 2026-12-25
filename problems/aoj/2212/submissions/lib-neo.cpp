@@ -3,15 +3,17 @@
 #include <queue>
 #include <string>
 #include "neo/base/ds/string/AhoCorasickAutomaton.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 int main() {
- ios::sync_with_stdio(0);
- cin.tie(0);
  int di[4]= {1, 0, -1, 0};
  int dj[4]= {0, 1, 0, -1};
  char dc[4]= {'D', 'R', 'U', 'L'};
  constexpr int INF= 1 << 30;
- for(int N, M; cin >> N >> M && N;) {
+ for(int N, M; in >> N >> M && N;) {
   auto ij2n= [M](int i, int j) { return i * M + j; };
   auto n2ij= [M](int n) { return make_pair(n / M, n % M); };
   auto sn2m= [N, M](int s, int n) { return s * N * M + n; };
@@ -19,16 +21,16 @@ int main() {
   string maze[N];
   int S, G;
   for(int i= 0; i < N; i++) {
-   cin >> maze[i];
+   in >> maze[i];
    for(int j= 0; j < M; j++) {
     if(maze[i][j] == 'S') S= ij2n(i, j);
     if(maze[i][j] == 'G') G= ij2n(i, j);
    }
   }
   int P;
-  cin >> P;
+  in >> P;
   vector<string> t(P);
-  for(int i= 0; i < P; i++) cin >> t[i];
+  for(int i= 0; i < P; i++) in >> t[i];
   AhoCorasickAutomaton<char> ac(t);
   queue<int> que;
   int K= N * M * ac.size();
@@ -60,7 +62,7 @@ int main() {
     que.push(nm);
    }
   }
-  cout << ans << '\n';
+  out << ans << '\n';
  }
  return 0;
 }

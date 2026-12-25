@@ -5,17 +5,19 @@
 #include <vector>
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/base/engine/tree/Rerooting.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  using Mint= ZMod<998244353>;
  int N;
- cin >> N;
+ in >> N;
  vector<string> A(N);
- for(int i= 0; i < N; ++i) cin >> A[i];
+ for(int i= 0; i < N; ++i) in >> A[i];
  vector<array<int, 2>> es(N - 1);
- for(auto& [a, b]: es) cin >> a >> b, --a, --b;
+ for(auto& [a, b]: es) in >> a >> b, --a, --b;
  using T= pair<int, Mint>;
  auto put_edge= [&](int, int, const T& d) { return d; };
  auto op= [&](const T& l, const T& r) { return T{l.first + r.first, l.second + r.second}; };
@@ -27,6 +29,6 @@ signed main() {
  };
  Mint ans= 0;
  for(auto [_, x]: Rerooting<T>(N, es, put_edge, op, T(0, Mint()), put_vertex)) ans+= x;
- cout << ans << "\n";
+ out << ans << "\n";
  return 0;
 }

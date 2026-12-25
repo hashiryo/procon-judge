@@ -4,14 +4,16 @@
 #include <iostream>
 #include <vector>
 #include "neo/algo/optimize/matching/GeneralMatching.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N, A, B;
- cin >> N >> A >> B;
+ in >> N >> A >> B;
  vector<int> a(N), b(N);
- for(int i= 0; i < N; i++) cin >> a[i] >> b[i];
+ for(int i= 0; i < N; i++) in >> a[i] >> b[i];
  vector<array<int, 2>> es;
  for(int i= 0; i < N; i++) {
   if(abs(a[i] - b[i]) <= A || (B <= abs(a[i] - b[i]) && abs(a[i] - b[i]) <= 2 * A)) es.push_back({i, i + N});
@@ -20,6 +22,6 @@ signed main() {
    if(tmp <= A || (B <= tmp && tmp <= 2 * A)) es.push_back({i, j});
   }
  }
- cout << GeneralMatching(2 * N, es).size() << '\n';
+ out << GeneralMatching(2 * N, es).size() << '\n';
  return 0;
 }

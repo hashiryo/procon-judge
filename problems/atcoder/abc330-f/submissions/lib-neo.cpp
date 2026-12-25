@@ -6,15 +6,17 @@
 #include <iostream>
 #include <vector>
 #include "neo/algo/optimize/slope/PiecewiseLinearConvex.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  using PLC= PiecewiseLinearConvex<int>;
  long long N, K;
- cin >> N >> K;
+ in >> N >> K;
  long long X[N], Y[N];
- for(int i= 0; i < N; ++i) cin >> X[i] >> Y[i];
+ for(int i= 0; i < N; ++i) in >> X[i] >> Y[i];
  vector<pair<int, int>> xs1(N), xs2(N), ys1(N), ys2(N);
  for(int i= 0; i < N; ++i) xs1[i]= {1, X[i]};
  for(int i= 0; i < N; ++i) ys1[i]= {1, Y[i]};
@@ -33,6 +35,6 @@ signed main() {
   long long a= Fx.min().value() + Fy.min().value();
   (a <= K ? h : l)= m;
  }
- cout << h << '\n';
+ out << h << '\n';
  return 0;
 }

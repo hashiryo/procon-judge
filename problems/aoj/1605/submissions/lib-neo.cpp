@@ -5,23 +5,25 @@
 #include <array>
 #include "neo/algo/optimize/matroid/matroid_intersection.hpp"
 #include "neo/base/core/matroid/matroids.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 int main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
- for(int n, m, k; cin >> n >> m >> k && n;) {
+ for(int n, m, k; in >> n >> m >> k && n;) {
   vector<array<int, 2>> es(m);
   vector<int> part(m);
   vector<long long> w(m);
   for(int i= 0; i < m; i++) {
    int u, v, c;
    char l;
-   cin >> u >> v >> c >> l, u--, v--;
+   in >> u >> v >> c >> l, u--, v--;
    es[i]= {u, v}, part[i]= l == 'B', w[i]= -c;
   }
   auto [best, I]= weighted_matroid_intersection(GraphicMatroid(n, es), PartitionMatroid(part, {k, n - 1 - k}), w, n - 1);
-  if((int)best.size() < n) cout << -1 << '\n';
-  else cout << -best[n - 1] << '\n';
+  if((int)best.size() < n) out << -1 << '\n';
+  else out << -best[n - 1] << '\n';
  }
  return 0;
 }

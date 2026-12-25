@@ -4,7 +4,11 @@
 #include <iostream>
 #include <vector>
 #include "neo/base/core/geo/Point.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 // 黄金分割探索。[l, r] で f を最小にする点の f の値を返す。
 template <class F> long double golden_min(const F& f, long double l, long double r, int iter= 100) {
  static constexpr long double c= 0.38196601125;
@@ -18,13 +22,11 @@ template <class F> long double golden_min(const F& f, long double l, long double
  return fx;
 }
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  using R= long double;
  int N, K;
- cin >> N >> K;
+ in >> N >> K;
  vector<Point<R>> ps(N);
- for(int i= 0; i < N; ++i) cin >> ps[i];
+ for(int i= 0; i < N; ++i) in >> ps[i];
  auto score= [&](const Point<R>& p) {
   vector<R> dis(N);
   for(int i= 0; i < N; ++i) dis[i]= dist(ps[i], p);
@@ -37,6 +39,6 @@ signed main() {
   auto g= [&](R y) { return score({x, y}); };
   return golden_min(g, -1000.0, 1000.0);
  };
- cout << fixed << setprecision(10) << golden_min(f, -1000.0, 1000.0) << '\n';
+ out.fixed(10), out <<golden_min(f, -1000.0, 1000.0) << '\n';
  return 0;
 }

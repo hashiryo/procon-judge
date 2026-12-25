@@ -5,19 +5,21 @@
 #include <tuple>
 #include <vector>
 #include "neo/base/core/geo/SegmentArrangement.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
- cout << fixed << setprecision(10);
+ out.fixed(10);
  using R= long double;
  static constexpr R INF= 1e18;
- for(int n; cin >> n && n;) {
+ for(int n; in >> n && n;) {
   vector<Segment<R>> ss(n);
-  for(int i= 0; i < n; ++i) cin >> ss[i].p >> ss[i].q;
+  for(int i= 0; i < n; ++i) in >> ss[i].p >> ss[i].q;
   SegmentArrangement sa(ss);
   Point<R> s, g;
-  cin >> s >> g;
+  in >> s >> g;
   int si= sa.vertex(s), gi= sa.vertex(g);
   int m= sa.vertex_size();
   R dis[m][m + 1];
@@ -42,8 +44,8 @@ signed main() {
     if(sgn(dis[u][v] - nd) > 0) dis[u][v]= nd, pq.emplace(-nd, u, v);
    }
   }
-  if(ans < 0) cout << "-1" << '\n';
-  else cout << radian_to_degree(ans) << '\n';
+  if(ans < 0) out << "-1" << '\n';
+  else out << radian_to_degree(ans) << '\n';
  }
  return 0;
 }

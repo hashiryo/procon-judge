@@ -7,18 +7,20 @@
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/base/core/nt/ArrayOnDivisors.hpp"
 #include "neo/base/engine/tree/Rerooting.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  using Mint= ZMod<998244353>;
  int n;
- cin >> n;
+ in >> n;
  vector<int> A(n);
  Mint sum= 0;
- for(int& a: A) cin >> a, sum+= a;
+ for(int& a: A) in >> a, sum+= a;
  vector<array<int, 2>> es(n - 1);
- for(auto& [a, b]: es) cin >> a >> b, --a, --b;
+ for(auto& [a, b]: es) in >> a >> b, --a, --b;
  using T= ArrayOnDivisors<int, pair<int, Mint>>;
  auto put_edge= [&](int v, int, const T& dat) {
   T ret(A[v]);
@@ -52,6 +54,6 @@ signed main() {
  for(const auto& dat: Rerooting<T>(n, es, put_edge, op, T(), put_vertex))
   for(auto&& [d, x]: dat) ans+= x.second * d;
  ans-= sum, ans/= 2;
- cout << ans << '\n';
+ out << ans << '\n';
  return 0;
 }

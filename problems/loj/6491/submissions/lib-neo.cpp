@@ -1,11 +1,13 @@
 #include <iostream>
 #include "neo/base/core/nt/DirichletSeries.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  uint64_t n, m;
- cin >> n >> m;
+ in >> n >> m;
  auto gsum= [&](uint64_t x) {
   uint64_t ret= 1;
   for(uint64_t e= n;; x*= x) {
@@ -15,6 +17,6 @@ signed main() {
   return ret;
  };
  DirichletSeries<uint64_t> g(m, gsum);
- cout << (get_phi<uint64_t>(m) * g).sum() << '\n';
+ out << (get_phi<uint64_t>(m) * g).sum() << '\n';
  return 0;
 }

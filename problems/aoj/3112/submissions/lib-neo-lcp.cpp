@@ -6,14 +6,16 @@
 #include <string>
 #include <vector>
 #include "neo/base/ds/string/SuffixLCP.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  string S, T;
- cin >> S >> T;
+ in >> S >> T;
  int k;
- cin >> k;
+ in >> k;
  int n= S.length();
  S+= "$" + T;
  SuffixLCP lcp(S);
@@ -38,6 +40,6 @@ signed main() {
   ++dp[i + k];
   if(i + len[i] + 1 <= n) --dp[i + len[i] + 1];
  }
- cout << (dp[n] ? "Yes" : "No") << '\n';
+ out << (dp[n] ? "Yes" : "No") << '\n';
  return 0;
 }

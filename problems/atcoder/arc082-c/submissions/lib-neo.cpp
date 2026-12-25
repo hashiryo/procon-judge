@@ -2,7 +2,11 @@
 #include <set>
 #include <vector>
 #include "neo/base/core/geo/Point.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 using i128= __int128;
 using u128= unsigned __int128;
 static u128 gcd128(u128 a, u128 b) {
@@ -17,14 +21,12 @@ struct Key {
  bool operator<(const Key& o) const { return a != o.a ? a < o.a : (b != o.b ? b < o.b : c < o.c); }
 };
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  using K= long long;
  constexpr long long MOD= 998244353;
  int N;
- cin >> N;
+ in >> N;
  vector<Point<K>> ps(N);
- for(auto& p: ps) cin >> p;
+ for(auto& p: ps) in >> p;
  vector<long long> pw(N + 1);
  pw[0]= 1;
  for(int i= 0; i < N; ++i) pw[i + 1]= pw[i] * 2 % MOD;
@@ -45,6 +47,6 @@ signed main() {
   }
  ans%= MOD;
  if(ans < 0) ans+= MOD;
- cout << ans << '\n';
+ out << ans << '\n';
  return 0;
 }

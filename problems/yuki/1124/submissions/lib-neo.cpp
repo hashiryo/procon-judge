@@ -4,15 +4,17 @@
 #include <vector>
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/base/engine/tree/Rerooting.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  using Mint= ZMod<1000000007>;
  int N;
- cin >> N;
+ in >> N;
  vector<array<int, 2>> es(N - 1);
- for(auto& [a, b]: es) cin >> a >> b, --a, --b;
+ for(auto& [a, b]: es) in >> a >> b, --a, --b;
  using Data= array<Mint, 2>;
  static constexpr Mint iv2= Mint(1) / Mint(2);
  auto put_edge= [&](int, int, const Data& d) { return Data{d[0] * iv2, d[1] * iv2}; };
@@ -21,6 +23,6 @@ signed main() {
  Mint ans= 0;
  for(auto [_, x]: Rerooting<Data>(N, es, put_edge, op, Data{0, 0}, put_vertex)) ans+= x;
  ans*= Mint(2).pow(N - 1);
- cout << ans << '\n';
+ out << ans << '\n';
  return 0;
 }

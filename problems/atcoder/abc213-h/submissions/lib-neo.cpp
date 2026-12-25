@@ -7,18 +7,20 @@
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/base/core/convolve/ntt.hpp"
 #include "neo/base/core/poly/relaxed.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  using Mint= ZMod<998244353>;
  int N, M, T;
- cin >> N >> M >> T;
+ in >> N >> M >> T;
  vector<int> a(M), b(M);
  vector<vector<Mint>> p(M, vector<Mint>(T));
  for(int i= 0; i < M; i++) {
-  cin >> a[i] >> b[i], a[i]--, b[i]--;
-  for(int j= 0; j < T; j++) cin >> p[i][j];
+  in >> a[i] >> b[i], a[i]--, b[i]--;
+  for(int j= 0; j < T; j++) in >> p[i][j];
  }
  // 道 i = (a, b) ごとに、a の側と b の側の半オンラインの畳み込みを持つ。
  vector<relaxed::SemiRelaxedConvolution<Mint>> from_a, from_b;
@@ -48,6 +50,6 @@ signed main() {
     last[e]= (e & 1) ? from_b[i].next(d[s][k]) : from_a[i].next(d[s][k]);
    }
  }
- cout << d[0][T] << '\n';
+ out << d[0][T] << '\n';
  return 0;
 }

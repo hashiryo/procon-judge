@@ -3,21 +3,24 @@
 #include <string>
 #include <vector>
 #include "neo/base/engine/query/Mo.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner scanner;
+Printer printer;
 // P が 2 でも 5 でもないとき、S[i..j] が P の倍数なのは接尾辞 S[i..N-1] と S[j+1..N-1] の
 // mod P が等しいとき。クエリ [fr, to] は接尾辞の値が等しい 2 つの位置の組を [fr-1, to] から
 // 数えることになり、これは Mo で「同じ値の個数」を保てば C(cnt, 2) の増減で出る。
 // P = 2, 5 のときは末尾の 1 桁だけで決まるので、桁ごとの累積和で直接数える。
 int main() {
- cin.tie(0), ios::sync_with_stdio(0);
  long long P;
  string S;
- cin >> P >> S;
+ scanner >> P >> S;
  int M;
- cin >> M;
+ scanner >> M;
  const int n= (int)S.size();
  vector<int> lo(M), hi(M);
- for(int i= 0; i < M; ++i) cin >> lo[i] >> hi[i];
+ for(int i= 0; i < M; ++i) scanner >> lo[i] >> hi[i];
  if(P == 2 || P == 5) {
   vector<int> cnt(n + 1, 0);
   vector<long long> sum(n + 1, 0);
@@ -28,7 +31,7 @@ int main() {
   }
   for(int i= 0; i < M; ++i) {
    const int l= lo[i], r= hi[i];
-   cout << (sum[r] - sum[l - 1]) - (long long)(l - 1) * (cnt[r] - cnt[l - 1]) << '\n';
+   printer << (sum[r] - sum[l - 1]) - (long long)(l - 1) * (cnt[r] - cnt[l - 1]) << '\n';
   }
   return 0;
  }
@@ -59,5 +62,5 @@ int main() {
  };
  auto out= [&](int qid) { ans[qid]= cur; };
  mo.run(add, erase, out);
- for(int i= 0; i < M; ++i) cout << ans[i] << '\n';
+ for(int i= 0; i < M; ++i) printer << ans[i] << '\n';
 }

@@ -5,21 +5,23 @@
 #include <cmath>
 #include "neo/base/core/util/fibonacci_search.hpp"
 #include "neo/base/core/algebra/Rational.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  int N, X, base= 0;
- cin >> N >> X;
+ in >> N >> X;
  vector<pair<int, int>> AB;
  for(int i= 0; i < N; ++i) {
   int A, B;
-  cin >> A >> B;
+  in >> A >> B;
   if(A == 1) X-= B, base+= B;
   else AB.emplace_back(A, B);
  }
  N= AB.size();
- if(N == 0) return cout << 1 << " " << base << '\n', 0;
+ if(N == 0) return out << 1 << " " << base << '\n', 0;
  auto comp= [&](const pair<int, int>& l, const pair<int, int>& r) { return (long long)l.second * (r.first - 1) < (long long)r.second * (l.first - 1); };
  vector<int> w[N];
  for(int i= 0; i < N; ++i) {
@@ -47,6 +49,6 @@ signed main() {
  auto g= [&](long long p) { return Rational<__int128, false>(f(p) - X, p); };
  auto [p, DD]= fibonacci_search<true>(g, 1, X);
  long long D= ceil(DD);
- cout << D << " " << f(p) - p * D + base << '\n';
+ out << D << " " << f(p) - p * D + base << '\n';
  return 0;
 }

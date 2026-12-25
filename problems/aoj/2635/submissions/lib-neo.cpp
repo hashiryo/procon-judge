@@ -1,14 +1,16 @@
 #include <iostream>
 #include <vector>
 #include "neo/base/core/geo/IncrementalConvexHull.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  int n;
- cin >> n;
+ in >> n;
  vector<Point<int>> ps(n);
- for(int i= 0; i < n; ++i) cin >> ps[i];
+ for(int i= 0; i < n; ++i) in >> ps[i];
  bool isok= true;
  {
   IncrementalConvexHull<int> ch;
@@ -18,6 +20,6 @@ signed main() {
   IncrementalConvexHull<int> ch;
   for(int i= n; i--;) isok&= ch.where(ps[i]) == -1, ch.insert(ps[i]);
  }
- cout << (isok ? "Possible" : "Impossible") << '\n';
+ out << (isok ? "Possible" : "Impossible") << '\n';
  return 0;
 }

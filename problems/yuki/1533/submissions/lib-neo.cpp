@@ -2,15 +2,17 @@
 #include <iostream>
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/base/core/poly/sparse_fps.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 int main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  using Mint= ZMod<998244353>;
  int N, M, K;
- cin >> N >> M >> K;
+ in >> N >> M >> K;
  if(M == 1 && K == 1) {
-  cout << 0 << '\n';
+  out << 0 << '\n';
   return 0;
  }
  if(M == K) M--;
@@ -23,6 +25,6 @@ int main() {
  f[M]-= s;
  F= sparse_fps::div(F, f, lim), F= sparse_fps::div(F, f, lim);
  for(int i= 1; i < lim; i++) F[i]+= F[i - 1];
- cout << F[lim - 1] << '\n';
+ out << F[lim - 1] << '\n';
  return 0;
 }

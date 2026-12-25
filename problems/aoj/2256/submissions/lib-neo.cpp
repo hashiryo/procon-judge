@@ -3,16 +3,18 @@
 #include <iostream>
 #include <vector>
 #include "neo/base/core/geo/Segment.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  using R= long double;
- cout << fixed << setprecision(12);
- for(int W, H, N; cin >> W >> H >> N && N;) {
+ out.fixed(12);
+ for(int W, H, N; in >> W >> H >> N && N;) {
   Segment<R> left({0, 0}, {0, R(H)}), right({R(W), 0}, {R(W), R(H)});
   vector<Point<R>> ps(2 * N);
-  for(int i= 0; i < 2 * N; ++i) cin >> ps[i];
+  for(int i= 0; i < 2 * N; ++i) in >> ps[i];
   auto check= [&](const Line<R>& l) {
    int on= 0, dif= 0;
    for(auto& p: ps) {
@@ -53,7 +55,7 @@ signed main() {
   R ans= 0;
   for(int i= xs.size(); --i;) ans+= (xs[i] - xs[i - 1]) * f((xs[i] + xs[i - 1]) / 2);
   ans/= H * H;
-  cout << ans << '\n';
+  out << ans << '\n';
  }
  return 0;
 }

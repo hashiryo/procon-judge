@@ -8,15 +8,17 @@
 #include <iostream>
 #include <vector>
 #include "neo/algo/optimize/line/MonotoneCHT.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 using i64= long long;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  int N, K;
- cin >> N >> K;
+ in >> N >> K;
  vector<i64> A(N);
- for(auto& x: A) cin >> x;
+ for(auto& x: A) in >> x;
  sort(A.begin(), A.end());
  const int Kp= min(K, N);
  const i64 BASE= N + 1;
@@ -39,6 +41,6 @@ signed main() {
   if(N - (enc % BASE) >= Kp) lo= mid;
   else hi= mid;
  }
- cout << solve(lo) / BASE - lo * Kp << '\n';
+ out << solve(lo) / BASE - lo * Kp << '\n';
  return 0;
 }

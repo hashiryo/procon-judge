@@ -1,14 +1,16 @@
 #include <iostream>
 #include "neo/base/core/util/fibonacci_search.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int T;
- cin >> T;
+ in >> T;
  for(; T--;) {
   int A, B, C, X, Y, Z, W;
-  cin >> A >> B >> C >> X >> Y >> Z >> W;
+  in >> A >> B >> C >> X >> Y >> Z >> W;
   long long ans= 0;
   for(int a= min(A, B) + 1; a--;) {
    auto f= [&](int b) {
@@ -18,7 +20,7 @@ signed main() {
    auto [x, fx]= fibonacci_search<true>(f, 0, min(B - a, C));
    ans= max(ans, fx);
   }
-  cout << ans << '\n';
+  out << ans << '\n';
  }
  return 0;
 }

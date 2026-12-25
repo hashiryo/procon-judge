@@ -5,21 +5,23 @@
 #include <iostream>
 #include <vector>
 #include "neo/algo/optimize/burn_bury/BinaryOptimization.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int h, w;
- cin >> h >> w;
+ in >> h >> w;
  vector<vector<long long>> a(h, vector<long long>(w));
  vector<long long> rs(h), cs(w);
  for(int r= 0; r < h; ++r)
-  for(int c= 0; c < w; ++c) cin >> a[r][c], rs[r]+= a[r][c], cs[c]+= a[r][c];
+  for(int c= 0; c < w; ++c) in >> a[r][c], rs[r]+= a[r][c], cs[c]+= a[r][c];
  const long long INF= 1e18;
  BinaryOptimization<long long> bo(h + w);
  for(int r= 0; r < h; ++r) bo.add(r, 0, -rs[r]);
  for(int c= 0; c < w; ++c) bo.add(h + c, 0, -cs[c]);
  for(int r= 0; r < h; ++r)
   for(int c= 0; c < w; ++c) bo.add(r, h + c, 0, 0, 0, a[r][c] >= 0 ? a[r][c] : INF);
- cout << -*bo.solve() << '\n';
+ out << -*bo.solve() << '\n';
 }

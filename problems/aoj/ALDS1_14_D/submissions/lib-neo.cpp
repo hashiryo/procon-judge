@@ -5,18 +5,20 @@
 #include <string>
 #include <vector>
 #include "neo/base/ds/string/suffix_array.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  string t;
- cin >> t;
+ in >> t;
  vector<int> sa= suffix_array(t);
  int Q;
- cin >> Q;
+ in >> Q;
  while(Q--) {
   string p;
-  cin >> p;
+  in >> p;
   int n= t.length(), m= p.length();
   int l= 0, r= 0;
   if(n >= m) {
@@ -25,8 +27,8 @@ signed main() {
    auto L= partition_point(sa.begin(), sa.end(), f1), R= partition_point(L, sa.end(), f2);
    l= L - sa.begin(), r= R - sa.begin();
   }
-  cout << (r > l) << '\n';
+  out << (r > l) << '\n';
  }
- cout << flush;
+ out ;
  return 0;
 }

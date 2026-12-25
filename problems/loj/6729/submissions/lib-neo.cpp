@@ -5,16 +5,18 @@
 #include <vector>
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/algo/count/graph/graph.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 using Z= ZMod<998244353>;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  int n, m;
- cin >> n >> m;
+ in >> n >> m;
  sps::Edges es;
- for(int i= 0, u, v; i < m; ++i) cin >> u >> v, es.push_back({u - 1, v - 1});
- if(n == 1) cout << 1 << '\n';
- else cout << sps::biconnected_graph<Z>(n, es).back() << '\n';
+ for(int i= 0, u, v; i < m; ++i) in >> u >> v, es.push_back({u - 1, v - 1});
+ if(n == 1) out << 1 << '\n';
+ else out << sps::biconnected_graph<Z>(n, es).back() << '\n';
  return 0;
 }

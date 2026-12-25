@@ -5,14 +5,16 @@
 #include "neo/algo/optimize/matching/weighted_matching.hpp"
 #include "neo/base/core/nt/is_prime.hpp"
 #include "neo/base/core/graph/EdgeList.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N;
- cin >> N;
+ in >> N;
  vector<int> x(N);
- for(int i= 0; i < N; ++i) cin >> x[i];
+ for(int i= 0; i < N; ++i) in >> x[i];
  vector<int> vs= {x[0]};
  for(int i= 1; i < N; ++i)
   if(x[i] - x[i - 1] > 1) vs.push_back(x[i - 1] + 1), vs.push_back(x[i]);
@@ -25,6 +27,6 @@ signed main() {
    const int k= vs[j] - vs[i];
    es.add_edge(i, j), w.push_back(k & 1 ? is_prime(k) ? 1 : 3 : 2);
   }
- cout << min_weight_perfect_matching(m, es.es, w)->weight << '\n';
+ out << min_weight_perfect_matching(m, es.es, w)->weight << '\n';
  return 0;
 }

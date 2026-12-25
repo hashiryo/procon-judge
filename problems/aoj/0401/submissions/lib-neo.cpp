@@ -1,10 +1,12 @@
 #include <iostream>
 #include <vector>
 #include "neo/algo/compute/game/ImpartialGame.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  using Game= pair<int, int>;
  auto f= [&](const Game& g) {
   vector<Game> ret;
@@ -15,12 +17,12 @@ signed main() {
  };
  ImpartialGame<Game, decltype(f)> ig(f);
  int sum= 0, N;
- cin >> N;
+ in >> N;
  while(N--) {
   int w, b;
-  cin >> w >> b;
+  in >> w >> b;
   sum^= ig.eval(Game(w, b));
  }
- cout << !sum << '\n';
+ out << !sum << '\n';
  return 0;
 }

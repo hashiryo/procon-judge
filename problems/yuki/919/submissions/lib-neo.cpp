@@ -1,14 +1,16 @@
 #include <iostream>
 #include <vector>
 #include "neo/base/ds/range/WaveletMatrix.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N;
- cin >> N;
+ in >> N;
  vector<int> A(N);
- for(int i= 0; i < N; i++) cin >> A[i];
+ for(int i= 0; i < N; i++) in >> A[i];
  WaveletMatrix wm(A);
  long long ans= 0;
  for(int K= 1; K <= N; K++) {
@@ -23,6 +25,6 @@ signed main() {
   }
   for(int i= 0; i <= M; i++) ans= max(ans, (L[i] + R[M - i]) * K);
  }
- cout << ans << "\n";
+ out << ans << "\n";
  return 0;
 }

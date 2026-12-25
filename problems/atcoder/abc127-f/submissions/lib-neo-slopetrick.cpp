@@ -1,23 +1,25 @@
 #include <iostream>
 #include "neo/algo/optimize/slope/SlopeTrick.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int Q;
- cin >> Q;
+ in >> Q;
  SlopeTrick<int> f;
  while(Q--) {
   int op;
-  cin >> op;
+  in >> op;
   if(op == 1) {
    int a, b;
-   cin >> a >> b;
+   in >> a >> b;
    f.add_abs(1, a);
    f.add_const(b);
   } else {
    auto [l, r]= f.argmin();
-   cout << l << " " << f.min().value() << '\n';
+   out << l << " " << f.min().value() << '\n';
   }
  }
  return 0;

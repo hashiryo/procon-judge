@@ -2,14 +2,16 @@
 #include <iostream>
 #include <vector>
 #include "neo/base/ds/tree/FunctionalGraph.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N, K;
- cin >> N >> K;
+ in >> N >> K;
  vector<long long> A(N);
- for(int i= 0; i < N; ++i) cin >> A[i];
+ for(int i= 0; i < N; ++i) in >> A[i];
  vector<long long> sum(N + N + 1);
  sum[0]= 0;
  for(int i= 0; i < N + N; ++i) sum[i + 1]= sum[i] + A[i % N];
@@ -26,6 +28,6 @@ signed main() {
   for(int i= 0; i < N; ++i) isok|= (g.jump(i, K) <= i + N);
   (isok ? ok : ng)= x;
  }
- cout << ok << '\n';
+ out << ok << '\n';
  return 0;
 }

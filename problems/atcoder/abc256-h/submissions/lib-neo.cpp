@@ -3,7 +3,11 @@
 #include <algorithm>
 #include <iostream>
 #include "neo/base/ds/range/SegmentTree.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 struct Mono {
  struct T {
   long long sum, max;
@@ -24,22 +28,20 @@ struct Mono {
  }
 };
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  int N, Q;
- cin >> N >> Q;
+ in >> N >> Q;
  SegmentTree<Mono> seg(N, [](int) {
   long long a;
-  cin >> a;
+  in >> a;
   return Mono::T{a, a};
  });
  while(Q--) {
   int q, L, R;
-  cin >> q >> L >> R, L--;
-  if(q == 3) cout << seg.prod(L, R).sum << '\n';
+  in >> q >> L >> R, L--;
+  if(q == 3) out << seg.prod(L, R).sum << '\n';
   else {
    long long x;
-   cin >> x;
+   in >> x;
    if(q == 1) seg.apply(L, R, {0, x});
    if(q == 2) seg.apply(L, R, {x, 0});
   }

@@ -2,14 +2,16 @@
 #include <vector>
 #include <algorithm>
 #include "neo/base/ds/tree/CartesianTree.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N;
- cin >> N;
+ in >> N;
  vector<int> p(N);
- for(int i= 0; i < N; ++i) cin >> p[i];
+ for(int i= 0; i < N; ++i) in >> p[i];
  long long ans= 0;
  for(int _= 2; _--;) {
   reverse(p.begin(), p.end());
@@ -23,6 +25,6 @@ signed main() {
    st.push_back(array{i, p[i]});
   }
  }
- cout << ans << '\n';
+ out << ans << '\n';
  return 0;
 }

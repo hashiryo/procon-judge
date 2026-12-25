@@ -5,10 +5,12 @@
 #include <array>
 #include <algorithm>
 #include "neo/algo/count/automata/DFA.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  vector alp= {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
  using state_t= array<int, 2>;
  auto tr_kado= [&](state_t s, int c) -> state_t {
@@ -28,10 +30,10 @@ signed main() {
  auto dfa1= dfa_kado & dfa_0;
  auto cnt= dfa1.count_all<int64_t>(15);
  int T;
- cin >> T;
+ in >> T;
  while(T--) {
   int64_t K;
-  cin >> K;
+  in >> K;
   int64_t l= 101, h= 37294859064823;
   while(h - l > 1) {
    int64_t X= (h + l) / 2;
@@ -43,7 +45,7 @@ signed main() {
    if(sum < K) l= X;
    else h= X;
   }
-  cout << h << '\n';
+  out << h << '\n';
  }
  return 0;
 }

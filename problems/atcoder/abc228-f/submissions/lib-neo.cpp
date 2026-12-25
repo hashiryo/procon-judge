@@ -3,21 +3,23 @@
 #include <array>
 #include <algorithm>
 #include "neo/base/ds/2d/SegTree2D.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 struct RMQ {
  using T= long long;
  static T ti() { return 0; }
  static T op(T l, T r) { return max(l, r); }
 };
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int H, W, h1, w1, h2, w2;
- cin >> H >> W >> h1 >> w1 >> h2 >> w2;
+ in >> H >> W >> h1 >> w1 >> h2 >> w2;
  h2= min(h2, h1), w2= min(w2, w1);
  vector A(H + 1, vector<long long>(W + 1));
  for(int i= 1; i <= H; ++i)
-  for(int j= 1; j <= W; ++j) cin >> A[i][j];
+  for(int j= 1; j <= W; ++j) in >> A[i][j];
  for(int i= 0; i <= H; ++i)
   for(int j= 0; j < W; ++j) A[i][j + 1]+= A[i][j];
  for(int j= 0; j <= W; ++j)
@@ -32,6 +34,6 @@ signed main() {
  long long ans= 0;
  for(int i= 0; i + h1 <= H; ++i)
   for(int j= 0; j + w1 <= W; ++j) ans= max(ans, sum(i, i + h1, j, j + w1) - seg.prod(i, j, i + h1 - h2 + 1, j + w1 - w2 + 1));
- cout << ans << '\n';
+ out << ans << '\n';
  return 0;
 }

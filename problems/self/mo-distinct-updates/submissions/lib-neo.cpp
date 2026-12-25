@@ -6,19 +6,22 @@
 #include <iostream>
 #include <vector>
 #include "neo/base/engine/query/MoWithUpdates.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner scanner;
+Printer printer;
 
 signed main() {
- cin.tie(0), ios::sync_with_stdio(0);
  int n, q;
- cin >> n >> q;
+ scanner >> n >> q;
  vector<int> a(n), vals;
  vals.reserve(n + q);
- for(int i= 0; i < n; ++i) cin >> a[i], vals.push_back(a[i]);
+ for(int i= 0; i < n; ++i) scanner >> a[i], vals.push_back(a[i]);
  struct Op { int type, x, y; };
  vector<Op> ops(q);
  for(int i= 0; i < q; ++i) {
-  cin >> ops[i].type >> ops[i].x >> ops[i].y;
+  scanner >> ops[i].type >> ops[i].x >> ops[i].y;
   if(ops[i].type == 0) vals.push_back(ops[i].y);
  }
  sort(vals.begin(), vals.end());
@@ -70,5 +73,5 @@ signed main() {
  };
  auto out= [&](int id) { ans[id]= distinct; };
  mo.run(add, add, erase, erase, apply, undo, out);
- for(int i= 0; i < (int)ans.size(); ++i) cout << ans[i] << '\n';
+ for(int i= 0; i < (int)ans.size(); ++i) printer << ans[i] << '\n';
 }

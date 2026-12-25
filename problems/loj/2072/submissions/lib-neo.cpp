@@ -8,16 +8,18 @@
 #include "mylib/misc/Pointwise.hpp"
 #include "mylib/misc/rng.hpp"
 #include "neo/base/engine/tree/Rerooting.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N;
- cin >> N;
+ in >> N;
  vector<array<int, 2>> A(N - 1), B(N);
  vector<vector<int>> adj(N + 1);
- for(auto& [a, b]: A) cin >> a >> b, --a, --b;
- for(auto& [a, b]: B) cin >> a >> b, --a, --b, adj[a].push_back(b), adj[b].push_back(a);
+ for(auto& [a, b]: A) in >> a >> b, --a, --b;
+ for(auto& [a, b]: B) in >> a >> b, --a, --b, adj[a].push_back(b), adj[b].push_back(a);
  using Mint= ModInt<(1ll << 61) - 1>;
  using K= Pointwise<Mint, Mint>;
  vector<K> hash(N + 1);
@@ -36,6 +38,6 @@ signed main() {
     ans= i + 1;
     break;
    }
- cout << ans << '\n';
+ out << ans << '\n';
  return 0;
 }

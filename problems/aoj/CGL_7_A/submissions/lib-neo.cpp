@@ -1,11 +1,13 @@
 #include <iostream>
 #include "neo/base/core/geo/Circle.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  Circle<long double> c, d;
- cin >> c.o >> c.r >> d.o >> d.r;
- cout << common_tangent(c, d).size() << '\n';
+ in >> c.o >> c.r >> d.o >> d.r;
+ out << common_tangent(c, d).size() << '\n';
  return 0;
 }

@@ -1,15 +1,17 @@
 #include <iostream>
 #include "neo/algo/optimize/slope/PiecewiseLinearConvex.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  int N;
- cin >> N;
+ in >> N;
  vector<int> C(N);
- cin >> C[0];
+ in >> C[0];
  vector<vector<int>> tree(N);
- for(int i= 1, P; i < N; i++) cin >> P >> C[i], tree[--P].push_back(i);
+ for(int i= 1, P; i < N; i++) in >> P >> C[i], tree[--P].push_back(i);
  using PLC= PiecewiseLinearConvex<int>;
  auto dfs= [&](auto&& dfs, int v) -> PLC {
   PLC f;
@@ -21,6 +23,6 @@ signed main() {
   }
   return f;
  };
- cout << dfs(dfs, 0).min().value() << '\n';
+ out << dfs(dfs, 0).min().value() << '\n';
  return 0;
 }

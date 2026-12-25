@@ -7,21 +7,23 @@
 #include "neo/base/core/convolve/ntt.hpp"
 #include "neo/base/core/poly/fps.hpp"
 #include "neo/base/core/poly/poly_product.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  using Mint= ZMod<998244353>;
  int N, M;
- cin >> N >> M;
+ in >> N >> M;
  vector<vector<Mint>> fs(N);
  for(int i= 0; i < N; i++) {
   Mint A;
-  cin >> A;
+  in >> A;
   fs[i]= {Mint(1), -A};
  }
  auto f= poly_product(fs, M + 1);
  auto ans= fps::log(f, M + 1);
- for(int i= 1; i <= M; i++) cout << -ans[i] * i << " \n"[i == M];
+ for(int i= 1; i <= M; i++) out << -ans[i] * i << " \n"[i == M];
  return 0;
 }

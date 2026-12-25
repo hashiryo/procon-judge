@@ -3,14 +3,16 @@
 #include <string>
 #include <vector>
 #include "neo/base/ds/string/SuffixTree.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N, Q;
- cin >> N >> Q;
+ in >> N >> Q;
  string S;
- cin >> S;
+ in >> S;
  SuffixTree st(S);
  int n= st.size();
  vector<long long> sum(n);
@@ -20,11 +22,11 @@ signed main() {
  }
  while(Q--) {
   int L, R;
-  cin >> L >> R, --L;
+  in >> L >> R, --L;
   int len= R - L;
   int v= st.substr(L, len);
   auto [l, r, h, hh]= st[v];
-  cout << sum[v] + (long long)(r - l) * (len - h - 1) << '\n';
+  out << sum[v] + (long long)(r - l) * (len - h - 1) << '\n';
  }
  return 0;
 }

@@ -5,13 +5,15 @@
 #include <string>
 #include <algorithm>
 #include "neo/algo/count/automata/DFA.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  string N;
  int K;
- cin >> N >> K;
+ in >> N >> K;
  int n= N.length();
  std::vector<int> alp= {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
  auto tr_k= [&](int s, int q) -> int {
@@ -25,6 +27,6 @@ signed main() {
  int64_t ans= 0, pw= 1;
  for(int i= 1; i < n; ++i, pw*= 10) ans+= cnt[i] - pw;
  ans+= (leq_digits(N) & dfa_k).count<int64_t>(n) - pw;
- cout << ans << '\n';
+ out << ans << '\n';
  return 0;
 }

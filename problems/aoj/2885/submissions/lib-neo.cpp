@@ -3,20 +3,22 @@
 #include <iostream>
 #include <vector>
 #include "neo/base/ds/set/PotentializedUnionFind.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
- for(int N, M; cin >> N >> M && N;) {
+ for(int N, M; in >> N >> M && N;) {
   PotentializedUnionFind<bool> uf(N);
   bool isok= true;
   for(int i= 0; i < M; ++i) {
    int u, v;
-   cin >> u >> v;
+   in >> u >> v;
    isok&= uf.unite(--u, --v, 1) != 2;
   }
   if(!isok) {
-   cout << 0 << '\n';
+   out << 0 << '\n';
    continue;
   }
   vector<int> cnt(N);
@@ -30,8 +32,8 @@ signed main() {
   vector<int> ans;
   for(int i= 0; i <= N; i+= 2)
    if(dp[i]) ans.push_back(i / 2);
-  cout << ans.size() << '\n';
-  for(int a: ans) cout << a << '\n';
+  out << ans.size() << '\n';
+  for(int a: ans) out << a << '\n';
  }
  return 0;
 }

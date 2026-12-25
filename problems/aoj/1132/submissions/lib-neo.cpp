@@ -2,15 +2,17 @@
 #include <iostream>
 #include <vector>
 #include "neo/base/core/geo/Circle.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  using R= long double;
  int N;
- while(cin >> N && N) {
+ while(in >> N && N) {
   vector<Point<R>> ps(N);
-  for(auto& p: ps) cin >> p;
+  for(auto& p: ps) in >> p;
   int ans= 1;
   for(int i= N; i--;)
    for(int j= i; j--;)
@@ -20,7 +22,7 @@ signed main() {
      for(const auto& p: ps) cnt+= c.where(p) != -1;
      ans= max(ans, cnt);
     }
-  cout << ans << '\n';
+  out << ans << '\n';
  }
  return 0;
 }

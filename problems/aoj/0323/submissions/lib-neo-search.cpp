@@ -2,16 +2,18 @@
 #include <iomanip>
 #include <cmath>
 #include "neo/base/core/util/golden_search.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  using R= long double;
- cout << fixed << setprecision(10);
+ out.fixed(10);
  int N;
- cin >> N;
+ in >> N;
  int x[N], r[N];
- for(int i= 0; i < N; ++i) cin >> x[i] >> r[i];
+ for(int i= 0; i < N; ++i) in >> x[i] >> r[i];
  auto f= [&](R t) {
   R ret= 1e14;
   for(int i= 0; i < N; ++i) ret= min(ret, R(r[i]) * r[i] - R(t - x[i]) * (t - x[i]));
@@ -19,6 +21,6 @@ signed main() {
  };
  int left= -1e7, right= 1e7;
  for(int i= 0; i < N; ++i) left= max(left, x[i] - r[i]), right= min(right, x[i] + r[i]);
- cout << golden_search<true>(f, left, right).second << '\n';
+ out << golden_search<true>(f, left, right).second << '\n';
  return 0;
 }

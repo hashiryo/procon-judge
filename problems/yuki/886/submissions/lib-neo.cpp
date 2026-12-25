@@ -3,19 +3,21 @@
 #include <vector>
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/base/core/nt/divisor_transform.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  using Mint= ZMod<int(1e9) + 7>;
  int H, W;
- cin >> H >> W;
+ in >> H >> W;
  if(H < W) swap(H, W);
  vector<Mint> h(H + 1), w(H + 1);
  for(int i= 1; i < H; i++) h[i]= H - i;
  for(int i= 1; i < W; i++) w[i]= W - i;
  auto a= gcd_convolve(h, w);
  Mint HH(H), WW(W);
- cout << a[1] * 2 + WW * (HH - 1) + HH * (WW - 1) << '\n';
+ out << a[1] * 2 + WW * (HH - 1) + HH * (WW - 1) << '\n';
  return 0;
 }

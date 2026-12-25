@@ -5,16 +5,18 @@
 #include <vector>
 #include "neo/base/core/graph/adjacency.hpp"
 #include "neo/base/engine/tree/Rerooting.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  int N, M;
- cin >> N >> M;
+ in >> N >> M;
  vector<int> A(M);
- for(auto& a: A) cin >> a, --a;
+ for(auto& a: A) in >> a, --a;
  vector<array<int, 2>> es(N - 1);
- for(auto& e: es) cin >> e[0] >> e[1], --e[0], --e[1];
+ for(auto& e: es) in >> e[0] >> e[1], --e[0], --e[1];
 
  // 状態 (今いる頂点, 直前にいた頂点) の Grundy 値は、寄与を値の bit の OR でまとめて mex を取れば求まる。
  using U= bitset<1024>;
@@ -43,10 +45,10 @@ signed main() {
   tried[u]= 1;
   for(int w: adjv[u])
    if((S ^ rr[u] ^ rr(u, w)) == 0) {
-    cout << (k + 1) << ' ' << (w + 1) << '\n';
+    out << (k + 1) << ' ' << (w + 1) << '\n';
     return 0;
    }
  }
- cout << -1 << ' ' << -1 << '\n';
+ out << -1 << ' ' << -1 << '\n';
  return 0;
 }

@@ -2,15 +2,17 @@
 #include <iostream>
 #include <vector>
 #include "neo/base/core/geo/intersection_area.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  Circle<long double> c;
  int n;
- cin >> n >> c.r;
+ in >> n >> c.r;
  vector<Point<long double>> ps(n);
- for(auto& p: ps) cin >> p;
- cout << fixed << setprecision(12) << intersection_area(c, Polygon<long double>(ps)) << '\n';
+ for(auto& p: ps) in >> p;
+ out.fixed(12), out <<intersection_area(c, Polygon<long double>(ps)) << '\n';
  return 0;
 }

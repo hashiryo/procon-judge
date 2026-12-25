@@ -6,14 +6,16 @@
 #include <string>
 #include <vector>
 #include "neo/algo/optimize/flow/MaxFlowLowerBound.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int h, w;
- cin >> h >> w;
+ in >> h >> w;
  vector<string> c(h);
- for(auto& row: c) cin >> row;
+ for(auto& row: c) in >> row;
  const int s= h * w, t= s + 1;
  MaxFlowLowerBound<long long> g(h * w + 2);
  for(int i= 0; i < h; ++i)
@@ -30,5 +32,5 @@ signed main() {
    if(j > 0 && c[i][j - 1] != '1') g.add_edge(v, v - 1, 0, 1);
    if(j + 1 < w && c[i][j + 1] != '1') g.add_edge(v, v + 1, 0, 1);
   }
- cout << (g.max_flow(s, t) ? "Yes" : "No") << '\n';
+ out << (g.max_flow(s, t) ? "Yes" : "No") << '\n';
 }

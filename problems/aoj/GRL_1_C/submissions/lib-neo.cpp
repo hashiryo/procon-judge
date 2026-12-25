@@ -3,30 +3,32 @@
 #include <iostream>
 #include "neo/base/core/algebra/semiring.hpp"
 #include "neo/base/core/linalg/matrix_closure.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  using S= MinPlus<long long>;
  int V, E;
- cin >> V >> E;
+ in >> V >> E;
  Matrix<S> a(V, V);
  for(int i= 0; i < V; ++i)
   for(int j= 0; j < V; ++j) a[i][j]= i == j ? 0 : S::INF;
  for(int i= 0; i < E; ++i) {
   int s, t;
   long long d;
-  cin >> s >> t >> d;
+  in >> s >> t >> d;
   a[s][t]= min(a[s][t], d);
  }
  const Matrix<S> c= closure_with_cycle(a);
  for(int i= 0; i < V; ++i)
-  if(c[i][i] < 0) return cout << "NEGATIVE CYCLE" << '\n', 0;
+  if(c[i][i] < 0) return out << "NEGATIVE CYCLE" << '\n', 0;
  for(int i= 0; i < V; ++i)
   for(int j= 0; j < V; ++j) {
-   if(c[i][j] >= S::INF) cout << "INF";
-   else cout << c[i][j];
-   cout << (j + 1 < V ? ' ' : '\n');
+   if(c[i][j] >= S::INF) out << "INF";
+   else out << c[i][j];
+   out << (j + 1 < V ? ' ' : '\n');
   }
  return 0;
 }

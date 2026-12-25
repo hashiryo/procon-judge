@@ -1,14 +1,16 @@
 #include <iostream>
 #include <vector>
 #include "neo/base/core/util/fibonacci_search.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N;
- cin >> N;
+ in >> N;
  string S;
- cin >> S;
+ in >> S;
  vector<int> p;
  for(int i= 0; i < N; ++i)
   if(S[i] == '?') p.push_back(i);
@@ -23,6 +25,6 @@ signed main() {
   return ret;
  };
  auto [x, fx]= fibonacci_search<true>(f, 0, p.size());
- cout << fx << '\n';
+ out << fx << '\n';
  return 0;
 }

@@ -7,22 +7,24 @@
 #include "neo/base/core/convolve/crt.hpp"
 #include "neo/base/core/convolve/ntt.hpp"
 #include "neo/base/core/poly/fps.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int K;
- cin >> K;
+ in >> K;
  int N;
- cin >> N;
+ in >> N;
  using Mint= ZMod<1000000007>;
  vector<int> xs(N);
  int mx= 0;
- for(int i= 0; i < N; i++) cin >> xs[i], mx= max(mx, xs[i]);
+ for(int i= 0; i < N; i++) in >> xs[i], mx= max(mx, xs[i]);
  vector<Mint> f(max(K, mx) + 1, Mint());
  for(int x: xs) f[x]= -1;
  f[0]= 1;
  auto ans= fps::inv(f, K + 1);
- cout << ans[K] << '\n';
+ out << ans[K] << '\n';
  return 0;
 }

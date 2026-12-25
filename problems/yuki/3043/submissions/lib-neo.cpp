@@ -5,15 +5,19 @@
 #include <utility>
 #include "neo/algo/count/automata/DFA.hpp"
 #include "neo/base/core/algebra/ZMod.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
  using Z= ZMod<998244353>;
  int N;
- cin >> N;
+ in >> N;
  DFA<char> d({'(', ')'}, 0, [&](int s, char c) { return c == '(' ? (s + 1 > N / 2 ? -1 : s + 1) : s - 1; }, [](int s) { return s == 0; }, -1);
  using V= pair<Z, Z>;
  auto op= [](const V& a, const V& b) { return V{a.first + b.first, a.second + b.second}; };
  auto f= [](const V& v, char c, int, const DFA<char>::Step& t) { return c == ')' ? V{v.first, v.second + v.first * Z(t.to.get<int>())} : v; };
- cout << d.dp(N, op, V{0, 0}, f, V{1, 0}).second << '\n';
+ out << d.dp(N, op, V{0, 0}, f, V{1, 0}).second << '\n';
  return 0;
 }

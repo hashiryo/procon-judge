@@ -5,15 +5,17 @@
 #include <array>
 #include "neo/algo/count/automata/DFA.hpp"
 #include "neo/base/core/algebra/ZMod.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  using Mint= ZMod<10000>;
  string A, B;
- cin >> A >> B;
+ in >> A >> B;
  int M;
- cin >> M;
+ in >> M;
  int n= B.length();
  A= string(n - A.length(), '0') + A;
  vector alp= {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
@@ -39,6 +41,6 @@ signed main() {
  };
  DFA dfa_zz(alp, state_t{-2, -2}, tr_zz, [&](state_t) { return true; }, state_t{-1, -1});
  auto dfa= geq_digits(A) & leq_digits(B) & dfa_m & dfa_zz;
- cout << dfa.count<Mint>(n) << '\n';
+ out << dfa.count<Mint>(n) << '\n';
  return 0;
 }

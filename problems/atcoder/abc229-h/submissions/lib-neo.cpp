@@ -2,12 +2,14 @@
 #include <vector>
 #include <string>
 #include "neo/algo/compute/game/PartisanGame.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N;
- cin >> N;
+ in >> N;
  using Game= vector<int>;
  auto f= [&](const Game& g) {
   vector<Game> gs[2];
@@ -19,13 +21,13 @@ signed main() {
  };
  PartisanGame<Game, decltype(f)> pg(f);
  string S[N];
- for(int i= 0; i < N; i++) cin >> S[i];
+ for(int i= 0; i < N; i++) in >> S[i];
  DyadicRational sum(0);
  for(int j= 0; j < N; j++) {
   Game g(N);
   for(int i= 0; i < N; i++) g[i]= S[i][j] == '.' ? 2 : (S[i][j] == 'B');
   sum+= pg.eval(g);
  }
- cout << (sum > 0 ? "Takahashi" : "Snuke") << '\n';
+ out << (sum > 0 ? "Takahashi" : "Snuke") << '\n';
  return 0;
 }

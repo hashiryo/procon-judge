@@ -6,14 +6,16 @@
 #include "neo/base/ds/range/WaveletMatrix.hpp"
 #include "neo/base/ds/tree/HeavyLightDecomposition.hpp"
 #include "neo/base/engine/tree/Rerooting.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N;
- cin >> N;
+ in >> N;
  vector<array<int, 2>> es(N - 1);
- for(auto& [a, b]: es) cin >> a >> b, --a, --b;
+ for(auto& [a, b]: es) in >> a >> b, --a, --b;
  HeavyLightDecomposition hld(N, es, 0);
  vector<int> a(N);
  for(int v= N; v--;) a[hld.to_seq(v)]= v;
@@ -31,6 +33,6 @@ signed main() {
  auto op= [&](long long l, long long r) { return l + r; };
  auto put_vertex= [&](int, long long d) { return d; };
  Rerooting<long long> dp(N, es, put_edge, op, 0ll, put_vertex);
- for(int i= 0; i < N; ++i) cout << dp[i] + i << " \n"[i == N - 1];
+ for(int i= 0; i < N; ++i) out << dp[i] + i << " \n"[i == N - 1];
  return 0;
 }

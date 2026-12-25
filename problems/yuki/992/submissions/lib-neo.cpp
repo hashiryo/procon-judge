@@ -5,15 +5,17 @@
 #include <vector>
 #include "neo/algo/optimize/sequence/longest_increasing_subsequence.hpp"
 #include "neo/base/core/algebra/ZMod.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  using Mint= ZMod<1000000007>;
  int N;
- cin >> N;
+ in >> N;
  vector<int> A(N);
- for(int i= 0; i < N; ++i) cin >> A[i];
+ for(int i= 0; i < N; ++i) in >> A[i];
  auto [_, cand]= longest_increasing_subsequence(A);
  int k= cand.size();
  vector<Mint> dp(cand[0].size(), 1);
@@ -30,6 +32,6 @@ signed main() {
  }
  Mint ans= 0;
  for(auto x: dp) ans+= x;
- cout << ans << '\n';
+ out << ans << '\n';
  return 0;
 }

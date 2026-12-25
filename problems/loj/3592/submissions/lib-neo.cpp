@@ -3,7 +3,11 @@
 #include <iostream>
 #include <vector>
 #include "neo/base/engine/query/Mo.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner scanner;
+Printer printer;
 // クエリの区間を重ならず連続した値のブロックに分けるのが最適で、ブロックの長さを昇順に
 // c1 <= ... <= cK とすると、c1, c3, c5, ... と c..., c6, c4, c2 の順 (山の形) が最適。
 // このとき総多様性は、各ブロックの前後の長さ P, len-P-c について
@@ -65,11 +69,10 @@ long long block_contrib(long long P, long long v, long long m, long long len) {
 }
 }  // namespace
 int main() {
- cin.tie(0), ios::sync_with_stdio(0);
  int N, Q;
- cin >> N >> Q;
+ scanner >> N >> Q;
  vector<int> a(N);
- for(auto& x: a) cin >> x;
+ for(auto& x: a) scanner >> x;
  int mu= 0;
  {
   vector<int> v(a);
@@ -81,7 +84,7 @@ int main() {
  Mo mo;
  for(int i= 0; i < Q; ++i) {
   int l, r;
-  cin >> l >> r, --l;
+  scanner >> l >> r, --l;
   mo.query(l, r);
  }
  vector<int> cnt(mu, 0), comp(N + 1, 0);
@@ -143,5 +146,5 @@ int main() {
   ans[id]= ((long long)K * len * (len + 1) - (long long)len * (K - 1) - F) / 2;
  };
  mo.run(add, erase, out);
- for(int i= 0; i < Q; ++i) cout << ans[i] << '\n';
+ for(int i= 0; i < Q; ++i) printer << ans[i] << '\n';
 }

@@ -6,22 +6,24 @@
 #include "neo/algo/compute/linalg/MinimalPolynomial.hpp"
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/base/core/nt/factorial.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner scanner;
+Printer printer;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  using Mint= ZMod<1000000007>;
  using Vec= vector<Mint>;
  Factorial<Mint> F;
  int N, M;
- cin >> N >> M;
+ scanner >> N >> M;
  vector<int> in(N, N), out(N, N), A(M), B(M);
- for(int i= 0; i < M; ++i) cin >> A[i] >> B[i], --out[--A[i]], --in[--B[i]];
+ for(int i= 0; i < M; ++i) scanner >> A[i] >> B[i], --out[--A[i]], --in[--B[i]];
  vector<int> V;
  for(int i= 0; i < N; ++i)
   if(in[i] > 0 || out[i] > 0) V.push_back(i);
  int n= V.size();
- if(n == 0) return cout << 1 << '\n', 0;
+ if(n == 0) return printer << 1 << '\n', 0;
  for(int i= 0; i < M; ++i) {
   A[i]= lower_bound(V.begin(), V.end(), A[i]) - V.begin();
   B[i]= lower_bound(V.begin(), V.end(), B[i]) - V.begin();
@@ -40,7 +42,7 @@ signed main() {
    else s= -2;
   }
  }
- if(s == -2) return cout << 0 << '\n', 0;
+ if(s == -2) return printer << 0 << '\n', 0;
  Mint ans= s == -1 ? N * N - M : 1;
  if(s != -1) ++in[V[t]], ++out[V[s]];
  auto f= [&](const Vec& v) {
@@ -61,6 +63,6 @@ signed main() {
  };
  ans*= linear_map_det<Mint>(f, n - 1);
  for(int i= 0; i < n; ++i) ans*= F.fact(in[V[i]] - 1);
- cout << ans << '\n';
+ printer << ans << '\n';
  return 0;
 }

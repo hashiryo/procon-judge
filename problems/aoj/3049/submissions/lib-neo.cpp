@@ -3,20 +3,22 @@
 #include <iostream>
 #include <vector>
 #include "neo/base/core/geo/Convex.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  using R= long double;
  int N;
- cin >> N;
+ in >> N;
  vector<Point<R>> qs(N);
- for(int i= 0; i < N; ++i) cin >> qs[i];
+ for(int i= 0; i < N; ++i) in >> qs[i];
  Convex ch(qs);
  int M;
- cin >> M;
+ in >> M;
  vector<Point<R>> ps(M);
- for(int i= 0; i < M; i++) cin >> ps[i];
+ for(int i= 0; i < M; i++) in >> ps[i];
  R ans= 0;
  for(int i= 0; i < M; i++) {
   Convex dh= ch;
@@ -24,6 +26,6 @@ signed main() {
    if(j != i) dh= dh.cut(bisector(ps[i], ps[j]));
   for(Point p: dh) ans= max(ans, dist(p, ps[i]));
  }
- cout << fixed << setprecision(12) << ans << '\n';
+ out.fixed(12), out <<ans << '\n';
  return 0;
 }

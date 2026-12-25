@@ -2,15 +2,17 @@
 #include <iostream>
 #include <vector>
 #include "neo/base/core/geo/intersection_area.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  using Real= long double;
  int N, R;
- cin >> N >> R;
+ in >> N >> R;
  vector<Point<Real>> ps(N);
- for(auto& p: ps) cin >> p;
+ for(auto& p: ps) in >> p;
  Polygon<Real> g(ps);
  Real ans= 0, pre= 0;
  for(int r= 1; r <= R; ++r) {
@@ -21,6 +23,6 @@ signed main() {
   else ans+= d.area() - c.area() - b;
   pre= cur;
  }
- cout << fixed << setprecision(10) << ans << '\n';
+ out.fixed(10), out <<ans << '\n';
  return 0;
 }

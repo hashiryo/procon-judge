@@ -7,16 +7,18 @@
 #include <tuple>
 #include <vector>
 #include "neo/base/engine/tree/Rerooting.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N;
- cin >> N;
+ in >> N;
  vector<array<int, 2>> es(N - 1);
- for(auto& [a, b]: es) cin >> a >> b, --a, --b;
+ for(auto& [a, b]: es) in >> a >> b, --a, --b;
  string c;
- cin >> c;
+ in >> c;
  using T= array<int, 2>;
  using U= tuple<bool, int, int>;
  auto put_edge= [&](int, int, const T& d) { return d[1] ? U{1, 2 + d[0], d[0] - d[1] + 1} : U{0, 0, 0}; };
@@ -32,6 +34,6 @@ signed main() {
  };
  int ans= 1 << 30;
  for(auto [_, x]: Rerooting<T>(N, es, put_edge, op, U{0, 0, 0}, put_vertex)) ans= min(ans, x);
- cout << ans << '\n';
+ out << ans << '\n';
  return 0;
 }

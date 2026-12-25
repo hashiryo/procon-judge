@@ -5,19 +5,21 @@
 #include <vector>
 #include "neo/base/ds/tree/HeavyLightDecomposition.hpp"
 #include "neo/base/engine/tree/Rerooting.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int n, q;
- cin >> n >> q;
+ in >> n >> q;
  vector<int> a(n);
- for(int i= 0; i < n; ++i) cin >> a[i];
+ for(int i= 0; i < n; ++i) in >> a[i];
  vector<array<int, 2>> es(n - 1);
  vector<long long> z1(n - 1), z2(n - 1);
  vector<vector<int>> adje(n);
  for(int i= 0; i < n - 1; ++i) {
-  cin >> es[i][0] >> es[i][1] >> z1[i] >> z2[i], --es[i][0], --es[i][1];
+  in >> es[i][0] >> es[i][1] >> z1[i] >> z2[i], --es[i][0], --es[i][1];
   adje[es[i][0]].push_back(i), adje[es[i][1]].push_back(i);
  }
  HeavyLightDecomposition hld(n, es, 0);
@@ -39,9 +41,9 @@ signed main() {
  }
  while(q--) {
   int u, v;
-  cin >> u >> v, --u, --v;
+  in >> u >> v, --u, --v;
   int l= hld.lca(u, v);
-  cout << dp[l] + f[u] + f[v] - f[l] * 2 - (d1[u] - d1[l] + d2[v] - d2[l]) << '\n';
+  out << dp[l] + f[u] + f[v] - f[l] * 2 - (d1[u] - d1[l] + d2[v] - d2[l]) << '\n';
  }
  return 0;
 }

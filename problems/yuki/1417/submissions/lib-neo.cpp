@@ -4,14 +4,16 @@
 #include <string>
 #include "neo/algo/count/automata/DFA.hpp"
 #include "neo/base/core/algebra/ZMod.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  using Mint= ZMod<int(1e9 + 7)>;
  vector alp= {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
  string N;
- cin >> N;
+ in >> N;
  int n= N.length();
  auto tr_prod= [](int s, int c) {
   if(s == -1) return c ? c : -1;
@@ -20,6 +22,6 @@ signed main() {
  };
  DFA dfa_prod(alp, -1, tr_prod, [](int s) { return s == 0; }, -2);
  auto dfa= leq_digits(N) & dfa_prod;
- cout << dfa.count<Mint>(n) << '\n';
+ out << dfa.count<Mint>(n) << '\n';
  return 0;
 }

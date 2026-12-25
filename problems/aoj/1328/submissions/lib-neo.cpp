@@ -4,14 +4,16 @@
 #include <vector>
 #include "neo/algo/compute/linalg/solve.hpp"
 #include "neo/base/core/linalg/Matrix.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
- for(int d; cin >> d && d;) {
+ for(int d; in >> d && d;) {
   vector m(d + 3, vector<double>(d + 1, 1));
   vector<double> v(d + 3);
-  for(int i= 0; i < d + 3; ++i) cin >> v[i];
+  for(int i= 0; i < d + 3; ++i) in >> v[i];
   for(int i= 0; i < d + 3; ++i)
    for(int j= 1; j <= d; ++j) m[i][j]= m[i][j - 1] * i;
   int ans= d + 2;
@@ -41,7 +43,7 @@ signed main() {
      }
     }
   }();
-  cout << ans << '\n';
+  out << ans << '\n';
  }
  return 0;
 }

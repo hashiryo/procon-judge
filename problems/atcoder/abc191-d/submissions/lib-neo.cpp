@@ -1,7 +1,11 @@
 #include <cmath>
 #include <iostream>
 #include <string>
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 static long long parse(const string& s) {
  bool neg= !s.empty() && s[0] == '-';
  int st= neg ? 1 : 0;
@@ -26,10 +30,8 @@ static long long floordiv(long long a, long long b) {
 }
 static long long ceildiv(long long a, long long b) { return -floordiv(-a, b); }
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  string sx, sy, sr;
- cin >> sx >> sy >> sr;
+ in >> sx >> sy >> sr;
  long long X= parse(sx), Y= parse(sy), R= parse(sr);
  const long long S= 10000;
  long long ans= 0;
@@ -41,6 +43,6 @@ signed main() {
   long long ylo= ceildiv(Y - h, S), yhi= floordiv(Y + h, S);
   if(yhi >= ylo) ans+= yhi - ylo + 1;
  }
- cout << ans << '\n';
+ out << ans << '\n';
  return 0;
 }

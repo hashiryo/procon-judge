@@ -1,18 +1,20 @@
 #include <iostream>
 #include "neo/base/ds/range/SegmentTree.hpp"
 #include "neo/base/ds/range/segtree/Min.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int n, q;
- cin >> n >> q;
+ in >> n >> q;
  SegmentTree<monoid::Min<int>> seg(n);
  while(q--) {
   int com, x, y;
-  cin >> com >> x >> y;
+  in >> com >> x >> y;
   if(com) {
-   cout << seg.prod(x, y + 1) << '\n';
+   out << seg.prod(x, y + 1) << '\n';
   } else {
    seg.set(x, y);
   }

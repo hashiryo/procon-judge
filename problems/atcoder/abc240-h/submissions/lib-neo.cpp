@@ -9,19 +9,21 @@
 #include <vector>
 #include "neo/base/ds/range/SegmentTree.hpp"
 #include "neo/base/ds/string/SuffixLCP.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 struct RMQ {
  using T= int;
  static T ti() { return -(1 << 30); }
  static T op(T a, T b) { return max(a, b); }
 };
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N;
- cin >> N;
+ in >> N;
  string S;
- cin >> S;
+ in >> S;
  SuffixLCP sa_lcp(S);
  int B= 0;
  for(int n= N; n >= B + 1;) n-= ++B;
@@ -40,6 +42,6 @@ signed main() {
   int r= l + n;
   seg.set(r, max(seg[r], seg.prod(0, l + 1) + 1));
  }
- cout << seg.prod(0, N + 1) << '\n';
+ out << seg.prod(0, N + 1) << '\n';
  return 0;
 }

@@ -2,12 +2,14 @@
 #include <vector>
 #include <algorithm>
 #include "neo/base/ds/string/RollingHash.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  string S;
- cin >> S;
+ in >> S;
  int N= S.length();
  RollingHash rh(S);
  reverse(S.begin(), S.end());
@@ -30,6 +32,6 @@ signed main() {
    ans= max(ans, nn + m * 2);
   }
  }
- cout << ans << '\n';
+ out << ans << '\n';
  return 0;
 }

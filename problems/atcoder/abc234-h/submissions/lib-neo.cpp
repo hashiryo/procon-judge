@@ -6,17 +6,19 @@
 #include <iostream>
 #include <vector>
 #include "neo/base/ds/kd/KdBall.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 
 //  円形クエリ
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N, K;
- cin >> N >> K;
+ in >> N >> K;
  vector<array<int, 2>> pt(N);
  vector<int> id(N);
- for(int i= 0; i < N; ++i) cin >> pt[i][0] >> pt[i][1], id[i]= i;
+ for(int i= 0; i < N; ++i) in >> pt[i][0] >> pt[i][1], id[i]= i;
  KdBall<int, 2> kd(pt, id);
  vector<pair<int, int>> ans;
  const long long r2= (long long)K * K;
@@ -26,7 +28,7 @@ signed main() {
   });
  }
  sort(ans.begin(), ans.end());
- cout << ans.size() << '\n';
- for(auto [a, b]: ans) cout << a << " " << b << '\n';
+ out << ans.size() << '\n';
+ for(auto [a, b]: ans) out << a << " " << b << '\n';
  return 0;
 }

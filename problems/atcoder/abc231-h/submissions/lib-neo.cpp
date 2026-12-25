@@ -6,20 +6,22 @@
 #include <algorithm>
 #include "neo/algo/optimize/matroid/matroid_intersection.hpp"
 #include "neo/base/core/matroid/matroids.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 int main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  int H, W, N;
- cin >> H >> W >> N;
+ in >> H >> W >> N;
  vector<long long> C(N);
  vector<int> p1(N), p2(N), sz1(H, -1), sz2(W, -1);
  for(int i= 0; i < N; i++) {
   int A, B;
-  cin >> A >> B >> C[i], A--, B--;
+  in >> A >> B >> C[i], A--, B--;
   p1[i]= A, p2[i]= B, sz1[A]++, sz2[B]++;
  }
  auto [best, I]= weighted_matroid_intersection(PartitionMatroid(p1, sz1), PartitionMatroid(p2, sz2), C);
- cout << accumulate(C.begin(), C.end(), 0ll) - max(0ll, *max_element(best.begin(), best.end())) << '\n';
+ out << accumulate(C.begin(), C.end(), 0ll) - max(0ll, *max_element(best.begin(), best.end())) << '\n';
  return 0;
 }

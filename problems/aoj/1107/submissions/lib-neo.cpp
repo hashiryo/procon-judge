@@ -3,15 +3,17 @@
 #include <iostream>
 #include <vector>
 #include "neo/base/core/geo/angle.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
- cout << fixed << setprecision(1);
+ out.fixed(1);
  using R= long double;
- for(int N; cin >> N && N;) {
+ for(int N; in >> N && N;) {
   vector<Point<R>> ps(N);
-  for(int i= 0; i < N; ++i) cin >> ps[i];
+  for(int i= 0; i < N; ++i) in >> ps[i];
   R ans= 0;
   vector<int> used(N);
   Point<R> cur(0, 0), d(0, 1);
@@ -27,7 +29,7 @@ signed main() {
    }
    d= ps[nx] - cur, cur= ps[nx], used[nx]= true, ans+= sqrt(dis);
   }
-  cout << ans << '\n';
+  out << ans << '\n';
  }
  return 0;
 }

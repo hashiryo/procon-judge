@@ -4,7 +4,11 @@
 #include <iostream>
 #include <vector>
 #include "neo/base/ds/kd/KdTree.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 
 // 点の値は点の番号。積は使わないが、monoid を受けるので大きい方を返す。
 struct IdxMon {
@@ -14,23 +18,21 @@ struct IdxMon {
 };
 
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int n;
- cin >> n;
+ in >> n;
  vector<array<int, 2>> pt(n);
  vector<int> v(n);
- for(int i= 0; i < n; ++i) cin >> pt[i][0] >> pt[i][1], v[i]= i;
+ for(int i= 0; i < n; ++i) in >> pt[i][0] >> pt[i][1], v[i]= i;
  KdTree<int, 2, IdxMon> kdt(pt, v);
  int q;
- cin >> q;
+ in >> q;
  while(q--) {
   int sx, tx, sy, ty;
-  cin >> sx >> tx >> sy >> ty;
+  in >> sx >> tx >> sy >> ty;
   auto ans= kdt.enum_cuboid({sx, sy}, {tx + 1, ty + 1});
   sort(ans.begin(), ans.end());
-  for(auto x: ans) cout << x << '\n';
-  cout << '\n';
+  for(auto x: ans) out << x << '\n';
+  out << '\n';
  }
  return 0;
 }

@@ -5,16 +5,18 @@
 #include <vector>
 #include "neo/base/core/geo/Convex.hpp"
 #include "neo/base/core/geo/SegmentArrangement.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner scanner;
+Printer printer;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  using R= long double;
  static constexpr R INF= 1e18;
- cout << fixed << setprecision(12);
- for(int n; cin >> n && n;) {
+ printer.fixed(12);
+ for(int n; scanner >> n && n;) {
   vector<Point<R>> ps(n);
-  for(auto& p: ps) cin >> p;
+  for(auto& p: ps) scanner >> p;
   Convex<R> cv({Point<R>(0, 0), Point<R>(4, 0), Point<R>(4, 4), Point<R>(0, 4)});
   vector<Segment<R>> ss;
   for(int i= n; i--;) {
@@ -51,8 +53,8 @@ signed main() {
    if(sgn(p.x - 4)) continue;
    ans= min(ans, dis[i]);
   }
-  if(ans == INF) cout << "impossible" << '\n';
-  else cout << ans << '\n';
+  if(ans == INF) printer << "impossible" << '\n';
+  else printer << ans << '\n';
  }
  return 0;
 }

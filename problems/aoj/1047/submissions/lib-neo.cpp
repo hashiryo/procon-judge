@@ -6,15 +6,17 @@
 #include <vector>
 #include "neo/base/core/geo/Circle.hpp"
 #include "neo/base/core/geo/angle.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner scanner;
+Printer printer;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
- cout << fixed << setprecision(10);
+ printer.fixed(10);
  using R= long double;
- for(int n; cin >> n && n;) {
+ for(int n; scanner >> n && n;) {
   vector<Circle<R>> cs(n);
-  for(int i= 0; i < n; ++i) cin >> cs[i].o >> cs[i].r;
+  for(int i= 0; i < n; ++i) scanner >> cs[i].o >> cs[i].r;
   R ans= 0;
   for(int i= n; i--;) {
    bool isok= true;
@@ -47,7 +49,7 @@ signed main() {
    for(int j= 0; j < m; ++j)
     if(sum[j] == 0) ans+= (a[j + 1] - a[j]) * cs[i].r;
   }
-  cout << ans << '\n';
+  printer << ans << '\n';
  }
  return 0;
 }

@@ -2,15 +2,17 @@
 #include <iostream>
 #include <vector>
 #include "neo/base/core/geo/Convex.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  int n;
- cin >> n;
+ in >> n;
  vector<Point<long double>> ps(n);
- for(auto& p: ps) cin >> p;
+ for(auto& p: ps) in >> p;
  Convex<long double> g(ps);
- cout << fixed << setprecision(12) << g.diameter() << '\n';
+ out.fixed(12), out <<g.diameter() << '\n';
  return 0;
 }

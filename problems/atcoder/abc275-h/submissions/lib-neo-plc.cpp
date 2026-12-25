@@ -3,15 +3,17 @@
 #include <vector>
 #include "neo/algo/optimize/slope/PiecewiseLinearConvex.hpp"
 #include "neo/base/ds/tree/CartesianTree.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N;
- cin >> N;
+ in >> N;
  vector<int> A(N), B(N);
- for(int i= 0; i < N; ++i) cin >> A[i];
- for(int i= 0; i < N; ++i) cin >> B[i];
+ for(int i= 0; i < N; ++i) in >> A[i];
+ for(int i= 0; i < N; ++i) in >> B[i];
  CartesianTree ct(B, false);
  int root= ct.root();
  using PLC= PiecewiseLinearConvex<int>;
@@ -25,6 +27,6 @@ signed main() {
   f.add_linear(-B[v]);
   return f;
  };
- cout << dfs(dfs, root)(0).value() << '\n';
+ out << dfs(dfs, root)(0).value() << '\n';
  return 0;
 }

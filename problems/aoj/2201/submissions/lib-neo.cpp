@@ -2,17 +2,19 @@
 #include <iostream>
 #include <vector>
 #include "neo/base/core/geo/Circle.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  using R= long double;
- for(int N; cin >> N && N;) {
+ for(int N; in >> N && N;) {
   vector<Circle<R>> cs(2 * N);
   for(int i= 0; i < N; ++i) {
    Point<R> o;
    R r, m;
-   cin >> o >> r >> m;
+   in >> o >> r >> m;
    cs[i]= {o, r}, cs[i + N]= {o, r + m};
   }
   vector<Line<R>> ls;
@@ -25,7 +27,7 @@ signed main() {
    for(int i= N; i--;) cnt+= cs[i].where(l) != 1 && cs[i + N].where(l) != -1;
    ans= max(ans, cnt);
   }
-  cout << ans << '\n';
+  out << ans << '\n';
  }
  return 0;
 }

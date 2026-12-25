@@ -2,18 +2,20 @@
 #include <algorithm>
 #include <iostream>
 #include "neo/base/ds/set/PotentializedUnionFind.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N, M;
- cin >> N >> M;
+ in >> N >> M;
  PotentializedUnionFind<bool> uf(N);
  bool odd[N];
  fill_n(odd, N, 0);
  for(int i= 0; i < M; ++i) {
   int A, B;
-  cin >> A >> B, --A, --B;
+  in >> A >> B, --A, --B;
   int x= uf.find(A), y= uf.find(B);
   odd[x]= odd[y]= odd[x] | odd[y];
   if(uf.unite(A, B, 1) == 2) odd[uf.find(A)]= 1;
@@ -31,7 +33,7 @@ signed main() {
   if(uf.find(i) != i) continue;
   if(odd[i]) {
    Z-= uf.size(i);
-   if(Z < 0) return cout << "No" << '\n', 0;
+   if(Z < 0) return out << "No" << '\n', 0;
    continue;
   }
   int a= cnt[i], b= uf.size(i) - cnt[i];
@@ -41,6 +43,6 @@ signed main() {
     if(j >= b && k >= a) dp[j][k]|= dp[j - b][k - a];
    }
  }
- cout << (dp[X][Y] ? "Yes" : "No") << '\n';
+ out << (dp[X][Y] ? "Yes" : "No") << '\n';
  return 0;
 }

@@ -2,16 +2,18 @@
 #include <iostream>
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/base/core/nt/DirichletSeries.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  using Mint= ZMod<int(1e9 + 7)>;
  int N, M;
- cin >> N >> M;
+ in >> N >> M;
  auto hsum= [&](int) -> Mint { return N; };
  auto gsum= [&](int x) -> Mint { return max(0, N - x); };
  DirichletSeries<Mint> H(M, hsum), G(M, gsum);
- cout << (H / G).sum() << '\n';
+ out << (H / G).sum() << '\n';
  return 0;
 }

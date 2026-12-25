@@ -3,15 +3,17 @@
 #include <iostream>
 #include <vector>
 #include "neo/base/core/geo/Convex.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
- cout << fixed << setprecision(10);
+ out.fixed(10);
  using R= long double;
- for(int n, d, V; cin >> n >> d >> V && n;) {
+ for(int n, d, V; in >> n >> d >> V && n;) {
   vector<Point<R>> ps(n);
-  for(int i= 0; i < n; ++i) cin >> ps[i];
+  for(int i= 0; i < n; ++i) in >> ps[i];
   Convex ch(ps);
   R ans= 0;
   for(const auto& e: ch.edges()) {
@@ -25,7 +27,7 @@ signed main() {
    }
    ans= max(ans, l);
   }
-  cout << ans << '\n';
+  out << ans << '\n';
  }
  return 0;
 }

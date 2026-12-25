@@ -6,14 +6,16 @@
 #include <string>
 #include <vector>
 #include "neo/base/ds/string/RollingHash.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N;
- cin >> N;
+ in >> N;
  vector<string> S(N);
- for(int i= 0; i < N; ++i) cin >> S[i];
+ for(int i= 0; i < N; ++i) in >> S[i];
  vector<RollingHash> rh;
  rh.reserve(N);
  for(int i= 0; i < N; ++i) rh.emplace_back(S[i]);
@@ -39,6 +41,6 @@ signed main() {
   }
  }
  ans-= N;
- cout << ans << '\n';
+ out << ans << '\n';
  return 0;
 }

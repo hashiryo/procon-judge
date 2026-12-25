@@ -4,23 +4,26 @@
 #include <vector>
 #include "neo/base/ds/tree/Tree.hpp"
 #include "neo/base/engine/query/MoOnTree.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner scanner;
+Printer printer;
 signed main() {
- cin.tie(0), ios::sync_with_stdio(0);
  int n, q;
- cin >> n >> q;
+ scanner >> n >> q;
  vector<int> c(n);
- for (auto &x : c) cin >> x;
+ for (auto &x : c) scanner >> x;
  vector<int> xs = c;
  sort(xs.begin(), xs.end()), xs.erase(unique(xs.begin(), xs.end()), xs.end());
  for (auto &x : c) x = lower_bound(xs.begin(), xs.end(), x) - xs.begin();
  vector<array<int, 2>> es(n - 1);
- for (auto &[u, v] : es) cin >> u >> v, --u, --v;
+ for (auto &[u, v] : es) scanner >> u >> v, --u, --v;
  Tree tree(n, es, 0);
  MoOnTree mo(tree);
  for (int i = 0; i < q; ++i) {
   int u, v;
-  cin >> u >> v, --u, --v;
+  scanner >> u >> v, --u, --v;
   mo.query(u, v);
  }
  mo.build(0);
@@ -36,5 +39,5 @@ signed main() {
  };
  auto out = [&](int id) { ans[id] = distinct; };
  mo.run(toggle, out);
- for (int i = 0; i < q; ++i) cout << ans[i] << '\n';
+ for (int i = 0; i < q; ++i) printer << ans[i] << '\n';
 }

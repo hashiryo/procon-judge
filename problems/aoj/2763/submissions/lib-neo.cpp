@@ -3,12 +3,14 @@
 #include <iostream>
 #include <string>
 #include "neo/base/ds/string/RollingHash.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  string S;
- cin >> S;
+ in >> S;
  int n= S.length();
  RollingHash rh(S);
  int ans= -1;
@@ -19,6 +21,6 @@ signed main() {
   if(rh.sub(0, i) != rh.sub(j + j, j + j + i)) continue;
   ans= j;
  }
- cout << (ans < 0 ? "mitomerarenaiWA" : "Love " + S.substr(0, ans) + "!") << '\n';
+ out << (ans < 0 ? "mitomerarenaiWA" : "Love " + S.substr(0, ans) + "!") << '\n';
  return 0;
 }

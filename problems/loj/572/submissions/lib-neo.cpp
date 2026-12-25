@@ -3,12 +3,14 @@
 #include "neo/base/core/nt/DirichletSeries.hpp"
 #include "neo/algo/count/nt/sum_on_primes.hpp"
 #include "neo/base/core/nt/enumerate_primes.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  unsigned N, k;
- cin >> N >> k;
+ in >> N >> k;
  auto pi= power_sum_on_primes<unsigned>(N, 0);
  auto eq= enumerate_quotients(N);
  auto primes= enumerate_primes((unsigned)sqrt(N));
@@ -31,6 +33,6 @@ signed main() {
  }
  for(auto [q, l, r]: eq) f[q]+= pi(q);
  DirichletSeries<unsigned> F(N, f);
- cout << (get_phi<unsigned>(N) * F).sum() * 2 - F.sum() << '\n';
+ out << (get_phi<unsigned>(N) * F).sum() * 2 - F.sum() << '\n';
  return 0;
 }

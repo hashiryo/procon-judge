@@ -4,16 +4,18 @@
 #include <vector>
 #include "neo/base/core/geo/Circle.hpp"
 #include "neo/base/core/geo/Polygon.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  using R= long double;
- cout << fixed << setprecision(12);
- for(int n, w; cin >> n >> w && n;) {
+ out.fixed(12);
+ for(int n, w; in >> n >> w && n;) {
   vector<Point<R>> ps(n);
   vector<R> h(n);
-  for(int i= 0; i < n; ++i) cin >> ps[i] >> h[i];
+  for(int i= 0; i < n; ++i) in >> ps[i] >> h[i];
   auto rad= [&](R r, R hei) { return r <= hei ? r : std::sqrt(hei * (2 * r - hei)); };
   auto check= [&](R r) {
    R ma= rad(r, w);
@@ -41,7 +43,7 @@ signed main() {
    if(R mid= (low + high) / 2; check(mid)) low= mid;
    else high= mid;
   }
-  cout << low << '\n';
+  out << low << '\n';
  }
  return 0;
 }

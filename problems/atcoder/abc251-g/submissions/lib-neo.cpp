@@ -1,19 +1,21 @@
 #include <iostream>
 #include <vector>
 #include "neo/base/core/geo/Point.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  using K= long long;
  int N;
- cin >> N;
+ in >> N;
  vector<Point<K>> ps(N);
- for(auto& p: ps) cin >> p;
+ for(auto& p: ps) in >> p;
  int M;
- cin >> M;
+ in >> M;
  vector<Point<K>> ts(M);
- for(auto& t: ts) cin >> t;
+ for(auto& t: ts) in >> t;
  vector<wide_t<K>> lim(N);
  for(int e= 0; e < N; ++e) {
   Point<K> d= ps[(e + 1) % N] - ps[e];
@@ -21,16 +23,16 @@ signed main() {
   for(const auto& t: ts) lim[e]= max(lim[e], cross(d, t));
  }
  int Q;
- cin >> Q;
+ in >> Q;
  while(Q--) {
   Point<K> q;
-  cin >> q;
+  in >> q;
   bool ok= true;
   for(int e= 0; e < N && ok; ++e) {
    Point<K> d= ps[(e + 1) % N] - ps[e];
    ok= cross(d, q - ps[e]) >= lim[e];
   }
-  cout << (ok ? "Yes" : "No") << '\n';
+  out << (ok ? "Yes" : "No") << '\n';
  }
  return 0;
 }

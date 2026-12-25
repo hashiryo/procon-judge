@@ -9,14 +9,16 @@
 #include "neo/base/ds/graph/RangeToRangeGraph.hpp"
 #include "neo/base/core/graph/adjacency.hpp"
 #include "neo/base/ds/set/UnionFind.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N;
- cin >> N;
+ in >> N;
  vector<int> x(N), y(N);
- for(int i= 0; i < N; ++i) cin >> x[i] >> y[i];
+ for(int i= 0; i < N; ++i) in >> x[i] >> y[i];
  vector<int> vx(x), vy(y);
  auto xs= compress(vx), ys= compress(vy);
  for(int i= 0; i < N; ++i) x[i]= vx[i], y[i]= vy[i];
@@ -67,6 +69,6 @@ signed main() {
    }
   }
  }
- cout << (dist[g] == INF ? -1 : dist[g]) << '\n';
+ out << (dist[g] == INF ? -1 : dist[g]) << '\n';
  return 0;
 }

@@ -3,14 +3,16 @@
 #include <iostream>
 #include <vector>
 #include "neo/base/core/geo/Polygon.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  int N;
- cin >> N;
+ in >> N;
  vector<Point<int>> ps(N);
- for(int i= 0; i < N; ++i) cin >> ps[i];
+ for(int i= 0; i < N; ++i) in >> ps[i];
  auto area= [&](int i, int j, int k) { return Polygon<int>({ps[i % N], ps[j % N], ps[k % N]}).area2(); };
  Polygon g(ps);
  auto all= g.area2(), val= area(0, 1, 2), ans= abs(all - val * 2);
@@ -19,6 +21,6 @@ signed main() {
   for(; r - l >= 3 && val > all - val; ++l) val-= area(l, l + 1, r);
   ans= min(ans, abs(all - val * 2));
  }
- cout << fixed << setprecision(1) << 0.5 * ans << '\n';
+ out.fixed(1), out <<0.5 * ans << '\n';
  return 0;
 }

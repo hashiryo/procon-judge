@@ -4,13 +4,15 @@
 #include <iostream>
 #include <vector>
 #include "neo/algo/optimize/clique/clique.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 long long S;
 int gen() { return (int)(S= S * 12345 % 1000003); }
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
- cin >> S;
+ in >> S;
  int N= gen() % 120 + 2;
  int P= gen();
  vector<array<int, 2>> es;
@@ -20,11 +22,11 @@ signed main() {
    if(k >= P) es.push_back({i, j});
   }
  if(es.empty()) {
-  cout << -1 << '\n';
+  out << -1 << '\n';
   return 0;
  }
  auto mis= max_independent_set(N, es);
- cout << (int)mis.size() + 1 << '\n';
- for(size_t i= 0; i < mis.size(); ++i) cout << (mis[i] + 1) << " \n"[i + 1 == mis.size()];
+ out << (int)mis.size() + 1 << '\n';
+ for(size_t i= 0; i < mis.size(); ++i) out << (mis[i] + 1) << " \n"[i + 1 == mis.size()];
  return 0;
 }

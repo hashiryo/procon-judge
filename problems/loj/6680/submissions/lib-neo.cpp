@@ -2,13 +2,15 @@
 #include <iostream>
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/base/core/nt/multiplicative_table.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  using Mint= ZMod<998244353>;
  int n;
- cin >> n;
+ in >> n;
  auto a= [](int p, short e) {
   Mint ret= 1;
   for(; e; --e) ret+= (p ^ e);
@@ -26,6 +28,6 @@ signed main() {
  for(int i= 1; i <= n; ++i) f[i]+= f[i - 1];
  unsigned ans= 0;
  for(int i= 1; i <= n; ++i) ans^= f[i].val();
- cout << ans << '\n';
+ out << ans << '\n';
  return 0;
 }

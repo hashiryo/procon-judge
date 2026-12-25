@@ -4,12 +4,14 @@
 #include <string>
 #include <vector>
 #include "neo/base/ds/tree/FunctionalGraph.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  string S;
- cin >> S;
+ in >> S;
  int N= S.length();
  vector<int> to(N);
  for(int i= 0; i < N; ++i) to[i]= S[i] == 'L' ? i - 1 : i + 1;
@@ -25,6 +27,6 @@ signed main() {
   const long long d= g.dist_to_cycle(i), L= g.cycle_length(i);
   ++cnt[g.jump(i, d + ((pow10_mod(L) - d % L) % L + L) % L)];
  }
- for(int i= 0; i < N; ++i) cout << cnt[i] << " \n"[i == N - 1];
+ for(int i= 0; i < N; ++i) out << cnt[i] << " \n"[i == N - 1];
  return 0;
 }

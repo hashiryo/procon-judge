@@ -5,13 +5,15 @@
 #include <vector>
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/base/ds/string/RollingHash.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  using Mint= ZMod<1000000007>;
  string S;
- cin >> S;
+ in >> S;
  int n= S.length();
  RollingHash rh(S);
  vector<Mint> dp(n / 2 + 1);
@@ -22,6 +24,6 @@ signed main() {
    if(rh.sub(j, i) == rh.sub(n - i, n - j)) dp[i]+= dp[j];
   ans+= dp[i];
  }
- cout << ans;
+ out << ans;
  return 0;
 }

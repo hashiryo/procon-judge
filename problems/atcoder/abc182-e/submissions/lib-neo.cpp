@@ -1,14 +1,16 @@
 #include <iostream>
 #include "neo/base/ds/set/RangeSet.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int H, W, N, M;
- cin >> H >> W >> N >> M;
+ in >> H >> W >> N >> M;
  int A[N], B[N], C[M], D[M];
- for(int i= 0; i < N; ++i) cin >> A[i] >> B[i], --A[i], --B[i];
- for(int i= 0; i < M; ++i) cin >> C[i] >> D[i], --C[i], --D[i];
+ for(int i= 0; i < N; ++i) in >> A[i] >> B[i], --A[i], --B[i];
+ for(int i= 0; i < M; ++i) in >> C[i] >> D[i], --C[i], --D[i];
  bool g[H][W];
  for(int i= H; i--;) fill_n(g[i], W, 0);
  {
@@ -30,6 +32,6 @@ signed main() {
  int ans= 0;
  for(int i= H; i--;)
   for(int j= W; j--;) ans+= g[i][j];
- cout << ans << '\n';
+ out << ans << '\n';
  return 0;
 }

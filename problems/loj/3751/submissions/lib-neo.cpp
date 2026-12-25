@@ -1,19 +1,22 @@
 #include <iostream>
 #include <vector>
 #include "neo/base/engine/query/Mo.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner scanner;
+Printer printer;
 signed main() {
- cin.tie(0), ios::sync_with_stdio(0);
  int n;
- cin >> n;
+ scanner >> n;
  vector<int> a(n);
- for(auto& x: a) cin >> x;
+ for(auto& x: a) scanner >> x;
  int m;
- cin >> m;
+ scanner >> m;
  Mo mo;
  for(int i= 0; i < m; ++i) {
   int l, r;
-  cin >> l >> r, --l;
+  scanner >> l >> r, --l;
   mo.query(l, r);
  }
  vector<int> cnt(1000001, 0), ans(m);
@@ -26,5 +29,5 @@ signed main() {
  };
  auto out= [&](int id) { ans[id]= distinct; };
  mo.run(add, erase, out);
- for(int i= 0; i < m; ++i) cout << ans[i] << '\n';
+ for(int i= 0; i < m; ++i) printer << ans[i] << '\n';
 }

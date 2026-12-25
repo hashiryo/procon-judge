@@ -3,26 +3,28 @@
 #include <iostream>
 #include <vector>
 #include "neo/base/core/geo/Polygon.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner scanner;
+Printer printer;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
- cout << fixed << setprecision(12);
+ printer.fixed(12);
  using R= long double;
  const R INF= 1e10;
- for(int N; cin >> N && N;) {
+ for(int N; scanner >> N && N;) {
   vector<Polygon<R>> gs;
   for(int i= 0; i < N; i++) {
    int m;
-   cin >> m;
+   scanner >> m;
    vector<Point<R>> ps(m);
-   for(int j= 0; j < m; j++) cin >> ps[j];
+   for(int j= 0; j < m; j++) scanner >> ps[j];
    gs.emplace_back(ps);
   }
   Point<R> S, G;
-  cin >> S >> G;
+  scanner >> S >> G;
   Point<R> lp, lq;
-  cin >> lp >> lq;
+  scanner >> lp >> lq;
   auto ref= reflect(line_through(lp, lq));
   Point refS= ref(S), refG= ref(G);
   int a= -1, b= -1, c= -1, d= -1;
@@ -33,7 +35,7 @@ signed main() {
    if(gs[i].where(refG) != -1) d= i;
   }
   if(a < 0 || b < 0 || c < 0 || d < 0 || a != b || c != d) {
-   cout << "impossible" << '\n';
+   printer << "impossible" << '\n';
    continue;
   }
   Polygon h= ref(gs[c]);
@@ -54,8 +56,8 @@ signed main() {
    for(int i= M; i--;)
     for(int j= M; j--;) dis[i][j]= min(dis[i][j], dis[i][k] + dis[k][j]);
   auto ans= dis[id(S)][id(G)];
-  if(ans == INF) cout << "impossible" << '\n';
-  else cout << ans << '\n';
+  if(ans == INF) printer << "impossible" << '\n';
+  else printer << ans << '\n';
  }
  return 0;
 }

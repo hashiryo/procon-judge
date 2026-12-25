@@ -1,22 +1,24 @@
 #include <iomanip>
 #include <iostream>
 #include "neo/base/core/geo/Line.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
- cout << fixed << setprecision(12);
+ out.fixed(12);
  using P= Point<long double>;
  P p1, p2;
- cin >> p1 >> p2;
+ in >> p1 >> p2;
  auto ref= reflect(line_through(p1, p2));
  int q;
- cin >> q;
+ in >> q;
  while(q--) {
   P p;
-  cin >> p;
+  in >> p;
   auto ans= ref(p);
-  cout << ans.x << " " << ans.y << '\n';
+  out << ans.x << " " << ans.y << '\n';
  }
  return 0;
 }

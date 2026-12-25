@@ -6,12 +6,14 @@
 #include <string>
 #include <vector>
 #include "neo/base/ds/string/RollingHash.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  string s, t;
- cin >> s >> t;
+ in >> s >> t;
  int N= s.length(), M= t.length();
  string ss= s;
  for(int i= (M + N - 1) / N; i--;) ss+= s;
@@ -31,6 +33,6 @@ signed main() {
   for(int k= int(path.size()); k--;) dep[path[k]]= ++d;
   ans= max(ans, d);
  }
- cout << (ans >= N ? -1 : ans) << '\n';
+ out << (ans >= N ? -1 : ans) << '\n';
  return 0;
 }

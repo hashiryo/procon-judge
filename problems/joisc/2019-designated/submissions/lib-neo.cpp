@@ -7,15 +7,17 @@
 #include "neo/base/core/graph/EdgeList.hpp"
 #include "neo/base/core/graph/adjacency.hpp"
 #include "neo/base/engine/tree/Rerooting.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N;
- cin >> N;
+ in >> N;
  EdgeList g(N, N - 1);
  vector<int> C(N - 1), D(N - 1);
- for(int i= 0; i < N - 1; ++i) cin >> g.es[i].u >> g.es[i].v >> C[i] >> D[i], --g.es[i].u, --g.es[i].v;
+ for(int i= 0; i < N - 1; ++i) in >> g.es[i].u >> g.es[i].v >> C[i] >> D[i], --g.es[i].u, --g.es[i].v;
  auto adje= adjacency_edge(N, g.es, Dir::both);
  vector<int> deg(N);
  for(int v= N; v--;) deg[v]= adje[v].size();
@@ -50,11 +52,11 @@ signed main() {
  ans[1]= 1ll << 61;
  for(auto x: Rerooting<long long>(N, es, put_edge, op, 0ll, put_vertex)) ans[1]= min(ans[1], x);
  int Q;
- cin >> Q;
+ in >> Q;
  while(Q--) {
   int E;
-  cin >> E;
-  cout << ans[E] << '\n';
+  in >> E;
+  out << ans[E] << '\n';
  }
  return 0;
 }

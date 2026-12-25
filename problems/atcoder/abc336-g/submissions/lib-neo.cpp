@@ -7,11 +7,13 @@
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/base/core/linalg/Matrix.hpp"
 #include "neo/base/core/nt/factorial.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner scanner;
+Printer printer;
 using Mint= ZMod<998244353>;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  Factorial<Mint> F;
  Matrix<Mint> A(8, 8);
  vector<int> in(8), out(8);
@@ -20,7 +22,7 @@ signed main() {
  int N= 0;
  for(int s= 0; s < 16; ++s) {
   int u= s >> 1, v= s & 7, X;
-  cin >> X;
+  scanner >> X;
   N+= X;
   A[u][v]-= X;
   A[v][v]+= X;
@@ -42,7 +44,7 @@ signed main() {
    else s= -2;
   }
  }
- if(s == -2) return cout << 0 << '\n', 0;
+ if(s == -2) return printer << 0 << '\n', 0;
  if(s != -1) {
   A[s][t]-= 1;
   A[t][t]+= 1;
@@ -56,6 +58,6 @@ signed main() {
   if(out[i]) ans*= F.fact(out[i] - 1);
   else rm.push_back(i);
  ans*= det(A.submatrix_rm(rm, rm));
- cout << ans << '\n';
+ printer << ans << '\n';
  return 0;
 }

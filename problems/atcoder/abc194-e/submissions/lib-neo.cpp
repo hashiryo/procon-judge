@@ -1,14 +1,16 @@
 #include <iostream>
 #include <algorithm>
 #include "neo/base/ds/set/RangeSet.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N, M;
- cin >> N >> M;
+ in >> N >> M;
  int A[N];
- for(int i= 0; i < N; ++i) cin >> A[i];
+ for(int i= 0; i < N; ++i) in >> A[i];
  RangeSet<int> rs;
  int cnt[N];
  fill_n(cnt, N, 0);
@@ -20,6 +22,6 @@ signed main() {
   if(cnt[A[r]]++ == 0) rs.insert(A[r]);
   ans= min(ans, rs.mex(0));
  }
- cout << ans << '\n';
+ out << ans << '\n';
  return 0;
 }

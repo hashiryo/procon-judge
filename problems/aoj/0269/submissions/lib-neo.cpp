@@ -2,10 +2,12 @@
 #include <iostream>
 #include <vector>
 #include "neo/base/core/geo/angle.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  using Real= long double;
  using P= Point<int>;
  auto contain= [&](const P& h, Real l, Real r, int a) {
@@ -16,20 +18,20 @@ signed main() {
   if(0 <= sgn(theta - l + M_PI * 2) && sgn(theta - r + M_PI * 2) <= 0) return true;
   return false;
  };
- for(int H, R; cin >> H >> R && H;) {
+ for(int H, R; in >> H >> R && H;) {
   vector<P> h(H);
-  for(int i= 0; i < H; ++i) cin >> h[i];
+  for(int i= 0; i < H; ++i) in >> h[i];
   int U, M, S;
   Real du, dm, ds;
-  cin >> U >> M >> S >> du >> dm >> ds;
+  in >> U >> M >> S >> du >> dm >> ds;
   du= degree_to_radian(du), dm= degree_to_radian(dm), ds= degree_to_radian(ds);
   vector<P> u(U), m(M), s(S);
-  for(int i= 0; i < U; ++i) cin >> u[i];
-  for(int i= 0; i < M; ++i) cin >> m[i];
-  for(int i= 0; i < S; ++i) cin >> s[i];
+  for(int i= 0; i < U; ++i) in >> u[i];
+  for(int i= 0; i < M; ++i) in >> m[i];
+  for(int i= 0; i < S; ++i) in >> s[i];
   Real w[R];
   int a[R];
-  for(int i= 0; i < R; ++i) cin >> w[i] >> a[i], w[i]= degree_to_radian(w[i]);
+  for(int i= 0; i < R; ++i) in >> w[i] >> a[i], w[i]= degree_to_radian(w[i]);
   vector<int> ans;
   int mx= 0;
   for(int i= 0; i < H; ++i) {
@@ -46,8 +48,8 @@ signed main() {
    else if(mx < cnt) mx= cnt, ans= {i + 1};
   }
   if(mx)
-   for(int i= 0, e= ans.size(); i < e; ++i) cout << ans[i] << " \n"[i == e - 1];
-  else cout << "NA" << '\n';
+   for(int i= 0, e= ans.size(); i < e; ++i) out << ans[i] << " \n"[i == e - 1];
+  else out << "NA" << '\n';
  }
  return 0;
 }

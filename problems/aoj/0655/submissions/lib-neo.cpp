@@ -3,15 +3,17 @@
 #include <algorithm>
 #include "neo/base/core/util/compress.hpp"
 #include "neo/base/ds/set/RangeSet.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N;
- cin >> N;
+ in >> N;
  int A[N];
- for(int i= 0; i < N; ++i) cin >> A[i];
+ for(int i= 0; i < N; ++i) in >> A[i];
  vector<int> vec(A, A + N);
  auto xs= compress(vec);
  int n= xs.size();
@@ -24,6 +26,6 @@ signed main() {
   for(int j: group[i]) rs.insert(j);
   ans= max(ans, (int)rs.size());
  }
- cout << ans << '\n';
+ out << ans << '\n';
  return 0;
 }

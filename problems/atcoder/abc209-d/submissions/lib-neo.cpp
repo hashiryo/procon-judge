@@ -1,22 +1,24 @@
 // 偶奇
 #include <iostream>
 #include "neo/base/ds/set/PotentializedUnionFind.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  int N, Q;
- cin >> N >> Q;
+ in >> N >> Q;
  PotentializedUnionFind<bool> uf(N);
  for(int i= N - 1; i--;) {
   int a, b;
-  cin >> a >> b;
+  in >> a >> b;
   uf.unite(--a, --b, 1);
  }
  while(Q--) {
   int c, d;
-  cin >> c >> d;
-  cout << (*uf.diff(--c, --d) ? "Road" : "Town") << '\n';
+  in >> c >> d;
+  out << (*uf.diff(--c, --d) ? "Road" : "Town") << '\n';
  }
  return 0;
 }

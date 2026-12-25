@@ -2,17 +2,19 @@
 #include <iostream>
 #include <string>
 #include "neo/base/ds/string/SuffixTree.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  string t;
- cin >> t;
+ in >> t;
  SuffixTree st(t);
  long long ans= 0;
  for(auto [l, r, h, hh]: st) {
   ans= max(ans, (long long)(r - l) * hh);
  }
- cout << ans << '\n';
+ out << ans << '\n';
  return 0;
 }

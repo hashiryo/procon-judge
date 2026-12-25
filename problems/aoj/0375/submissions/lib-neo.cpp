@@ -2,18 +2,20 @@
 #include <iostream>
 #include <vector>
 #include "neo/base/core/geo/Polygon.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner scanner;
+Printer printer;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  using R= long double;
- cout << fixed << setprecision(10);
+ printer.fixed(10);
  Point<R> s, g;
- cin >> s >> g;
+ scanner >> s >> g;
  int N;
- cin >> N;
+ scanner >> N;
  vector<Point<R>> ps(N);
- for(int i= 0; i < N; ++i) cin >> ps[i];
+ for(int i= 0; i < N; ++i) scanner >> ps[i];
  Polygon<R> h(ps);
  for(const auto& e: h.edges()) {
   auto cp= cross_points(e, Segment(s, reflect(line_through(e.p, e.q))(g)));
@@ -32,6 +34,6 @@ signed main() {
  for(int k= M + 2; k--;)
   for(int i= M + 2; i--;)
    for(int j= M + 2; j--;) d[i][j]= min(d[i][j], d[i][k] + d[k][j]);
- cout << d[M][M + 1] << '\n';
+ printer << d[M][M + 1] << '\n';
  return 0;
 }

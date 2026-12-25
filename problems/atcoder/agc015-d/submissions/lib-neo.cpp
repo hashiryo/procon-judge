@@ -3,10 +3,12 @@
 #include <vector>
 #include <set>
 #include "neo/algo/count/automata/DFA.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  vector alphabet= {0, 1};
  using state_t= set<pair<int64_t, int64_t>>;
  auto tr= [](const state_t& S, int c) -> set<state_t> {
@@ -60,8 +62,8 @@ signed main() {
   return ret;
  };
  int64_t A, B;
- cin >> A >> B;
+ in >> A >> B;
  DFA nfa(alphabet, state_t({{A, B}}), tr, [](const auto&) { return true; });
- cout << nfa.count<int64_t>(60) << '\n';
+ out << nfa.count<int64_t>(60) << '\n';
  return 0;
 }

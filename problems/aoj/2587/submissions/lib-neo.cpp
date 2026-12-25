@@ -4,16 +4,18 @@
 #include <set>
 #include <array>
 #include "neo/algo/count/automata/DFA.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  int N;
  vector<int> low, high;
  vector alp= {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
- while(cin >> N && N != 0) {
+ while(in >> N && N != 0) {
   low.resize(N), high.resize(N);
-  for(int i= 0; i < N; ++i) cin >> low[i] >> high[i];
+  for(int i= 0; i < N; ++i) in >> low[i] >> high[i];
   using state_t= array<int, 2>;
   auto tr= [&](state_t s, int c) -> set<state_t> {
    auto [i, j]= s;
@@ -53,7 +55,7 @@ signed main() {
   auto cnt= nfa.count_all<int64_t>(2 * N);
   int64_t ans= 0;
   for(int i= N; i <= 2 * N; ++i) ans+= cnt[i];
-  cout << ans << '\n';
+  out << ans << '\n';
  }
  return 0;
 }

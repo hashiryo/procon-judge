@@ -3,21 +3,23 @@
 #include <iostream>
 #include <vector>
 #include "neo/algo/optimize/sequence/longest_increasing_subsequence.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  int N;
- cin >> N;
+ in >> N;
  vector<int> P(N);
- for(int i= 0; i < N; ++i) cin >> P[i];
+ for(int i= 0; i < N; ++i) in >> P[i];
  auto [_, cand]= longest_increasing_subsequence(P);
  vector<int> ans;
  for(auto& c: cand)
   if(c.size() == 1) ans.push_back(P[c[0]]);
  int m= ans.size();
- cout << m << '\n';
- for(int i= 0; i < m; ++i) cout << ans[i] << " \n"[i + 1 == m];
- if(!m) cout << " \n";
+ out << m << '\n';
+ for(int i= 0; i < m; ++i) out << ans[i] << " \n"[i + 1 == m];
+ if(!m) out << " \n";
  return 0;
 }

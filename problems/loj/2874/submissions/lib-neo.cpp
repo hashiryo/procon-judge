@@ -7,15 +7,18 @@
 #include <iostream>
 #include <vector>
 #include "neo/base/engine/query/RollbackMo.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner scanner;
+Printer printer;
 using i64 = long long;
 
 signed main() {
- cin.tie(0), ios::sync_with_stdio(0);
  int n, q;
- cin >> n >> q;
+ scanner >> n >> q;
  vector<i64> x(n);
- for(auto& v: x) cin >> v;
+ for(auto& v: x) scanner >> v;
  vector<i64> xs(x);
  sort(xs.begin(), xs.end());
  xs.erase(unique(xs.begin(), xs.end()), xs.end());
@@ -24,7 +27,7 @@ signed main() {
  RollbackMo mo;
  for(int i= 0; i < q; ++i) {
   int a, b;
-  cin >> a >> b, --a;
+  scanner >> a >> b, --a;
   mo.query(a, b);
  }
  vector<i64> ans(q);
@@ -46,5 +49,5 @@ signed main() {
  };
  auto out= [&](int qid) { ans[qid]= cur; };
  mo.run(add, undo, out);
- for(int i= 0; i < q; ++i) cout << ans[i] << '\n';
+ for(int i= 0; i < q; ++i) printer << ans[i] << '\n';
 }

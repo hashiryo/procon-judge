@@ -6,16 +6,18 @@
 #include "neo/base/core/linalg/Matrix.hpp"
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/base/engine/tree/Rerooting.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  using Mint= ZMod<1000000007>;
  using Mat= Matrix<Mint>;
  long long N, D;
- cin >> N >> D;
+ in >> N >> D;
  vector<array<int, 2>> es(N - 1);
- for(auto& [a, b]: es) cin >> a >> b, --a, --b;
+ for(auto& [a, b]: es) in >> a >> b, --a, --b;
  auto put_edge= [](int, int, Mat x) {
   swap(x[0][0], x[1][0]);
   swap(x[0][1], x[1][1]);
@@ -44,6 +46,6 @@ signed main() {
  auto A= dp[0];
  A[0][0]*= N, A[1][0]*= N;
  Mint ans= (A * M.pow(D - 1) * sum)[0][0];
- cout << ans << '\n';
+ out << ans << '\n';
  return 0;
 }

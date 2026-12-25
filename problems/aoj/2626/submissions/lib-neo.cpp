@@ -2,17 +2,19 @@
 #include <iostream>
 #include <string>
 #include "neo/base/core/geo/Convex.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  using R= long double;
  int H, W;
- cin >> H >> W;
+ in >> H >> W;
  R mA[2], mB[2], mX;
- cin >> mA[0] >> mA[1] >> mB[0] >> mB[1] >> mX;
+ in >> mA[0] >> mA[1] >> mB[0] >> mB[1] >> mX;
  string M[H];
- for(int i= 0; i < H; ++i) cin >> M[i];
+ for(int i= 0; i < H; ++i) in >> M[i];
  int cA= 0, cB= 0, cX= 0;
  R Ax= 0, Bx= 0, Xx= 0;
  R Ay= 0, By= 0, Xy= 0;
@@ -37,6 +39,6 @@ signed main() {
     ans+= ch.area();
    }
  ans/= ch_all.area();
- cout << fixed << setprecision(12) << ans << '\n';
+ out.fixed(12), out <<ans << '\n';
  return 0;
 }

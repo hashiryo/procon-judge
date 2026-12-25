@@ -4,14 +4,16 @@
 #include <iostream>
 #include <vector>
 #include "neo/base/engine/tree/Rerooting.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N;
- cin >> N;
+ in >> N;
  vector<array<int, 2>> es(N - 1);
- for(auto& [a, b]: es) cin >> a >> b, --a, --b;
+ for(auto& [a, b]: es) in >> a >> b, --a, --b;
  using Data= array<int, 2>;
  auto put_edge= [&](int, int, const Data& d) {
   auto x= max(d[0], d[1]);
@@ -23,6 +25,6 @@ signed main() {
  int mx= 0, ans= 0;
  for(auto [x, y]: dp) mx= max({mx, x, y});
  for(auto [x, y]: dp) ans+= (mx == x);
- cout << ans << '\n';
+ out << ans << '\n';
  return 0;
 }

@@ -1,23 +1,25 @@
 // ポテンシャルUF
 #include <iostream>
 #include "neo/base/ds/set/PotentializedUnionFind.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
- for(int N, M; cin >> N >> M && N;) {
+ for(int N, M; in >> N >> M && N;) {
   PotentializedUnionFind<int> uf(N);
   for(int i= 0; i < M; ++i) {
    char op;
    int a, b;
-   cin >> op >> a >> b, --a, --b;
+   in >> op >> a >> b, --a, --b;
    if(op == '!') {
     int w;
-    cin >> w;
+    in >> w;
     uf.unite(b, a, w);
    } else {
-    if(uf.same(a, b)) cout << *uf.diff(b, a) << '\n';
-    else cout << "UNKNOWN\n";
+    if(uf.same(a, b)) out << *uf.diff(b, a) << '\n';
+    else out << "UNKNOWN\n";
    }
   }
  }

@@ -5,14 +5,16 @@
 #include "neo/base/core/geo/Circle.hpp"
 #include "neo/base/core/geo/Polygon.hpp"
 #include "neo/base/core/geo/SegmentArrangement.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  using R= long double;
- for(int n, m; cin >> n >> m && n;) {
+ for(int n, m; in >> n >> m && n;) {
   vector<Circle<R>> cs(n);
-  for(int i= 0; i < n; ++i) cin >> cs[i].o >> cs[i].r;
+  for(int i= 0; i < n; ++i) in >> cs[i].o >> cs[i].r;
   vector<Segment<R>> ss;
   for(int i= n; i--;)
    for(int j= i; j--;)
@@ -33,7 +35,7 @@ signed main() {
   vector<string> ans;
   for(int k= 0; k < m; ++k) {
    Point<R> P, Q;
-   cin >> P >> Q;
+   in >> P >> Q;
    bool isok= true;
    for(int i= n; i--;) isok&= cs[i].where(P) * cs[i].where(Q) >= 0;
    if(!isok) {
@@ -53,7 +55,7 @@ signed main() {
    }
    ans.push_back(isok ? "YES" : "NO");
   }
-  for(int k= 0; k < m; ++k) cout << ans[k] << " \n"[k == m - 1];
+  for(int k= 0; k < m; ++k) out << ans[k] << " \n"[k == m - 1];
  }
  return 0;
 }

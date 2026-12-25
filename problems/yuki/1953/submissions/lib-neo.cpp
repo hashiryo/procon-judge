@@ -4,7 +4,11 @@
 #include <vector>
 #include <array>
 #include "neo/algo/count/automata/DFA.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 constexpr int CIRC[10]= {1, 0, 0, 0, 1, 0, 1, 0, 2, 1};
 
 // [0, N] の数の「丸の総数」。T = (始まっていない数, 始まった数, 始まった数の丸の和) で、先頭の 0 は数えない
@@ -27,17 +31,15 @@ static long long getK(long long N) {
 }
 
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  long long K;
- cin >> K;
+ in >> K;
  long long ng= 0, ok= 1'000'000'000'000'000'000LL + 1;
  while(ok - ng > 1) {
   long long mid= ng + (ok - ng) / 2;
   if(getK(mid) >= K) ok= mid;
   else ng= mid;
  }
- if(getK(ok) == K) cout << ok << '\n';
- else cout << -1 << '\n';
+ if(getK(ok) == K) out << ok << '\n';
+ else out << -1 << '\n';
  return 0;
 }

@@ -2,12 +2,14 @@
 #include <iostream>
 #include <vector>
 #include "neo/algo/count/automata/DFA.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  long long A, B;
- cin >> A >> B;
+ in >> A >> B;
  auto dfa= geq_digits(A, 2, 40) & leq_digits(B, 2, 40);
  using T= pair<bool, long long>;
  auto op= [](const T& l, const T& r) { return T{l.first ^ r.first, l.second ^ r.second}; };
@@ -16,6 +18,6 @@ signed main() {
   if(c) x.second|= x.first;
   return x;
  };
- cout << dfa.dp(40, op, T{0, 0}, f, T{1, 0}).second << '\n';
+ out << dfa.dp(40, op, T{0, 0}, f, T{1, 0}).second << '\n';
  return 0;
 }

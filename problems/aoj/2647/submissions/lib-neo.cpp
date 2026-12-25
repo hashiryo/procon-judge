@@ -5,17 +5,19 @@
 #include <vector>
 #include "neo/algo/optimize/spanning/minimum_spanning_arborescence.hpp"
 #include "neo/base/core/graph/EdgeList.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N, M;
- cin >> N >> M;
+ in >> N >> M;
  EdgeList g(N);
  vector<int> c, able(N, true);
  for(int i= 0; i < M; i++) {
   int a, b;
-  cin >> a >> b;
+  in >> a >> b;
   able[b]= false;
   g.add_edge(a, b), c.push_back(0);
   g.add_edge(b, a), c.push_back(1);
@@ -29,7 +31,7 @@ signed main() {
    else if(cost == best) capitals.push_back(i);
   }
  int n= capitals.size();
- cout << n << " " << best << '\n';
- for(int i= 0; i < n; ++i) cout << capitals[i] << " \n"[i == n - 1];
+ out << n << " " << best << '\n';
+ for(int i= 0; i < n; ++i) out << capitals[i] << " \n"[i == n - 1];
  return 0;
 }

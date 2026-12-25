@@ -5,7 +5,11 @@
 #include <limits>
 #include <vector>
 #include "neo/algo/optimize/line/LiChaoTree.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 using i64 = long long;
 
 template <bool MAX> struct Fn {
@@ -21,12 +25,10 @@ template <bool MAX> struct Fn {
 };
 
 signed main() {
-  cin.tie(0);
-  ios::sync_with_stdio(false);
   int N;
-  cin >> N;
+  in >> N;
   int P[N];
-  for (int i = 0; i < N; ++i) cin >> P[i];
+  for (int i = 0; i < N; ++i) in >> P[i];
   static constexpr int INF = 1e8;
   vector D(N, vector(N + 1, INF));
   for (int i = 0; i < N - 1; ++i) {
@@ -38,7 +40,7 @@ signed main() {
     for (int j = i + 1; j < N; ++j) D[i + 1][j + 1] = sum += R[N] - R[P[j]];
   }
   vector<i64> dp(N + 1, 0);
-  cout << 0 << '\n';
+  out << 0 << '\n';
   for (int k = 1; k < N; ++k) {
     vector<i64> ndp(N + 1, INF);
     LiChaoTree<i64, false, Fn<false>> tree(k, N + 1);
@@ -47,7 +49,7 @@ signed main() {
       if (i < N) tree.add(Fn<false>{i, N, &D[i], dp.data(), true}, i + 1, N + 1);
     }
     copy(ndp.begin() + k, ndp.end(), dp.begin() + k);
-    cout << dp[N] << '\n';
+    out << dp[N] << '\n';
   }
   return 0;
 }

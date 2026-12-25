@@ -2,10 +2,12 @@
 #include <iostream>
 #include <vector>
 #include "neo/base/ds/tree/FunctionalGraph.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  vector<int> to(64);
  for(int s= 0; s < 64; ++s) {
   int t= (s << 1) & 63;
@@ -18,11 +20,11 @@ signed main() {
  }
  FunctionalGraph g(to);
  long long N;
- cin >> N;
+ in >> N;
  int K;
- cin >> K;
+ in >> K;
  vector<long long> A(K);
- for(int i= 0; i < K; ++i) cin >> A[i];
+ for(int i= 0; i < K; ++i) in >> A[i];
  int s= 63;
  long long cur= N;
  for(int i= K; i--;) {
@@ -30,6 +32,6 @@ signed main() {
   cur= A[i];
  }
  s= g.jump(s, cur - 1);
- cout << ((s & 1) ? "Yes" : "No") << '\n';
+ out << ((s & 1) ? "Yes" : "No") << '\n';
  return 0;
 }

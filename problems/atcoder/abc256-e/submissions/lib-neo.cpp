@@ -6,16 +6,18 @@
 #include <vector>
 #include "neo/algo/decide/graph/strongly_connected_components.hpp"
 #include "neo/base/core/graph/EdgeList.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N;
- cin >> N;
+ in >> N;
  EdgeList g(N, N);
- for(int i= 0, X; i < N; ++i) cin >> X, g.es[i]= {i, --X};
+ for(int i= 0, X; i < N; ++i) in >> X, g.es[i]= {i, --X};
  vector<int> C(N);
- for(int i= 0; i < N; ++i) cin >> C[i];
+ for(int i= 0; i < N; ++i) in >> C[i];
  StronglyConnectedComponents scc= strongly_connected_components(N, g.es);
  const int K= scc.count;
  vector<int> sz(K, 0), mn(K, 1 << 30);
@@ -23,6 +25,6 @@ signed main() {
  long long ans= 0;
  for(int i= 0; i < K; ++i)
   if(sz[i] > 1) ans+= mn[i];
- cout << ans << '\n';
+ out << ans << '\n';
  return 0;
 }

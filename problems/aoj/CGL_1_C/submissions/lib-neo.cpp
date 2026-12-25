@@ -1,18 +1,20 @@
 #include <iostream>
 #include "neo/base/core/geo/Point.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  using P= Point<int>;
  P p0, p1;
- cin >> p0 >> p1;
+ in >> p0 >> p1;
  int q;
- cin >> q;
+ in >> q;
  while(q--) {
   P p2;
-  cin >> p2;
-  cout << ccw(p0, p1, p2) << '\n';
+  in >> p2;
+  out << ccw_name(ccw(p0, p1, p2)) << '\n';
  }
  return 0;
 }

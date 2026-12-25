@@ -6,12 +6,14 @@
 #include <string>
 #include <vector>
 #include "neo/base/ds/string/RollingHash.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  string S, T;
- cin >> S >> T;
+ in >> S >> T;
  RollingHash rh(S), rhT(T);
  int N= S.length(), M= T.length();
  multiset<uint64_t> hs;
@@ -24,6 +26,6 @@ signed main() {
  for(int i= 0; i < M; ++i)
   for(int j= 0; j < 52; ++j)
    if(T[i] != chars[j]) ans+= hs.count(RollingHash::concat(RollingHash::concat(rhT.sub(0, i).hash(), rhC.sub(j, j + 1).hash(), 1), rhT.sub(i + 1).hash(), rhT.sub(i + 1).size()));
- cout << ans << '\n';
+ out << ans << '\n';
  return 0;
 }

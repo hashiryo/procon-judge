@@ -7,15 +7,17 @@
 #include <vector>
 #include "neo/algo/decide/graph/strongly_connected_components.hpp"
 #include "neo/base/core/graph/EdgeList.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N, D, W;
- cin >> N >> D >> W;
+ in >> N >> D >> W;
  EdgeList g(N + N);
- for(int i= 0, a, b; i < D; ++i) cin >> a >> b, --a, --b, g.add_edge(a, b), g.add_edge(b, a);
- for(int i= 0, c, d; i < W; ++i) cin >> c >> d, c+= N - 1, d+= N - 1, g.add_edge(c, d), g.add_edge(d, c);
+ for(int i= 0, a, b; i < D; ++i) in >> a >> b, --a, --b, g.add_edge(a, b), g.add_edge(b, a);
+ for(int i= 0, c, d; i < W; ++i) in >> c >> d, c+= N - 1, d+= N - 1, g.add_edge(c, d), g.add_edge(d, c);
  for(int i= 0; i < N; ++i) g.add_edge(i, i + N);
  StronglyConnectedComponents scc= strongly_connected_components(2 * N, g.es);
  const int C= scc.count;
@@ -29,6 +31,6 @@ signed main() {
  for(auto [a, b]: dag) dp[b]+= dp[a];
  long long ans= 0;
  for(int i= 0; i < N; ++i) ans+= dp[scc.comp[i + N]] - 1;
- cout << ans << '\n';
+ out << ans << '\n';
  return 0;
 }

@@ -2,7 +2,11 @@
 #include <set>
 #include <vector>
 #include "neo/base/core/geo/Point.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 using i128= __int128;
 using u128= unsigned __int128;
 static u128 gcd128(u128 a, u128 b) {
@@ -17,15 +21,13 @@ struct Key {
  bool operator<(const Key& o) const { return a != o.a ? a < o.a : (b != o.b ? b < o.b : c < o.c); }
 };
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  using K= long long;
  int N, k;
- cin >> N >> k;
+ in >> N >> k;
  vector<Point<K>> ps(N);
- for(auto& p: ps) cin >> p;
+ for(auto& p: ps) in >> p;
  if(k == 1) {
-  cout << "Infinity" << '\n';
+  out << "Infinity" << '\n';
   return 0;
  }
  set<Key> lines;
@@ -42,6 +44,6 @@ signed main() {
    if(a < 0 || (a == 0 && b < 0)) a= -a, b= -b, c= -c;
    lines.insert({a, b, c});
   }
- cout << (long long)lines.size() << '\n';
+ out << (long long)lines.size() << '\n';
  return 0;
 }

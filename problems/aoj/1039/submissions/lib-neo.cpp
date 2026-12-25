@@ -2,20 +2,22 @@
 #include <cmath>
 #include <iostream>
 #include "neo/base/core/geo/Point.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  using R= long double;
- for(int N, M; cin >> N >> M && N;) {
+ for(int N, M; in >> N >> M && N;) {
   Point<R> D[N];
   R V[N];
-  for(int i= 0; i < N; ++i) cin >> D[i] >> V[i];
+  for(int i= 0; i < N; ++i) in >> D[i] >> V[i];
   int ans[N];
   fill_n(ans, N, 0);
   while(M--) {
    Point<R> FP, FV;
-   cin >> FP >> FV;
+   in >> FP >> FV;
    Point<R> v[N];
    R t[N], mn= 1e18, FV2= norm2(FV);
    fill_n(t, N, -1);
@@ -49,7 +51,7 @@ signed main() {
     D[i]+= mn * V[i] * v[i];
    }
   }
-  for(int i= 0; i < N; ++i) cout << ans[i] << " \n"[i == N - 1];
+  for(int i= 0; i < N; ++i) out << ans[i] << " \n"[i == N - 1];
  }
  return 0;
 }

@@ -5,18 +5,20 @@
 #include <string>
 #include <vector>
 #include "neo/base/engine/tree/Rerooting.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N;
- cin >> N;
+ in >> N;
  string S;
- cin >> S;
+ in >> S;
  int n= S.length();
  vector<array<int, 2>> es(N - 1);
  vector<char> c(N - 1);
- for(int i= 0; i < N - 1; ++i) cin >> es[i][0] >> es[i][1] >> c[i], --es[i][0], --es[i][1];
+ for(int i= 0; i < N - 1; ++i) in >> es[i][0] >> es[i][1] >> c[i], --es[i][0], --es[i][1];
  using Data= vector<int>;
  auto put_edge= [&](int, int e, Data d) {
   for(int i= n; i--;)
@@ -31,6 +33,6 @@ signed main() {
  auto put_vertex= [&](int, const Data& d) { return d; };
  int ans= 0;
  for(const auto& v: Rerooting<Data>(N, es, put_edge, op, Data(n + 1, 0), put_vertex)) ans= max(ans, v[n]);
- cout << ans << '\n';
+ out << ans << '\n';
  return 0;
 }

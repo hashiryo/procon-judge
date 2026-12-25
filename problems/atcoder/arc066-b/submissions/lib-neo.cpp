@@ -7,13 +7,15 @@
 #include <set>
 #include "neo/algo/count/automata/DFA.hpp"
 #include "neo/base/core/algebra/ZMod.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  using Mint= ZMod<int(1e9 + 7)>;
  long long N;
- cin >> N;
+ in >> N;
  using symbol_t= array<bool, 2>;
  vector<symbol_t> alp= {{0, 0}, {0, 1}, {1, 0}, {1, 1}};
  auto tr= [&](int s, symbol_t c) {
@@ -28,6 +30,6 @@ signed main() {
  DFA nfa(alp, 0, tr, ac);
  auto dfa_le0= leq_digits_lsb(N, 2).map_symbols(alp, [](symbol_t c) { return int(c[0]); });
  auto dfa_le1= leq_digits_lsb(N, 2).map_symbols(alp, [](symbol_t c) { return int(c[1]); });
- cout << (nfa & dfa_le0 & dfa_le1).count<Mint>(60) << '\n';
+ out << (nfa & dfa_le0 & dfa_le1).count<Mint>(60) << '\n';
  return 0;
 }

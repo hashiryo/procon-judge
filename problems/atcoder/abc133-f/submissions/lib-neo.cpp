@@ -7,7 +7,11 @@
 #include <vector>
 #include "neo/base/ds/range/PersistentSegmentTree.hpp"
 #include "neo/base/ds/tree/HeavyLightDecomposition.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 struct CntSum {
  struct T {
   int c;
@@ -17,15 +21,13 @@ struct CntSum {
  static T op(T a, T b) { return {a.c + b.c, a.s + b.s}; }
 };
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N, Q;
- cin >> N >> Q;
+ in >> N >> Q;
  vector<array<int, 2>> es(N - 1);
  vector<int> c(N - 1), d(N - 1);
- for(int i= 0; i < N - 1; ++i) cin >> es[i][0] >> es[i][1] >> c[i] >> d[i], --es[i][0], --es[i][1];
+ for(int i= 0; i < N - 1; ++i) in >> es[i][0] >> es[i][1] >> c[i] >> d[i], --es[i][0], --es[i][1];
  vector<array<int, 4>> qs(Q);
- for(auto& q: qs) cin >> q[0] >> q[1] >> q[2] >> q[3];
+ for(auto& q: qs) in >> q[0] >> q[1] >> q[2] >> q[3];
  vector<int> xs;
  xs.reserve(N + Q);
  for(int i= 0; i < N - 1; ++i) xs.push_back(c[i]);
@@ -52,7 +54,7 @@ signed main() {
   const bool has= k < m && xs[k] == x;
   auto get= [&](const PST& p) { return has ? p.get(k) : CntSum::T{0, 0}; };
   const CntSum::T a= get(ps[u]), b= get(ps[v]), l= get(ps[lca]);
-  cout << dep[u] + dep[v] - 2 * dep[lca] + y * (a.c + b.c - 2 * l.c) - (a.s + b.s - 2 * l.s) << '\n';
+  out << dep[u] + dep[v] - 2 * dep[lca] + y * (a.c + b.c - 2 * l.c) - (a.s + b.s - 2 * l.s) << '\n';
  }
  return 0;
 }

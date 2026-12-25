@@ -6,16 +6,18 @@
 #include <string>
 #include <vector>
 #include "neo/base/ds/string/RollingHash.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N, M;
- cin >> N >> M;
+ in >> N >> M;
  vector<vector<uint64_t>> dic(201), dic_p(201), dic_s(201);
  for(int i= 0; i < N; ++i) {
   string word;
-  cin >> word;
+  in >> word;
   RollingHash rh(word);
   int n= word.length();
   for(int j= 1; j <= n; ++j) dic_p[j].push_back(rh.sub(0, j).hash());
@@ -31,7 +33,7 @@ signed main() {
  RollingHash chars("abcdefghijklmnopqrstuvwxyz");
  for(int i= 0; i < M; ++i) {
   string slate;
-  cin >> slate;
+  in >> slate;
   int m= slate.length();
   int wi= -1;
   for(int j= 0; j < m; ++j)
@@ -53,7 +55,7 @@ signed main() {
   if(wi == -1) ans= count(dc, cur.hash());
   else
    for(int c= 26; c--;) ans+= count(dc, RollingHash::concat(RollingHash::concat(cur.sub(0, wi).hash(), chars.sub(c, c + 1).hash(), 1), cur.sub(wi + 1).hash(), cur.sub(wi + 1).size()));
-  cout << ans << '\n';
+  out << ans << '\n';
  }
  return 0;
 }

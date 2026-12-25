@@ -4,15 +4,17 @@
 #include <string>
 #include <vector>
 #include "neo/base/ds/string/AhoCorasickAutomaton.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 int main() {
- ios::sync_with_stdio(0);
- cin.tie(0);
  string S;
  int N;
- cin >> S >> N;
+ in >> S >> N;
  vector<string> T(N);
- for(int i= 0; i < N; i++) cin >> T[i];
+ for(int i= 0; i < N; i++) in >> T[i];
  AhoCorasickAutomaton<char> ac(T);
  int ans= 0;
  int s= ac.initial_state();
@@ -23,6 +25,6 @@ int main() {
    s= ac.initial_state();
   }
  }
- cout << ans << '\n';
+ out << ans << '\n';
  return 0;
 }

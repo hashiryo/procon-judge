@@ -2,23 +2,25 @@
 #include <iostream>
 #include <vector>
 #include "neo/base/core/geo/Convex.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int n;
- cin >> n;
+ in >> n;
  vector<Point<long long>> a(n);
- for(auto& p: a) cin >> p;
+ for(auto& p: a) in >> p;
  Convex<long long> cv(std::move(a));
  int m;
- cin >> m;
+ in >> m;
  bool ok = true;
  for(int i= 0; i < m; ++i) {
   Point<long long> p;
-  cin >> p;
+  in >> p;
   ok &= cv.where(p) == 1;
  }
- cout << (ok ? "YES" : "NO") << '\n';
+ out << (ok ? "YES" : "NO") << '\n';
  return 0;
 }

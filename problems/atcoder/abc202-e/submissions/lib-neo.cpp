@@ -4,25 +4,27 @@
 #include <vector>
 #include "neo/base/ds/range/WaveletMatrix.hpp"
 #include "neo/base/ds/tree/HeavyLightDecomposition.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N;
- cin >> N;
+ in >> N;
  vector<int> par(N, -1);
- for(int i= 1; i < N; ++i) cin >> par[i], --par[i];
+ for(int i= 1; i < N; ++i) in >> par[i], --par[i];
  HeavyLightDecomposition tree(par);
  vector<int> d(N);
  for(int v= N; v--;) d[tree.to_seq(v)]= tree.depth(v);
  WaveletMatrix<int> wm(d);
  int Q;
- cin >> Q;
+ in >> Q;
  while(Q--) {
   int U, D;
-  cin >> U >> D;
+  in >> U >> D;
   auto [l, r]= tree.subtree(U - 1);
-  cout << wm.count(l, r, D, D + 1) << '\n';
+  out << wm.count(l, r, D, D + 1) << '\n';
  }
  return 0;
 }

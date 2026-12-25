@@ -4,30 +4,32 @@
 #include "neo/algo/decide/graph/block_cut_tree.hpp"
 #include "neo/base/core/graph/EdgeList.hpp"
 #include "neo/base/ds/tree/HeavyLightDecomposition.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int n, m, q;
- cin >> n >> m >> q;
+ in >> n >> m >> q;
  EdgeList g(n, m);
  for(int i= 0; i < m; ++i) {
   int u, v;
-  cin >> u >> v;
+  in >> u >> v;
   g.es[i]= {--u, --v};
  }
  auto bct= block_cut_tree(n, g.es);
  HeavyLightDecomposition hld(bct.n, bct.es);
  while(q--) {
   int u, v, w;
-  cin >> u >> v >> w;
+  in >> u >> v >> w;
   --u, --v, --w;
-  if(!hld.connected(u, w) || !hld.connected(w, v)) cout << "NO";
+  if(!hld.connected(u, w) || !hld.connected(w, v)) out << "NO";
   else {
    int tmp= hld.dist(u, w) + hld.dist(w, v) - hld.dist(u, v);
-   cout << (tmp == 0 || tmp == 2 ? "YES" : "NO");
+   out << (tmp == 0 || tmp == 2 ? "YES" : "NO");
   }
-  if(q) cout << '\n';
+  if(q) out << '\n';
  }
  return 0;
 }

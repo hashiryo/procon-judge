@@ -6,16 +6,18 @@
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/base/ds/tree/Tree.hpp"
 #include "neo/base/engine/tree/Rerooting.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  using Mint= ZMod<1000000007>;
  int N, K;
- cin >> N >> K;
+ in >> N >> K;
  vector<array<int, 2>> es(N - 1);
  vector<vector<int>> adj(N);
- for(auto& [a, b]: es) cin >> a >> b, --a, --b, adj[a].push_back(b), adj[b].push_back(a);
+ for(auto& [a, b]: es) in >> a >> b, --a, --b, adj[a].push_back(b), adj[b].push_back(a);
  Tree tree(N, es, 0);
  using Data= vector<Mint>;
  auto put_edge= [&](int, int, const Data& d) { return d; };
@@ -42,6 +44,6 @@ signed main() {
   for(int k= 1; k < K; ++k) a[k]+= a[k - 1];
   ans+= a[K - 1];
  }
- cout << ans << '\n';
+ out << ans << '\n';
  return 0;
 }

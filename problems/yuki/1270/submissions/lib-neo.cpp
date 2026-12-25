@@ -4,14 +4,16 @@
 #include "neo/base/ds/range/segtree/AddMin.hpp"
 #include "neo/base/ds/range/segtree/Sum.hpp"
 #include "neo/base/engine/query/Mo.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner scanner;
+Printer printer;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N, Q;
- cin >> N >> Q;
+ scanner >> N >> Q;
  vector<int> a(N);
- for(int i= 0; i < N; ++i) cin >> a[i], --a[i];
+ for(int i= 0; i < N; ++i) scanner >> a[i], --a[i];
  Fenwick<monoid::Sum<int>> bitl(N), bitr(N);
  SegmentTree<monoid::AddMin<int>> seg(N, 0);
  int sum= 0, sz= 0;
@@ -23,7 +25,7 @@ signed main() {
  Mo mo;
  for(int q= 0; q < Q; ++q) {
   int l, r;
-  cin >> l >> r;
+  scanner >> l >> r;
   mo.query(--l, r);
  }
  auto addl= [&](int i) {
@@ -57,6 +59,6 @@ signed main() {
  vector<int> ans(Q);
  auto out= [&](int q) { ans[q]= sum + seg.prod(0, N) * sz; };
  mo.run(addl, addr, erasel, eraser, out);
- for(auto x: ans) cout << x << '\n';
+ for(auto x: ans) printer << x << '\n';
  return 0;
 }

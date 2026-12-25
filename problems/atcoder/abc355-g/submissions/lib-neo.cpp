@@ -8,23 +8,25 @@
 #include <iostream>
 #include <vector>
 #include "neo/algo/optimize/monge/larsch_dp.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 using i64= long long;
 using i128= __int128_t;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  int N, K;
- cin >> N >> K;
+ in >> N >> K;
  vector<i64> pos;
  pos.reserve(100000);
  for(int y= 1; y <= N; ++y) {
   int p;
-  cin >> p;
+  in >> p;
   for(int t= 0; t < p; ++t) pos.push_back(y);
  }
  const int M= pos.size();
- if(M == 0) return cout << 0 << '\n', 0;
+ if(M == 0) return out << 0 << '\n', 0;
  const int Kp= min(K, M);
  vector<i64> sp(M + 1, 0);
  for(int i= 0; i < M; ++i) sp[i + 1]= sp[i] + pos[i];
@@ -46,6 +48,6 @@ signed main() {
   if(M - (i64)(enc % BASE) >= Kp) lo= mid;
   else hi= mid;
  }
- cout << (i64)(solve(lo) / BASE) - lo * Kp << '\n';
+ out << (i64)(solve(lo) / BASE) - lo * Kp << '\n';
  return 0;
 }

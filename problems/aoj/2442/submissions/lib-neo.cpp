@@ -2,21 +2,23 @@
 #include <iostream>
 #include <vector>
 #include "neo/base/core/geo/Point.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  int N;
- cin >> N;
+ in >> N;
  vector<Point<int>> ps(N);
- for(int i= 0; i < N; i++) cin >> ps[i];
- if(N & 1) cout << "NA" << '\n';
+ for(int i= 0; i < N; i++) in >> ps[i];
+ if(N & 1) out << "NA" << '\n';
  else {
   Point p= ps[0] + ps[N / 2];
   bool isok= true;
   for(int i= N / 2; i--;) isok&= p == ps[i] + ps[N / 2 + i];
-  if(isok) cout << fixed << setprecision(10) << 0.5 * p.x << " " << 0.5 * p.y << '\n';
-  else cout << "NA" << '\n';
+  if(isok) out.fixed(10), out <<0.5 * p.x << " " << 0.5 * p.y << '\n';
+  else out << "NA" << '\n';
  }
  return 0;
 }

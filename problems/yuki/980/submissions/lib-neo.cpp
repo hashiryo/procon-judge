@@ -6,13 +6,15 @@
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/base/core/convolve/crt.hpp"
 #include "neo/base/core/convolve/ntt.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  using Mint= ZMod<1000000007>;
  Mint p;
- cin >> p;
+ in >> p;
  const int q_max= 2000000;
  vector<Mint> a(q_max);
  a[0]= 0, a[1]= 1;
@@ -20,11 +22,11 @@ signed main() {
  auto b= convolve<Crt>(a, a);
  b.resize(q_max + 1);
  int Q;
- cin >> Q;
+ in >> Q;
  while(Q--) {
   int q;
-  cin >> q;
-  cout << b[q - 2] << '\n';
+  in >> q;
+  out << b[q - 2] << '\n';
  }
  return 0;
 }

@@ -2,15 +2,17 @@
 #include <iostream>
 #include <algorithm>
 #include "neo/base/core/util/fibonacci_search.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  int N, R;
- cin >> N >> R;
+ in >> N >> R;
  if(R > N - R) R= N - R;
  long long A[N - 1];
- for(int i= 0; i < N - 1; ++i) cin >> A[i];
+ for(int i= 0; i < N - 1; ++i) in >> A[i];
  long long B[N];
  fill_n(B, N, 0);
  for(int i= 0; i < N - 1; ++i) B[i]+= A[i], B[i + 1]+= A[i];
@@ -25,6 +27,6 @@ signed main() {
  };
  auto a= *max_element(B, B + N);
  auto [_, ans]= fibonacci_search<false>(f, -3 * a, 3 * a);
- cout << ans << '\n';
+ out << ans << '\n';
  return 0;
 }

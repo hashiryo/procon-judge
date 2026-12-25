@@ -5,15 +5,17 @@
 #include <vector>
 #include <numeric>
 #include "neo/base/ds/seq/Sequence.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  using WBT= Sequence<int, true>;
  int H, W;
- cin >> H >> W;
+ in >> H >> W;
  vector<string> A(H);
- for(int i= 0; i < H; ++i) cin >> A[i];
+ for(int i= 0; i < H; ++i) in >> A[i];
  WBT row, col;
  {
   vector<int> v(H);
@@ -26,10 +28,10 @@ signed main() {
   col= WBT(v);
  }
  int Q;
- cin >> Q;
+ in >> Q;
  while(Q--) {
   int a, b;
-  cin >> a >> b;
+  in >> a >> b;
   {
    auto [l, r]= row.split(a);
    l.reverse(), r.reverse();
@@ -45,9 +47,9 @@ signed main() {
  auto col_= col.dump();
  for(int i= 0; i < H; ++i) {
   for(int j= 0; j < W; ++j) {
-   cout << A[row_[i]][col_[j]];
+   out << A[row_[i]][col_[j]];
   }
-  cout << '\n';
+  out << '\n';
  }
  return 0;
 }

@@ -2,22 +2,24 @@
 #include <vector>
 #include <array>
 #include "neo/base/ds/range/WaveletMatrix.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N;
- cin >> N;
+ in >> N;
  vector<int> A(N);
- for(int i= 0; i < N; ++i) cin >> A[i], --A[i];
+ for(int i= 0; i < N; ++i) in >> A[i], --A[i];
  WaveletMatrix wm(A);
  vector<array<int, 4>> dat;
  dat.push_back({0, N, 0, N});
  int Q;
- cin >> Q;
+ in >> Q;
  while(Q--) {
   int t, s, x;
-  cin >> t >> s >> x;
+  in >> t >> s >> x;
   auto [l, r, u, d]= dat[s];
   if(t == 1) {
    if(wm.count(l, r, u, d) <= x) dat.push_back({0, 0, 0, 0});
@@ -36,7 +38,7 @@ signed main() {
   }
   {
    auto [l, r, u, d]= dat.back();
-   cout << wm.count(l, r, u, d) << '\n';
+   out << wm.count(l, r, u, d) << '\n';
   }
  }
  return 0;

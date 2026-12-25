@@ -4,16 +4,18 @@
 #include <vector>
 #include <algorithm>
 #include "neo/algo/count/automata/DFA.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N;
- cin >> N;
+ in >> N;
  int64_t L, R;
- cin >> L >> R;
+ in >> L >> R;
  vector<int64_t> A(N);
- for(int i= 0; i < N; ++i) cin >> A[i];
+ for(int i= 0; i < N; ++i) in >> A[i];
  vector alp= {0, 1};
  auto dfa_l= geq_digits(L, 2, 61), dfa_r= leq_digits(R, 2, 61);
  using state_t= pair<vector<int>, int>;
@@ -41,6 +43,6 @@ signed main() {
  };
  DFA dfa_x(alp, init, tr_x, ac_x, rej);
  auto dfa= dfa_l & dfa_r & dfa_x;
- cout << dfa.count<int64_t>(61) << '\n';
+ out << dfa.count<int64_t>(61) << '\n';
  return 0;
 }

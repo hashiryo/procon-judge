@@ -6,35 +6,37 @@
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/base/ds/kd/KdDual.hpp"
 #include "neo/base/ds/tree/HeavyLightDecomposition.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 using Mint= ZMod<998244353>;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N, Q;
- cin >> N >> Q;
+ in >> N >> Q;
  vector<array<int, 2>> es(N - 1);
- for(auto& e: es) cin >> e[0] >> e[1], --e[0], --e[1];
+ for(auto& e: es) in >> e[0] >> e[1], --e[0], --e[1];
  HeavyLightDecomposition tree(N, es, 0);
  vector<array<int, 2>> pt(N);
  vector<unsigned> init(N);
  for(int v= 0; v < N; ++v) {
   long long X;
-  cin >> X;
+  in >> X;
   pt[v]= {tree.to_seq(v), tree.depth(v)};
   init[v]= Mint(X).val();
  }
  KdDual<KdRingMod998, 2> kd(pt, init);
  while(Q--) {
   int t;
-  cin >> t;
+  in >> t;
   if(t == 1) {
    int V;
-   cin >> V, --V;
-   cout << kd.get(V) << "\n";
+   in >> V, --V;
+   out << kd.get(V) << "\n";
   } else if(t == 2) {
    int V, K, C, D;
-   cin >> V >> K >> C >> D, --V;
+   in >> V >> K >> C >> D, --V;
    const unsigned ca= Mint(C).val(), da= Mint(D).val();
    for(int i= 0; i <= K; ++i) {
     const int p= tree.parent(V);
@@ -49,12 +51,12 @@ signed main() {
    }
   } else if(t == 3) {
    int V, C, D;
-   cin >> V >> C >> D, --V;
+   in >> V >> C >> D, --V;
    auto [l, r]= tree.subtree(V);
    kd.apply({l, 0}, {r, N + 1}, Mint(C).val(), Mint(D).val());
   } else {
    int U, V, C, D;
-   cin >> U >> V >> C >> D, --U, --V;
+   in >> U >> V >> C >> D, --U, --V;
    const unsigned ca= Mint(C).val(), da= Mint(D).val();
    tree.path(U, V, [&](int a, int b) {
     if(a > b) swap(a, b);

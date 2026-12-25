@@ -3,20 +3,22 @@
 #include <unordered_map>
 #include <vector>
 #include "neo/base/ds/set/PotentializedUnionFind.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  long long dist;
- cin >> dist;
+ in >> dist;
  int n;
- cin >> n;
+ in >> n;
  vector<long long> S(n);
- for(int i= 0; i < n; ++i) cin >> S[i];
+ for(int i= 0; i < n; ++i) in >> S[i];
  int m;
- cin >> m;
+ in >> m;
  vector<long long> D(m);
- for(int i= 0; i < m; ++i) cin >> D[i];
+ for(int i= 0; i < m; ++i) in >> D[i];
  vector<pair<int, int>> ps;
  for(int i= n; i--;)
   for(int j= i; j--;) ps.emplace_back(j, i);
@@ -60,6 +62,6 @@ signed main() {
   diff[i]= -1, dfs(dfs, i + 1);
  };
  dfs(dfs, 0);
- cout << ans << '\n';
+ out << ans << '\n';
  return 0;
 }

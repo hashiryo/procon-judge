@@ -5,19 +5,21 @@
 #include <array>
 #include <set>
 #include "neo/base/ds/kd/KdTree.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 struct RMQ {
  using T= long long;
  static T ti() { return -(1ll << 60); }
  static T op(T l, T r) { return max(l, r); }
 };
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N;
- cin >> N;
+ in >> N;
  vector<array<int, 4>> dat(N);
- for(int i= 0; i < N; ++i) cin >> dat[i][0] >> dat[i][1] >> dat[i][2] >> dat[i][3];
+ for(int i= 0; i < N; ++i) in >> dat[i][0] >> dat[i][1] >> dat[i][2] >> dat[i][3];
  sort(dat.begin(), dat.end(), [&](auto& l, auto& r) { return l[2] == r[2] ? l[0] < r[0] : l[2] < r[2]; });
  set<array<long long, 2>> st1, st2;
  st1.insert({0, 0}), st2.insert({0, 0});
@@ -42,6 +44,6 @@ signed main() {
   ans= max(ans, dp);
   kdt1.mul(i1[{x, x + y - t}], dp), kdt2.mul(i2[{x, x - y + t}], dp);
  }
- cout << ans << '\n';
+ out << ans << '\n';
  return 0;
 }

@@ -4,21 +4,23 @@
 #include <iostream>
 #include <vector>
 #include "neo/algo/optimize/matching/weighted_matching.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int n;
- cin >> n;
+ in >> n;
  vector<array<int, 2>> es;
  vector<long long> w;
  es.reserve(n * n), w.reserve(n * n);
  for(int i= 0; i < n; ++i)
   for(int j= 0; j < n; ++j) {
    long long F;
-   cin >> F;
+   in >> F;
    es.push_back({i, j}), w.push_back(F);
   }
- cout << max_weight_matching(n, es, w).weight << '\n';
+ out << max_weight_matching(n, es, w).weight << '\n';
  return 0;
 }

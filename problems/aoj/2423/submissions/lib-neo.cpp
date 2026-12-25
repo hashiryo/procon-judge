@@ -4,7 +4,11 @@
 #include <vector>
 #include "neo/algo/compute/geo/min_enclosing_circle.hpp"
 #include "neo/base/core/geo/Circle.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 // 二部グラフの最大マッチング (左 0..L-1、右は adj の値 0..R-1)。左の番号の小さい順に、
 // 相手の列が辞書順で最小になるものを選ぶ。mylib の bipartite_matching<true> と同じ手順。
 namespace lex_matching_internal {
@@ -49,8 +53,6 @@ vector<int> solve(int L, int R, vector<vector<int>> adj) {
 }
 }
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
  using R= long double;
  auto mec_r= [](const vector<Point<R>>& qs) {
   auto s= min_enclosing_circle(qs);
@@ -59,15 +61,15 @@ signed main() {
   return circumscribed_circle(s.a, s.b, s.c).r;
  };
  int n, m;
- cin >> n >> m;
+ in >> n >> m;
  vector<R> rs(n);
- for(int i= 0; i < n; i++) cin >> rs[i];
+ for(int i= 0; i < n; i++) in >> rs[i];
  vector<vector<int>> adj(m);
  for(int j= 0; j < m; j++) {
   int p;
-  cin >> p;
+  in >> p;
   vector<Point<R>> ps(p);
-  for(int k= 0; k < p; k++) cin >> ps[k];
+  for(int k= 0; k < p; k++) in >> ps[k];
   R r= mec_r(ps);
   for(int i= 0; i < n; i++)
    if(sgn(rs[i] - r) >= 0) adj[j].push_back(i);
@@ -75,8 +77,8 @@ signed main() {
  auto mate= lex_matching_internal::solve(m, n, adj);
  int cnt= 0;
  for(int l= 0; l < m; ++l) cnt+= mate[l] != -1;
- if(cnt < m) cout << "NG" << '\n';
+ if(cnt < m) out << "NG" << '\n';
  else
-  for(int l= 0; l < m; ++l) cout << mate[l] - m + 1 << '\n';
+  for(int l= 0; l < m; ++l) out << mate[l] - m + 1 << '\n';
  return 0;
 }

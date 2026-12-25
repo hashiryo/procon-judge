@@ -3,14 +3,16 @@
 #include "neo/base/core/util/compress.hpp"
 #include "neo/base/ds/range/Fenwick.hpp"
 #include "neo/base/ds/range/segtree/Sum.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(0);
  int N, K;
- cin >> N >> K;
+ in >> N >> K;
  long long A[N];
- for(int i= 0; i < N; i++) cin >> A[i];
+ for(int i= 0; i < N; i++) in >> A[i];
  vector<long long> vec(A, A + N);
  auto xs= compress(vec);
  Fenwick<monoid::Sum<int>> bit1(xs.size());
@@ -33,6 +35,6 @@ signed main() {
    add(i - K + 1, -1);
   }
  }
- cout << ans << "\n";
+ out << ans << "\n";
  return 0;
 }

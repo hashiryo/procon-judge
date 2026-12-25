@@ -1,18 +1,20 @@
 #include <iomanip>
 #include <iostream>
 #include "neo/base/core/geo/Segment.hpp"
+#include "neo/base/core/io/Printer.hpp"
+#include "neo/base/core/io/Scanner.hpp"
 using namespace std;
+Scanner in;
+Printer out;
 signed main() {
- cin.tie(0);
- ios::sync_with_stdio(false);
- cout << fixed << setprecision(12);
+ out.fixed(12);
  int q;
- cin >> q;
+ in >> q;
  while(q--) {
   Segment<long double> s, t;
-  cin >> s.p >> s.q >> t.p >> t.q;
+  in >> s.p >> s.q >> t.p >> t.q;
   auto ans= cross_points(s, t)[0];
-  cout << ans.x << " " << ans.y << '\n';
+  out << ans.x << " " << ans.y << '\n';
  }
  return 0;
 }
