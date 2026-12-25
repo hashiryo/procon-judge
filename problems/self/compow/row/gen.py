@@ -29,6 +29,7 @@ seed 0 から 23 は本番のケース。一次係数の位数 q と、止まる
  21: n = 10^5、線形化できる形 (a = 3)、k = 10^9
  22: n = 10^5、g = 2 (a = -1)、k = p
  23: n = 5000、q = 7、g = 7、k = 10^9 (Lift を何段も重ねる)
+ 24: n = 120、g = 1 (a = 1、f[3] = f[2]^2 で rho = 0)、k = 10^9
 
 seed 1000 以上は、愚直解 (brute.hpp) と突き合わせる小さい入力。n は 20 以下で、位数 q と k を
 p - 1 の約数と k = 0、1、2、3、p - 1、p、p + 1、10^9 以下から選ぶ。
@@ -95,12 +96,15 @@ def production(seed: int) -> tuple[int, int, list[int]]:
         21: (100000, P - 1, 10**9, None),
         22: (100000, 2, P, None),
         23: (5000, 7, 10**9, 7),
+        24: (120, 1, 10**9, None),
     }
     n, q, k, stop_at = table[seed]
     a = root_of_order(q)
     f = random_f(rng, n, a, stop_at)
     if seed == 7:
         f[3] = 0  # a = 1、g = 1 のとき beta = f[3] なので beta = 0 になる
+    if seed == 24:
+        f[3] = f[2] * f[2] % P  # a = 1、g = 1 のとき rho = 1 - beta / c^2 = 0 になる
     return n, k, f
 
 

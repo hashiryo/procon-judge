@@ -19,7 +19,7 @@ kind = "base"
 [testdata]
 source = "local"
 generator = "gen.py"
-count = 24
+count = 25
 reference = "submissions/reference.hpp"
 
 [compare]
