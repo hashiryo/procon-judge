@@ -16,29 +16,11 @@ int main() {
  FastIn in;
  FastOut out;
  int n = in.read_int(), q = in.read_int();
- LinkCutTree<CompM> lct(n);
- for (int i = 0; i < n; ++i) {
-  unsigned a = in.read_u32(), b = in.read_u32();
-  lct.init_value(i, {a, b});
- }
- if (n > 1) {
-  std::vector<int> head(n, -1), to(2 * (n - 1)), nxt(2 * (n - 1));
-  int ec = 0;
-  for (int i = 0; i < n - 1; ++i) {
-   int u = in.read_int(), v = in.read_int();
-   to[ec] = v, nxt[ec] = head[u], head[u] = ec++;
-   to[ec] = u, nxt[ec] = head[v], head[v] = ec++;
-  }
-  std::vector<int> par(n, -1), st;
-  st.reserve(n), st.push_back(0), par[0] = 0;
-  while (!st.empty()) {
-   int x = st.back();
-   st.pop_back();
-   for (int e = head[x]; e != -1; e = nxt[e])
-    if (int y = to[e]; par[y] < 0) par[y] = x, st.push_back(y);
-  }
-  for (int v = 1; v < n; ++v) lct.init_parent(v, par[v]);
- }
+ std::vector<CompM::T> a(n);
+ for (auto& [c, d] : a) c = in.read_u32(), d = in.read_u32();
+ std::vector<std::pair<int, int>> es(n - 1);
+ for (auto& [u, v] : es) u = in.read_int(), v = in.read_int();
+ LinkCutTree<CompM> lct(n, es, a);
  for (int qi = 0; qi < q; ++qi) {
   int t = in.read_int();
   if (t == 0) {

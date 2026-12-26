@@ -21,12 +21,9 @@ int main() {
   int n = in.read_int(), q = in.read_int();
   std::vector<long long> a(n);
   for (int i = 0; i < n; ++i) a[i] = (long long)in.read_u64();
-  SubtreeAddLinkCutTree<AddSum> lct(n);
-  for (int i = 0; i < n; ++i) lct.set(i, a[i]);
-  for (int i = 0; i < n - 1; ++i) {
-    int u = in.read_int(), v = in.read_int();
-    lct.link(u, v);
-  }
+  std::vector<std::pair<int, int>> es(n - 1);
+  for (auto &[u, v] : es) u = in.read_int(), v = in.read_int();
+  SubtreeAddLinkCutTree<AddSum> lct(n, es, a);
   for (int qi = 0; qi < q; ++qi) {
     int t = in.read_int();
     if (t == 0) {

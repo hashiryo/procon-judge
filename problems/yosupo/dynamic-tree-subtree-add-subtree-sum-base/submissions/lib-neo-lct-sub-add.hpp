@@ -17,26 +17,8 @@ struct Solver {
     static E inve(E e) { return -e; }
   };
 
-  static vector<int> parents(int n, const vector<pair<int, int>> &edges) {
-    vector<vector<int>> g(n);
-    for (auto [u, v] : edges) g[u].push_back(v), g[v].push_back(u);
-    vector<int> par(n, -1), st{0};
-    par[0] = 0;
-    while (!st.empty()) {
-      int x = st.back();
-      st.pop_back();
-      for (int y : g[x])
-        if (par[y] < 0) par[y] = x, st.push_back(y);
-    }
-    return par;
-  }
-
   SubtreeAddLinkCutTree<AddSum> lct;
-  Solver(int n, const vector<i64> &a, const vector<pair<int, int>> &edges) : lct(n) {
-    for (int i = 0; i < n; ++i) lct.set(i, a[i]);
-    const vector<int> par = parents(n, edges);
-    for (int v = 1; v < n; ++v) lct.link(v, par[v]);
-  }
+  Solver(int n, const vector<i64> &a, const vector<pair<int, int>> &edges): lct(n, edges, a) {}
   void cut(int u, int v) { lct.cut(u, v); }
   void link(int u, int v) { lct.link(u, v); }
   void subtree_add(int v, int p, i64 x) { lct.apply_subtree(v, p, x); }
