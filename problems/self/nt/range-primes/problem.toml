@@ -1,0 +1,20 @@
+id = "self-nt-range-primes"
+title = "区間の素数の列挙"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 1024
+
+[harness]
+kind = "base"
+
+# T 組の (lo, hi) (0 <= lo <= hi < 2^64) を読み、組ごとに lo <= p <= hi の素数の個数と、小さい順の列のハッシュを出す。
+# 時間は、すべての組の列を作り終えるまでを測る。幅は最大 10^8、hi は 10^9 から 2^64 - 1 まで。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 13
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
