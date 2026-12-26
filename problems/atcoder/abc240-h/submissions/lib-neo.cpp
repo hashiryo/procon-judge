@@ -7,18 +7,13 @@
 #include <string>
 #include <utility>
 #include <vector>
-#include "neo/base/ds/range/SegmentTree.hpp"
+#include "neo/base/ds/range/segtree/Min.hpp"
 #include "neo/base/ds/string/SuffixLCP.hpp"
 #include "neo/base/core/io/Printer.hpp"
 #include "neo/base/core/io/Scanner.hpp"
 using namespace std;
 Scanner in;
 Printer out;
-struct RMQ {
- using T= int;
- static T ti() { return -(1 << 30); }
- static T op(T a, T b) { return max(a, b); }
-};
 signed main() {
  int N;
  in >> N;
@@ -36,12 +31,9 @@ signed main() {
   return a.second == b.second ? a.first > b.first : a.second < b.second;
  };
  stable_sort(subs.begin(), subs.end(), cmp);
- SegmentTree<RMQ> seg(N + 1);
+ SegmentTree<monoid::Max<int>> seg(N + 1);
  seg.set(0, 0);
- for(auto [l, n]: subs) {
-  int r= l + n;
-  seg.set(r, max(seg[r], seg.prod(0, l + 1) + 1));
- }
+ for(auto [l, n]: subs) seg.mul(l + n, seg.prod(0, l + 1) + 1);
  out << seg.prod(0, N + 1) << '\n';
  return 0;
 }

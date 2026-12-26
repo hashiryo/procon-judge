@@ -1,7 +1,7 @@
 // anti monge — NeoLibrary の LiChaoTree に、関数 dp[j] + D[j][i] を載せる (lib.cpp と同じ解き方)。
 // 関数の型は番号 j だけを持つ。木は渡した範囲の中の x でだけ関数を呼ぶので、添字は溢れない。
+// 表を引く評価が重いので none() は書かず、関数の載っていない節では評価しない形にする。
 #include <algorithm>
-#include <limits>
 #include <vector>
 #include "neo/algo/optimize/line/LiChaoTree.hpp"
 #include "neo/base/core/io/Printer.hpp"
@@ -14,8 +14,7 @@ static vector<vector<int>> D;
 static vector<int> dp;
 struct Fn {
   int j;
-  int operator()(long long x) const { return j < 0 ? numeric_limits<int>::max() : dp[j] + D[j][x]; }
-  static Fn none() { return {-1}; }
+  int operator()(long long x) const { return dp[j] + D[j][x]; }
 };
 signed main() {
   in >> N;
