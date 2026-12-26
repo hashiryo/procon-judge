@@ -1,11 +1,11 @@
 {
  "schema": 1,
- "generated_at": "2026-12-26T12:15:54Z",
- "judge_sha": "4e49f347a76400b7985676382fee8b7a6b823e94",
+ "generated_at": "2026-12-26T13:10:18Z",
+ "judge_sha": "710d783144d3f84148e6f4a8d10440bf20a09bd3",
  "library_sha": "02b5067aadbe2a5d64026f19d2da0b46839323b1",
  "library_shas": {
   "Library": "02b5067aadbe2a5d64026f19d2da0b46839323b1",
-  "NeoLibrary": "49dc1464dd4af40647f312be1570fb42ff62862b"
+  "NeoLibrary": "9ff1d5c6d34cd3baca18084686c338349fd3c9e9"
  },
  "env": "x64-gcc",
  "cpu": "QEMU Haswell-noTSX (AVX2、BMI2、FMA、pclmul。vpclmulqdq、GFNI、AVX-512 なし)",
@@ -372,28 +372,6 @@
    ],
    "status": "AC",
    "case_count": 10,
-   "failed_cases": [],
-   "failed_case": null
-  },
-  {
-   "problem": "yosupo-rectangle-add-point-get",
-   "submission": "submissions/lib-neo-ops.hpp",
-   "headers": [
-    "neo/base/ds/2d/rectangle_add_point_get.hpp"
-   ],
-   "status": "AC",
-   "case_count": 19,
-   "failed_cases": [],
-   "failed_case": null
-  },
-  {
-   "problem": "yosupo-static-range-lis-query",
-   "submission": "submissions/lib-neo-static.hpp",
-   "headers": [
-    "neo/base/ds/range/StaticRangeLIS.hpp"
-   ],
-   "status": "AC",
-   "case_count": 15,
    "failed_cases": [],
    "failed_case": null
   },
