@@ -21,7 +21,7 @@ struct Solver {
     auto ps = sums_of_powers_on_primes<Zm>(n, 1);  // ps[0] = sum 1, ps[1] = sum p
     // 素数の上では f(p) = a + b p。f(p^e) = a e + b p。
     auto f = [&](u64 p, int e) { return am * Zm(e) + bm * Zm(p); };
-    ans = multiplicative_sum<Zm>(am * ps[0] + bm * ps[1], f).val();
+    ans = multiplicative_sum<Zm>(am * std::move(ps[0]) + bm * std::move(ps[1]), f).val();
   }
 
   u64 answer() const { return ans; }
