@@ -8,6 +8,8 @@
 #include <array>
 #include <cassert>
 #include <cstddef>
+#include <functional>
+#include <queue>
 #include <type_traits>
 #include <vector>
 #include "neo/algo/optimize/clique/clique.hpp"
@@ -15,6 +17,79 @@
 namespace bk_els_internal {
 using clique_internal::u64;
 using clique_internal::u128;
+using clique_internal::row;
+using clique_internal::count_row;
+// 最小幅 (smallest-last) の順。次数の小さい頂点から順に外し、次数が同じなら番号の小さい頂点から外す。
+// 外した順の逆を並べる。新番号 i の頂点はこの順の i 番目で、この順に番号を振り直して根で 1 回彩色すると、
+// 貪欲彩色の色の数が小さくなりやすい (Prosser, arXiv:1207.4616)。
+inline std::vector<int> smallest_last_order(const std::vector<u128>& adj, int n, int w) {
+ using node= std::pair<int, int>;  // (次数, 頂点)
+ std::priority_queue<node, std::vector<node>, std::greater<node>> pq;
+ std::vector<int> deg(n);
+ for(int v= 0; v < n; ++v) {
+  deg[v]= count_row(row(adj, w, v), w);
+  pq.emplace(deg[v], v);
+ }
+ std::vector<char> gone(n, 0);
+ std::vector<int> removal;
+ removal.reserve(n);
+ for(int step= 0; step < n; ++step) {
+  // 次数は減る一方なので、残っている頂点について最後に push した (次数, 番号) が最初に出てくる。
+  int v;
+  while(true) {
+   const node p= pq.top();
+   pq.pop();
+   if(!gone[p.second] && deg[p.second] == p.first) {
+    v= p.second;
+    break;
+   }
+  }
+  gone[v]= 1, removal.push_back(v);
+  const u128* a= row(adj, w, v);
+  for(int i= 0; i < w; ++i) {
+   u64 lo= u64(a[i]), hi= u64(a[i] >> 64);
+   for(; lo; lo&= lo - 1) {
+    const int u= i * 128 + __builtin_ctzll(lo);
+    if(gone[u]) continue;
+    --deg[u], pq.emplace(deg[u], u);
+   }
+   for(; hi; hi&= hi - 1) {
+    const int u= i * 128 + 64 + __builtin_ctzll(hi);
+    if(gone[u]) continue;
+    --deg[u], pq.emplace(deg[u], u);
+   }
+  }
+ }
+ std::vector<int> order(n);
+ for(int i= 0; i < n; ++i) order[i]= removal[n - 1 - i];
+ return order;
+}
+// 頂点を to_new で振り直した隣接を組む。build で多重辺は 1 本のビットにしてあるので、u < v の組だけを見る。
+inline std::vector<u128> renumber(const std::vector<u128>& adj, int n, int w, const std::vector<int>& to_new) {
+ std::vector<u128> ret(std::size_t(n) * w);
+ for(int u= 0; u < n; ++u) {
+  const u128* a= row(adj, w, u);
+  const int ru= to_new[u];
+  for(int i= 0; i < w; ++i) {
+   u64 lo= u64(a[i]), hi= u64(a[i] >> 64);
+   for(; lo; lo&= lo - 1) {
+    const int v= i * 128 + __builtin_ctzll(lo);
+    if(v <= u) continue;
+    const int rv= to_new[v];
+    ret[std::size_t(ru) * w + (rv >> 7)]|= u128(1) << (rv & 127);
+    ret[std::size_t(rv) * w + (ru >> 7)]|= u128(1) << (ru & 127);
+   }
+   for(; hi; hi&= hi - 1) {
+    const int v= i * 128 + 64 + __builtin_ctzll(hi);
+    if(v <= u) continue;
+    const int rv= to_new[v];
+    ret[std::size_t(ru) * w + (rv >> 7)]|= u128(1) << (rv & 127);
+    ret[std::size_t(rv) * w + (ru >> 7)]|= u128(1) << (ru & 127);
+   }
+  }
+ }
+ return ret;
+}
 template <class F>
 [[gnu::always_inline]] inline bool emit(const F& out, std::vector<int>& clique) {
   if constexpr (std::is_same_v<std::invoke_result_t<const F&, std::vector<int>&>, bool>) return !out(clique);
@@ -155,13 +230,13 @@ inline std::vector<std::vector<int>> solve(int n, const std::vector<std::array<i
   if (n == 0) return res;
   const int w = (n + 127) >> 7;
   std::vector<clique_internal::u128> adj = clique_internal::build(n, es);
-  const std::vector<int> sl = clique_internal::smallest_last_order(adj, n, w);
+  const std::vector<int> sl = bk_els_internal::smallest_last_order(adj, n, w);
   std::vector<int> to_new(n), to_old(n);
   for (int i = 0; i < n; ++i) {
     to_old[i] = sl[n - 1 - i];
     to_new[to_old[i]] = i;
   }
-  std::vector<clique_internal::u128> adj2 = clique_internal::renumber(adj, n, w, to_new);
+  std::vector<clique_internal::u128> adj2 = bk_els_internal::renumber(adj, n, w, to_new);
   auto collect = [&](const std::vector<int> &c) { res.push_back(c); };
   bk_els_internal::Enumerator<decltype(collect)> solver(adj2, w, to_old, collect);
   solver.run(n);
