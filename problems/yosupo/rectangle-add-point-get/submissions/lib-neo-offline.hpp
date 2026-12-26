@@ -13,7 +13,7 @@ struct Solver {
       : rect_(rect), query_(query) {}
 
   void run() {
-    OfflineRectangleAddPointGet<i64, i64> offline;
+    OfflineRectangleAddPointGet<int, i64> offline;
     for (const auto &e : rect_) offline.add(e[0], e[1], e[2], e[3], e[4]);
     for (const auto &e : query_) {
       if (e[0] == 0)
