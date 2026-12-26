@@ -3,7 +3,7 @@
 #include <vector>
 #include "pj.hpp"
 #include "neo/algo/count/string/wildcard_pattern_matching.hpp"
-// 名前の付いたワイルドカード一致の関数を呼ぶ。構築はなく、run() の中で 3 本の相関を取る。
+// 名前の付いたワイルドカード一致の関数を呼ぶ。構築は文字列を写すだけで、照合はすべて run() の中で行う。
 struct Solver {
   std::string s, t, ans;
 

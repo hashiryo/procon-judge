@@ -2,7 +2,7 @@ id = "self-range-product-affine-batch"
 title = "1 次関数の合成の区間の積 (問いをまとめて受ける、N = Q = 5 × 10^5 まで)"
 
 # self-range-product-affine と同じ入力で、問いを 1 つずつではなくまとめて渡す。計測区間の中で問いの列を全部
-# 受けるので、オフラインの分割統治 (NeoLibrary の offline_range_product) が使える。前計算も計測区間の中に
+# 受けるので、オフラインの分割統治 (old-neo-offline-range-product.hpp) が使える。前計算も計測区間の中に
 # 入れる (base.cpp の冒頭の決め)。比べたいのは前計算の重さと問いの速さの兼ね合いで、外に出すと表を大きく
 # 持つ実装ほど得をする。
 [limits]

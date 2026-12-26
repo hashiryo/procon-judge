@@ -1,7 +1,6 @@
 #pragma once
-// NeoLibrary の four_cycles_per_edge (neo/algo/count/graph/four_cycles.hpp)。この問題で書き比べた simple_bitset の提出と
-// 同じ中身 (CSR の 2 回の走査と、単純なグラフで頂点が少ないときの bitset の道) で、前処理 (同じ両端の辺の圧縮、次数の
-// 順位、CSR、整列) を関数の中で行うため、計測区間の中に入る。
+// NeoLibrary の four_cycles_per_edge (neo/algo/count/graph/four_cycles.hpp)。順位の低い頂点だけを通る 2 歩の道の走査と、共通の
+// 隣の数の表を、手間の見積もりで選ぶ。前処理 (次数の順位、同じ両端の辺の圧縮、隣接) も関数の中で行うため、計測区間の中に入る。
 #include <array>
 #include <cstddef>
 #include <vector>

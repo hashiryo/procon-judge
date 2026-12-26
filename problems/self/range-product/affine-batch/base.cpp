@@ -10,7 +10,7 @@
 //
 // 前処理と問いの両方を計測区間に入れる。比べたいのは前処理の重さと問いの速さの兼ね合いで、前処理を外に出すと
 // 表を大きく持つ実装ほど得をする (yosupo/staticrmq と同じ決め)。比べるのは、問いをまとめて受ける分割統治
-// (offline_range_product)、BlockDisjointSparseTable、StaticRangeProduct、普通のセグメント木。
+// (old-neo-offline-range-product.hpp)、BlockDisjointSparseTable、StaticRangeProduct、普通のセグメント木。
 // 積は可換でも冪等でもない。
 //
 // seed ごとの中身は gen.py の docstring のとおり (self-range-product-affine と同じ)。
