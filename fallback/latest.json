@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "generated_at": "2026-12-26T05:46:20Z",
- "judge_sha": "da5646a8f2767bb28b9dda0c19598118493f7d33",
+ "generated_at": "2026-12-26T11:28:47Z",
+ "judge_sha": "e49f75a0320fc58bda522756b36384566ea7a8d3",
  "library_sha": "02b5067aadbe2a5d64026f19d2da0b46839323b1",
  "library_shas": {
   "Library": "02b5067aadbe2a5d64026f19d2da0b46839323b1",
@@ -394,17 +394,6 @@
    ],
    "status": "AC",
    "case_count": 15,
-   "failed_cases": [],
-   "failed_case": null
-  },
-  {
-   "problem": "yosupo-wildcard-pattern-matching",
-   "submission": "submissions/lib-neo-fast.hpp",
-   "headers": [
-    "neo/algo/count/string/wildcard_pattern_matching_fast.hpp"
-   ],
-   "status": "AC",
-   "case_count": 19,
    "failed_cases": [],
    "failed_case": null
   },
