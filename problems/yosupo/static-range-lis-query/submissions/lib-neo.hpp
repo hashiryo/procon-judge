@@ -1,6 +1,6 @@
 #pragma once
-// NeoLibrary の RangeLIS (neo/base/ds/range/RangeLIS.hpp。doubling の seaweed の行を WaveletMatrix に載せる) を
-// 呼ぶだけの薄い包み。同じ問題の lib-neo-wm-fast.hpp と同じ中身を、型にまとめたもの。
+// NeoLibrary の RangeLIS (neo/base/ds/range/RangeLIS.hpp。値の分割統治で作った seaweed の行を WaveletMatrix に載せる) を
+// 呼ぶだけの薄い包み。
 #include <vector>
 
 #include "pj.hpp"

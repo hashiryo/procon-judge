@@ -1,6 +1,6 @@
 #pragma once
-// NeoLibrary の sum_on_primes。今の Library の版 (lib.hpp) と同じ算法で、素数の上の累乗和と CumSumQuotient を
-// NeoLibrary のものにし、剰余の型を ZMod にした。
+// NeoLibrary の sum_on_primes の sums_of_powers_on_primes と multiplicative_sum。大きい N の篩と乗法的関数の和は、中で
+// MultiplicativePrefixSums を使う。剰余の型は ZMod。
 #include "common.hpp"
 #include "neo/algo/count/nt/sum_on_primes.hpp"
 #include "neo/base/core/algebra/ZMod.hpp"

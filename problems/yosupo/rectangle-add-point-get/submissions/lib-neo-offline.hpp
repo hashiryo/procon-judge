@@ -1,6 +1,6 @@
 #pragma once
 // 長方形の加算と点の取得を、neo の OfflineRectangleAddPointGet
-// (neo/base/ds/2d/OfflineRectangleAddPointGet.hpp、2 進カウンタの分割統治) で解く。
+// (neo/base/ds/2d/OfflineRectangleAddPointGet.hpp、時刻の分割統治) で解く。
 // ハーネスは全クエリを先に渡すので、オフラインの解き方が使える。bit2d-flat.hpp の
 // オンラインの RectangleAddPointGet と同じ問題を、こちらの部品で解いたもの。
 #include <array>
