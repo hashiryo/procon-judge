@@ -1,24 +1,18 @@
 // lib-neo-monge.cpp と同じ解き方 (値は (距離, 辺の数) の組、頂点は位置ごとに 1 つ) の内側の最短路を、NeoLibrary の larsch_dp
 // (neo/algo/optimize/monge/larsch_dp.hpp、w の評価は O(n log n) 回) で解く。monge_shortest_paths (評価は O(n) 回) との差だけを
-// 見るための提出で、費用の式と入出力は lib-neo-monge.cpp と同じ。larsch_dp は値の型の numeric_limits を使うので、組にも定義する。
+// 見るための提出で、費用の式と入出力は lib-neo-monge.cpp と同じ。
 #include <compare>
 #include <cstdint>
-#include <limits>
 #include <numeric>
 #include <vector>
 #include "neo/algo/optimize/monge/larsch_dp.hpp"
 #include "neo/base/core/io/Printer.hpp"
 #include "neo/base/core/io/Scanner.hpp"
 struct State {
-  std::int64_t value = 0;
-  int edges = 0;
-  State() = default;
-  State(std::int64_t v, int e = 0) : value(v), edges(e) {}
+  std::int64_t value;
+  int edges;
   State operator+(State o) const { return {value + o.value, edges + o.edges}; }
   auto operator<=>(const State &) const = default;
-};
-template <> struct std::numeric_limits<State> {
-  static State max() { return {std::numeric_limits<std::int64_t>::max(), 0}; }
 };
 int main() {
   Scanner in;
