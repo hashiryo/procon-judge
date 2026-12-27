@@ -1,0 +1,4 @@
+#pragma once
+// 段の木で 8 個ずつまとめ、端の組は決まった回数で回す版。
+#include "_seg2d.hpp"
+using Solver = Seg2dSolver<3, true>;
