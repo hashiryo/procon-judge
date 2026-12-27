@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <vector>
-#include "neo/base/ds/range/DynamicWaveletMatrixSum.hpp"
+#include "neo/base/ds/range/DynamicWaveletMatrix.hpp"
 #include "neo/base/core/io/Printer.hpp"
 #include "neo/base/core/io/Scanner.hpp"
 

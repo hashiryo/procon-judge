@@ -1,6 +1,6 @@
 #pragma once
 // NeoLibrary の重み付き動的 wavelet matrix。値は 1 以上 10^9 以下なので、符号付き 31 bit に収まる。
-#include "neo/base/ds/range/DynamicWaveletMatrixSum.hpp"
+#include "neo/base/ds/range/DynamicWaveletMatrix.hpp"
 
 struct Solver {
   DynamicWaveletMatrixSum<long long, 31> wm;
