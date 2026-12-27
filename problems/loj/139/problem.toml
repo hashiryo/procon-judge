@@ -1,0 +1,18 @@
+id = "loj-139"
+title = "树链剖分"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 512
+
+[harness]
+kind = "raw"
+
+# LOJ 139。n, m <= 10^5 の木で、根の変更、道への加算、今の根での部分木への加算、道の和、今の根での部分木の和を
+# 答える。テストデータは LOJ の API から取る。
+[testdata]
+source = "loj"
+name = "139"
+
+[compare]
+kind = "tokens"
