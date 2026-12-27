@@ -15,7 +15,7 @@ signed main() {
  in >> N >> A >> B;
  vector<int> x(N);
  for(int i= 0; i < N; ++i) in >> x[i];
- RangeToRangeGraph<int> r2r(N);
+ RangeToRangeGraph<void> r2r(N);
  for(int i= 0; i < N; ++i) {
   int l= lower_bound(x.begin(), x.end(), x[i] + A) - x.begin();
   int r= upper_bound(x.begin(), x.end(), x[i] + B) - x.begin();
