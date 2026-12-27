@@ -15,7 +15,7 @@ int main() {
  int n = in.read_int(), q = in.read_int();
  std::vector<long long> a(n);
  for (int i = 0; i < n; ++i) a[i] = (long long)in.read_u64();
- OnlineDynamicConnectivity<SumM, 6'000'000> odc(n);
+ OnlineDynamicConnectivity<SumM> odc(n);
  for (int i = 0; i < n; ++i) odc.set(i, a[i]);
  for (int i = 0; i < q; ++i) {
   unsigned t = in.read_u32(), u = in.read_u32();

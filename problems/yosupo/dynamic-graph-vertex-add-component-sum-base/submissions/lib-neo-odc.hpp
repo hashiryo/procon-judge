@@ -2,8 +2,7 @@
 #include "pj.hpp"
 #include "neo/base/ds/tree/OnlineDynamicConnectivity.hpp"
 
-// オンラインの動的連結性 (HLT の段つき ETT)。置き場は型ごとに 1 つなので、
-// 頂点数と操作数から NODE_SIZE を決めて渡す。
+// オンラインの動的連結性 (HLT の段つき ETT)。
 struct Solver {
   struct SumM {
     using T = i64;
@@ -11,7 +10,7 @@ struct Solver {
     static T ti() { return 0; }
     static T op(T a, T b) { return a + b; }
   };
-  OnlineDynamicConnectivity<SumM, 6'000'000> odc;
+  OnlineDynamicConnectivity<SumM> odc;
   Solver(int n, const vector<i64> &a): odc(n) {
     for (int i = 0; i < n; ++i) odc.set(i, a[i]);
   }
