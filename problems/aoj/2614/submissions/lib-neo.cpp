@@ -25,7 +25,7 @@ signed main() {
  int ans= 0;
  for(int i= 0; i < M; ++i)
   for(int j= 0; j < 52; ++j)
-   if(T[i] != chars[j]) ans+= hs.count(RollingHash::concat(RollingHash::concat(rhT.sub(0, i).hash(), rhC.sub(j, j + 1).hash(), 1), rhT.sub(i + 1).hash(), rhT.sub(i + 1).size()));
+   if(T[i] != chars[j]) ans+= hs.count(RollingHash::concat(rhT.sub(0, i), rhC.sub(j, j + 1), rhT.sub(i + 1)));
  out << ans << '\n';
  return 0;
 }

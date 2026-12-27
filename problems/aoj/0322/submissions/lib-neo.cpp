@@ -54,7 +54,7 @@ signed main() {
   int ans= 0;
   if(wi == -1) ans= count(dc, cur.hash());
   else
-   for(int c= 26; c--;) ans+= count(dc, RollingHash::concat(RollingHash::concat(cur.sub(0, wi).hash(), chars.sub(c, c + 1).hash(), 1), cur.sub(wi + 1).hash(), cur.sub(wi + 1).size()));
+   for(int c= 26; c--;) ans+= count(dc, RollingHash::concat(cur.sub(0, wi), chars.sub(c, c + 1), cur.sub(wi + 1)));
   out << ans << '\n';
  }
  return 0;
