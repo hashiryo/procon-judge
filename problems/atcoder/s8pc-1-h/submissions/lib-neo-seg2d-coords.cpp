@@ -1,6 +1,5 @@
 // https://atcoder.jp/contests/s8pc-1/tasks/s8pc_1_h
-// lib-neo-seg2d.cpp と同じ解き方で、点の座標を順位に直さずに、座標を long long のまま受ける
-// SegTree2DCoords を使う。座標の一覧と、範囲の境の二分探索は型の中で持つ。
+// lib-neo-seg2d.cpp と同じ解き方で、点の座標を順位に直さずに、long long のまま SegTree2D に渡す。
 #include <iostream>
 #include <vector>
 #include <array>
@@ -41,7 +40,7 @@ signed main() {
   vector<long long> xc, yc;
   vector<int> val;
   for(auto& p: v[1][e]) xc.push_back(p[0]), yc.push_back(p[1]), val.push_back(1);
-  SegTree2DCoords<RSQ, int, long long> seg(xc, yc, val);
+  SegTree2D<RSQ, long long> seg(xc, yc, val);
   for(int f= 0; e + f <= E; ++f)
    for(auto& p: v[0][f]) ans+= seg.prod(-D - p[0], -D - p[1], D - p[0] + 1, D - p[1] + 1);
  }
