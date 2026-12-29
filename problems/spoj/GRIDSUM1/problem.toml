@@ -1,0 +1,21 @@
+id = "spoj-GRIDSUM1"
+title = "2x2 Subgrid Sum Problem (medium)"
+url = "https://www.spoj.com/problems/GRIDSUM1/"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 256
+
+[harness]
+kind = "base"
+
+# SPOJ GRIDSUM1 (min_25 作)。3×3 のマス目に a..b の整数を置き、どの 2×2 の和も n にする置き方の数。
+# テストデータは自作。参照実装は 1 行目を全部試す数え方で、多項式で数える提出とは別の解き方。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 5
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
