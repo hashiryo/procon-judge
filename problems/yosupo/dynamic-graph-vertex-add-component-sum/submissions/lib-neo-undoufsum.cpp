@@ -1,13 +1,13 @@
 // NeoLibrary の時間の上のセグ木 (neo/base/engine/query/offline_lifetimes.hpp) と、巻き戻せる成分和の
-// union-find (neo/base/ds/set/UndoableUnionFindSum.hpp) で、動的連結性の成分和を答える。
+// union-find (neo/base/ds/set/UndoableUnionFind.hpp) で、動的連結性の成分和を答える。
 // 辺の link と cut を寿命 [link の時刻, cut の時刻) の要素にし、頂点への加算は、以後ずっと効くので
-// 寿命 [加算の時刻, q) の要素にする。どちらも UndoableUnionFindSum に載せ、DFS の節の出入りで
+// 寿命 [加算の時刻, q) の要素にする。どちらも UndoableUnionFind<long long> に載せ、DFS の節の出入りで
 // 足して戻す。初期値は全時刻で生きるので、DFS の前に 1 回だけ足す。
 #include <cstdio>
 #include <utility>
 #include <vector>
 #include "pj.hpp"
-#include "neo/base/ds/set/UndoableUnionFindSum.hpp"
+#include "neo/base/ds/set/UndoableUnionFind.hpp"
 #include "neo/base/engine/query/offline_lifetimes.hpp"
 
 namespace {
@@ -16,7 +16,7 @@ struct Event {
  int kind, u, v;
 };
 struct SegTimeSum {
- UndoableUnionFindSum<long long> uf;
+ UndoableUnionFind<long long> uf;
  explicit SegTimeSum(int n): uf(n) {}
  void add(const Event &e) {
   if(e.kind) uf.add(e.u, e.v);
