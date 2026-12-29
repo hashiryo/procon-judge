@@ -1,0 +1,20 @@
+id = "spoj-PAIRDIV2"
+title = "Pair Divisible 2"
+url = "https://www.spoj.com/problems/PAIRDIV2/"
+
+[limits]
+tle_sec = 6.0
+mle_mb = 256
+
+[harness]
+kind = "base"
+
+# SPOJ PAIRDIV2 (min_25 作)。1 <= x <= a, 1 <= y <= b で N が xy を割る組の数 mod 10^9。N, a, b <= 10^18、N の素因数は 10^5 以下。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 8
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
