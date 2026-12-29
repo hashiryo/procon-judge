@@ -1,0 +1,21 @@
+id = "atcoder-abc469-g"
+title = "G - K-nacci Operations"
+url = "https://atcoder.jp/contests/abc469/tasks/abc469_g"
+
+[limits]
+tle_sec = 2.0
+mle_mb = 1024
+
+[harness]
+kind = "base"
+
+# AtCoder はテストケースを公開していないので、自作する (gen.py と、行列の繰り返し二乗の reference.hpp)。
+# 操作の列は二面体群の元になり、反転の有無は K+1 番ごとに同じになるので、回転量の列は法 |T| (合成数でもよい) の線形漸化式に従う。
+[testdata]
+source = "local"
+count = 14
+generator = "gen.py"
+reference = "reference.hpp"
+
+[compare]
+kind = "tokens"
