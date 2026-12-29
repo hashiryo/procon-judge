@@ -1,0 +1,20 @@
+id = "spoj-DIVFACT4"
+title = "Divisors of factorial (extreme)"
+url = "https://www.spoj.com/problems/DIVFACT4/"
+
+[limits]
+tle_sec = 20.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# SPOJ DIVFACT4 (min_25 作)。N! の約数の個数 mod M。テストデータは公式の 5 ファイルの T と N の上限をまねた自作。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 10
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
