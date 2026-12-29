@@ -1,0 +1,21 @@
+id = "spoj-LUDIC2"
+title = "Ludic Numbers (hard)"
+url = "https://www.spoj.com/problems/LUDIC2/"
+
+[limits]
+tle_sec = 60.0
+mle_mb = 1024
+
+[harness]
+kind = "base"
+
+# SPOJ LUDIC2 (min_25 作)。N (<= 10^11) 以下の Ludic 数の個数。N = 10^11 は手元で 30 秒ほどかかるので、SPOJ の 25 秒より緩めてある。
+# テストデータは自作。参照実装は提出と同じ考えで、Fenwick を手で書いたもの。小さい N は愚直解と突き合わせる。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 10
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
