@@ -1,0 +1,20 @@
+id = "atcoder-abc227-g"
+title = "G - Divisors of Binomial Coefficient"
+url = "https://atcoder.jp/contests/abc227/tasks/abc227_g"
+
+[limits]
+tle_sec = 2.0
+mle_mb = 1024
+
+[harness]
+kind = "base"
+
+# AtCoder はテストケースを公開していないので、自作する (gen.py と、指数を Legendre の公式で数える reference.hpp)。
+[testdata]
+source = "local"
+count = 16
+generator = "gen.py"
+reference = "reference.hpp"
+
+[compare]
+kind = "tokens"
