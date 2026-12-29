@@ -25,7 +25,7 @@ struct Solver {
       res = mul_mod(res, v + 1, mod);
     }
     const MultiplicativePrefixSums s(n);
-    const vector<u64> pi = s.prime_counts();
+    const auto pi = s.prime_counts();  // std::uint64_t は Linux で u64 と別の型なので auto で受ける
     auto count = [&](u64 x) { return pi[*s.index_of(x)]; };
     const u64 base = count(root);
     for (u64 q = 1; q <= n / (root + 1); ++q) {
