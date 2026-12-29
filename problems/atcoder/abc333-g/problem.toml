@@ -1,0 +1,22 @@
+id = "atcoder-abc333-g"
+title = "G - Nearest Fraction"
+url = "https://atcoder.jp/contests/abc333/tasks/abc333_g"
+
+[limits]
+tle_sec = 2.0
+mle_mb = 1024
+
+[harness]
+kind = "base"
+
+# AtCoder はテストケースを公開していないので、自作する (gen.py と、SB 木の道を割り算で進める reference.hpp)。
+# 1 未満の正実数 r (小数以下 18 桁まで) と N を読み、0 <= p <= q <= N、gcd(p, q) = 1 で |r - p/q| が
+# 最小の分数 (等距離なら小さいほう) を答える。sb_search の書き比べに使う。
+[testdata]
+source = "local"
+count = 22
+generator = "gen.py"
+reference = "reference.hpp"
+
+[compare]
+kind = "tokens"
