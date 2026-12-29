@@ -1,0 +1,24 @@
+id = "atcoder-abc294-f"
+title = "F - Sugar Water 2"
+url = "https://atcoder.jp/contests/abc294/tasks/abc294_f"
+
+[limits]
+tle_sec = 4.0
+mle_mb = 1024
+
+[harness]
+kind = "base"
+
+# AtCoder はテストケースを公開していないので、自作する (gen.py と、濃度の閾値を long double で二分する reference.hpp)。
+# sb_search で濃度の境目になる分数を求める解と、浮動小数の二分探索の解を比べる。
+# 出力の比較は、問題文の許容誤差 10^-9 に合わせた浮動小数点の比較にする。
+[testdata]
+source = "local"
+count = 19
+generator = "gen.py"
+reference = "reference.hpp"
+
+[compare]
+kind = "float"
+abs_tol = 1e-9
+rel_tol = 1e-9
