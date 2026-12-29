@@ -1,0 +1,21 @@
+id = "cf-1100-f"
+title = "F. Ivan and Burgers"
+url = "https://codeforces.com/contest/1100/problem/F"
+
+[limits]
+tle_sec = 3.0
+mle_mb = 256
+
+[harness]
+kind = "base"
+
+# テストデータは自作 (gen.py)。長さ n の列 (値は 10^6 以下) と q 個の区間を受け、区間の値の部分集合の XOR の最大を答える。
+# 値は 20 bit に収まるので、区間の基底を 20 本以内で持てる。参照実装は問いを右端の順に並べ、位置の新しいものを残す基底を育てる形。
+[testdata]
+source = "local"
+count = 12
+generator = "gen.py"
+reference = "reference.hpp"
+
+[compare]
+kind = "tokens"
