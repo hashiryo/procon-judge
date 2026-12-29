@@ -1,0 +1,20 @@
+id = "spoj-PCOPTRIP"
+title = "Counting Pairwise Coprime Triples"
+url = "https://www.spoj.com/problems/PCOPTRIP/"
+
+[limits]
+tle_sec = 8.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# SPOJ PCOPTRIP (min_25 作)。1..N の 3 つ組 (順序あり) で、どの 2 つも互いに素なものの数。T <= 500、ΣN <= 10^5。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 7
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
