@@ -2,12 +2,12 @@
 //
 // n 個のマス 0..n-1 が円状に並び、駒を置く。2 人は交互に、自分の手の集合の数 s だけ駒を時計回りに動かす
 // (x -> (x + s) mod n)。駒が 0 にある手番の人は動けず負ける。開始位置 1..n-1 のそれぞれについて、
-// Rick の手番で始めた結果と Morty の手番で始めた結果 (Win / Lose / Loop、手番の人から見た勝敗) を 1 行ずつ出す。
+// Rick の手番で始めた結果と Morty の手番で始めた結果 (Win / Lose / Loop、手番の人から見た勝敗) を出す。
 //
 // 入力: n、Rick の手の数と手の列、Morty の手の数と手の列。制約は 2 <= n <= 7000、
 // それぞれの手の集合は大きさ 1 以上 n - 1 以下で、1..n - 1 の相異なる整数。
-// 出力: 2 (n - 1) 行。開始位置 i = 1..n-1 の順に、Rick の手番で始めた結果と Morty の手番で始めた結果。
-// Codeforces のページは 403 で開けなかったので、依頼文に書かれたこの形で作った。
+// 出力: 2 行。1 行目は Rick の手番で始めた開始位置 1..n-1 の結果、2 行目は Morty の手番で始めた結果を、空白で区切る。
+// Codeforces のページは 403 で開けなかったので、入出力の形は記憶によっていて、原典とは突き合わせていない。
 //
 // 提出は次を実装する。
 //   struct Solver {
@@ -45,7 +45,12 @@ signed main() {
   const vector<int> ans = sol.answer();
   string out;
   out.reserve(ans.size() * 5);
-  for (const int x : ans) out += x > 0 ? "Win\n" : x < 0 ? "Lose\n" : "Loop\n";
+  for (int who = 0; who < 2; ++who)
+    for (int i = 0; i < n - 1; ++i) {
+      const int x = ans[2 * i + who];
+      out += x > 0 ? "Win" : x < 0 ? "Lose" : "Loop";
+      out += i + 1 < n - 1 ? ' ' : '\n';
+    }
   fwrite(out.data(), 1, out.size(), stdout);
 
   report_metrics((long long)chrono::duration_cast<chrono::nanoseconds>(t1 - t0).count());

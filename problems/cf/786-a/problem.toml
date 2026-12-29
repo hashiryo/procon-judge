@@ -9,8 +9,8 @@ mle_mb = 1024
 [harness]
 kind = "base"
 
-# Codeforces のページは 403 で開けなかったので、依頼文に書かれた形 (n、Rick と Morty の手の列、開始位置 1..n-1 ごとに
-# Rick の手番と Morty の手番の結果) で作った。テストデータは自作 (gen.py と、後退解析を自前で書いた reference.hpp)。
+# 入力は n、Rick と Morty の手の列。出力は Rick の手番で始めた開始位置 1..n-1 の結果の行と、Morty の手番の行。
+# Codeforces のページは 403 で開けなかったので、入出力の形は記憶によっている。テストデータは自作 (gen.py と、後退解析を自前で書いた reference.hpp)。
 # 局面は (位置, 手番) の 2 n 個で、位置 0 は動けないので負け。辺は最悪で 2 (n - 1)^2 本になるので、
 # 隣は関数で渡す口で解く。
 [testdata]
