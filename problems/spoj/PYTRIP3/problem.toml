@@ -1,0 +1,20 @@
+id = "spoj-PYTRIP3"
+title = "Counting Pythagorean Triples"
+url = "https://www.spoj.com/problems/PYTRIP3/"
+
+[limits]
+tle_sec = 15.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# SPOJ PYTRIP3 (min_25 作)。斜辺が N 以下のピタゴラス数の組の数。テストデータは例と角の大きさの自作。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 12
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
