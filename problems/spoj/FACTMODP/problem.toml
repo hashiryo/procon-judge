@@ -1,0 +1,20 @@
+id = "spoj-FACTMODP"
+title = "Factorial Modulo Prime"
+url = "https://www.spoj.com/problems/FACTMODP/"
+
+[limits]
+tle_sec = 15.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# SPOJ FACTMODP (min_25 作)。N! mod P (P は素数)。T <= 10^5、N, P <= 10^11、各ファイルで √P の和は 320000 以下。テストデータは自作。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 7
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
