@@ -14,7 +14,7 @@ kind = "base"
 source = "local"
 generator = "gen.py"
 count = 8
-reference = "submissions/reference.hpp"
+reference = "reference.hpp"
 
 [compare]
 kind = "tokens"
