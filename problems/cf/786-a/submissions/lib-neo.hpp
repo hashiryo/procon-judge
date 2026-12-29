@@ -1,7 +1,7 @@
 #pragma once
-// 後退解析の基本形 (problems/_shared/retro/csr_queue.hpp) を使う。辺の数が 2 (n - 1)^2 まで増えるので、隣は関数で渡す口を使う。
+// NeoLibrary の後退解析 (neo/algo/compute/game/retrograde_analysis.hpp) を使う。辺の数が 2 (n - 1)^2 まで増えるので、隣は関数で渡す口を使う。
 #include "common.hpp"
-#include "_shared/retro/csr_queue.hpp"
+#include "neo/algo/compute/game/retrograde_analysis.hpp"
 
 struct Solver {
   BerzerkState st;

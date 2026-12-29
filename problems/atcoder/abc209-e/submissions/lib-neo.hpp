@@ -1,7 +1,7 @@
 #pragma once
-// 後退解析の基本形 (problems/_shared/retro/csr_queue.hpp) を使う。
+// NeoLibrary の後退解析 (neo/algo/compute/game/retrograde_analysis.hpp) を使う。
 #include "common.hpp"
-#include "_shared/retro/csr_queue.hpp"
+#include "neo/algo/compute/game/retrograde_analysis.hpp"
 
 struct Solver {
   ShiritoriGraph g;
