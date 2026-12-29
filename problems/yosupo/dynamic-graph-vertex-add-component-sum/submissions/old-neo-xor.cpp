@@ -1,8 +1,8 @@
 #include <vector>
 #include "_shared/dyntree/io.hpp"
-#include "neo/base/ds/tree/RandomizedOnlineDynamicConnectivity.hpp"
+#include "_shared/old-neo/RandomizedOnlineDynamicConnectivity.hpp"
 
-// NeoLibrary の RandomizedOnlineDynamicConnectivity を使う提出。全域森を LinkCutTree で持ち、非木辺ごとに
+// NeoLibrary の 2026-12-29 までの RandomizedOnlineDynamicConnectivity (_shared/old-neo に写し) を使う提出。全域森を LinkCutTree で持ち、非木辺ごとに
 // 振った 64 bit の乱数の xor で、木の辺を切ったときの代わりの辺の有無を判定する。
 // 同じ問題の lib-neo-online.cpp は OnlineDynamicConnectivity (段つき ETT、最悪 O(log^2 N) 償却) を使う。
 // こちらは乱数の xor で代わりの辺を探す分だけ速いが、正しさは確率 1 - 2^-64 ほどで、最悪計算量の保証は無い。
@@ -19,7 +19,7 @@ int main() {
  FastIn in;
  FastOut out;
  int n = in.read_int(), q = in.read_int();
- RandomizedOnlineDynamicConnectivity<SumG> f(n);
+ old_neo::RandomizedOnlineDynamicConnectivity<SumG> f(n);
  for (int i = 0; i < n; ++i) f.set(i, (long long)in.read_u64());
  for (int i = 0; i < q; ++i) {
   unsigned t = in.read_u32(), u = in.read_u32();

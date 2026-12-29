@@ -3,15 +3,15 @@
 #include <string>
 #include <vector>
 
-#include "neo/base/ds/tree/RandomizedOnlineDynamicConnectivity.hpp"
+#include "_shared/old-neo/RandomizedOnlineDynamicConnectivity.hpp"
 
-// NeoLibrary の RandomizedOnlineDynamicConnectivity を使う提出。全域森を Link-Cut Tree で持ち、
+// NeoLibrary の 2026-12-29 までの RandomizedOnlineDynamicConnectivity (_shared/old-neo に写し) を使う提出。全域森を Link-Cut Tree で持ち、
 // 非木辺ごとに振った 64 bit の乱数の xor で、木の辺を切ったときの代わりの辺の有無を判定する。
 // 同じ問題の lib-neo.hpp は OnlineDynamicConnectivity (段つき ETT、償却 O(log^2 n) の保証つき) を使う。
 // こちらは乱数の xor で代わりの辺を探す分だけ速いが、正しさは確率 1 - 2^-64 ほどで、最悪計算量の保証は無い。
 // 代わりの辺が小さい側の遠い端にあると、小さい側をたどる分だけ遅くなる。
 inline std::string run(int n, const std::vector<std::array<int, 3>> &ops) {
-  RandomizedOnlineDynamicConnectivity<void> f(n);
+  old_neo::RandomizedOnlineDynamicConnectivity<void> f(n);
   int last = 0;
   std::string out;
   out.reserve(std::size_t(ops.size()) * 2);
