@@ -1,0 +1,21 @@
+id = "spoj-EXLAGFIB"
+title = "Extremely Lagged Fibonacci"
+url = "https://www.spoj.com/problems/EXLAGFIB/"
+
+[limits]
+tle_sec = 8.0
+mle_mb = 256
+
+[harness]
+kind = "base"
+
+# SPOJ EXLAGFIB (min_25 作)。a_n = b a_{n-j} + c a_{n-k} (k は 10^5 以上 10^8 以下) の a_n mod 1000000037。テストデータは自作。
+# 法は 421 × 563 × 4219 で素数ではないので、二項係数は素数ごとに Lucas の定理で求めて合わせる。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 8
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
