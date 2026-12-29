@@ -1,0 +1,21 @@
+id = "spoj-REVADD"
+title = "Special Numbers (Reverse and Add)"
+url = "https://www.spoj.com/problems/REVADD/"
+
+[limits]
+tle_sec = 3.0
+mle_mb = 256
+
+[harness]
+kind = "base"
+
+# SPOJ REVADD (min_25 作)。桁数の違う 2 つの数で「逆順との和」にできる数を、小さい順に 5000 個出力する。入力はない。
+# 参照実装と提出は同じ考えの探索。14 桁 (592 個) までは総当たりと一致し、出力の全部は「逆順との和か」の判定で確かめた。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 1
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
