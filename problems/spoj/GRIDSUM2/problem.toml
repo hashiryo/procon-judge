@@ -1,0 +1,21 @@
+id = "spoj-GRIDSUM2"
+title = "2x2 Subgrid Sum Problem (hard)"
+url = "https://www.spoj.com/problems/GRIDSUM2/"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 256
+
+[harness]
+kind = "base"
+
+# SPOJ GRIDSUM2 (min_25 作)。3×3 のマス目に a..b の整数を置き、どの 2×2 の和も n にする置き方の数を 100000000 で割った余り。
+# テストデータは自作。区間ごとの多項式で数える解き方 (problems/_shared/gridsum/) を、すべてのマスを置く愚直解と突き合わせる。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 4
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
