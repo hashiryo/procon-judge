@@ -7,7 +7,7 @@
 #include "neo/base/core/linalg/XorBasis.hpp"
 #include "neo/base/core/util/simd.hpp"
 
-template <int B> class RangeXorBasisB {
+template <int B, bool SIMD = true> class RangeXorBasisB {
   static_assert(B == 1 || B == 8 || B == 16);
   int n = 0, L = 0;
   std::vector<u32> a, sb;
@@ -49,7 +49,17 @@ template <int B> class RangeXorBasisB {
       const int k = r / B, s = std::max(k * B, l), ne = std::max(r - s, 0);
       alignas(32) u32 e[16] = {};
       for (int t = 0; t < ne; ++t) e[t] = a[s + t];
-      if (l < k * B) {
+      if constexpr (!SIMD) {
+        if (l < k * B) {
+          const u32 *b = sb.data() + std::size_t(k) * L;
+          const int *p = sp.data() + std::size_t(k) * L;
+          for (int h = L; h--;) {
+            const u32 m = b[h] & (0u - u32(p[h] >= l));
+            x = std::max(x, x ^ m);
+            for (int t = 0; t < ne; ++t) e[t] = std::min(e[t], e[t] ^ m);
+          }
+        }
+      } else if (l < k * B) {
         const u32 *b = sb.data() + std::size_t(k) * L;
         const int *p = sp.data() + std::size_t(k) * L;
         __m256i E0 = _mm256_load_si256((const __m256i *)e), E1 = _mm256_load_si256((const __m256i *)(e + 8));
