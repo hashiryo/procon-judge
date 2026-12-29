@@ -1,0 +1,21 @@
+id = "cf-643-f"
+title = "F. Bears and Juice"
+url = "https://codeforces.com/contest/643/problem/F"
+
+[limits]
+tle_sec = 5.0
+mle_mb = 256
+
+[harness]
+kind = "base"
+
+# テストデータは自作 (gen.py)。答えは i = 1..q の (i R_i mod 2^32) の XOR で、R_i = Σ_{k <= min(p, n-1)} C(n, k) i^k。
+# R_i は i の多項式なので法 2^32 の線形漸化式に従い、reeds_sloane を指数 32 の法で試せる。
+[testdata]
+source = "local"
+count = 14
+generator = "gen.py"
+reference = "reference.hpp"
+
+[compare]
+kind = "tokens"

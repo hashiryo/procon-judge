@@ -1,0 +1,21 @@
+id = "cf-2204-g"
+title = "G. Grid Path"
+url = "https://codeforces.com/contest/2204/problem/G"
+
+[limits]
+tle_sec = 3.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# テストデータは自作 (gen.py)。答えは行数 n の列として 2m + 2 以下の長さの線形漸化式に従うので、reeds_sloane を合成数の法で試せる。
+# reference.hpp は、同じ状態の遷移を行列にして繰り返し二乗する。遷移そのものは、マス目を直接たどる brute.hpp と突き合わせる。
+[testdata]
+source = "local"
+count = 14
+generator = "gen.py"
+reference = "reference.hpp"
+
+[compare]
+kind = "tokens"
