@@ -1,6 +1,7 @@
+#include <cstdint>
 #include <iostream>
-#include "mylib/algebra/ModInt_Runtime.hpp"
-#include "mylib/algebra/Matrix.hpp"
+#include "neo/base/core/nt/mod64.hpp"
+#include "neo/base/core/linalg/Matrix.hpp"
 #include "neo/algo/compute/DiscreteLogAction.hpp"
 #include "neo/base/core/io/Printer.hpp"
 #include "neo/base/core/io/Scanner.hpp"
@@ -8,7 +9,7 @@ using namespace std;
 Scanner in;
 Printer out;
 signed main() {
- using Mint= ModInt_Runtime<int>;
+ using Mint= RuntimeMod64;
  using Mat= Matrix<Mint>;
  int p;
  in >> p;
@@ -19,7 +20,13 @@ signed main() {
  for(int i= 0; i < 2; ++i)
   for(int j= 0; j < 2; ++j) in >> B[i][j];
  auto g= [](Mat a, Mat b) { return a * b; };
- DiscreteLogAction log1(g, g, [](Mat x) { return x[0][0].val(); }, 2ll * p + 1);
+ // ハッシュは 4 成分を全部混ぜる。左上の成分だけだと、対角行列でその成分がべき乗のたびに同じになり、照合が遅くなる。
+ auto hash= [](const Mat& x) {
+  uint64_t h= 0;
+  for(int i= 0; i < 4; ++i) h= h * 1000003 + x[i / 2][i % 2].val();
+  return h;
+ };
+ DiscreteLogAction log1(g, g, hash, 2ll * p + 1);
  Mint detA= A[0][0] * A[1][1] - A[0][1] * A[1][0];
  if(detA == Mint()) {
   int ans= log1(A, A, B) + 1;
