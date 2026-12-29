@@ -1,0 +1,20 @@
+id = "spoj-LUDIC1"
+title = "Ludic Numbers (medium)"
+url = "https://www.spoj.com/problems/LUDIC1/"
+
+[limits]
+tle_sec = 25.0
+mle_mb = 1024
+
+[harness]
+kind = "base"
+
+# SPOJ LUDIC1 (min_25 作)。N 以下の Ludic 数の個数 (T <= 1000、N <= 10^9)。テストデータは自作。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 4
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
