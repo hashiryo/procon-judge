@@ -1,0 +1,21 @@
+id = "spoj-HC10000"
+title = "Hofstadter–Conway 10000 dollar sequence"
+url = "https://www.spoj.com/problems/HC10000/"
+
+[limits]
+tle_sec = 12.0
+mle_mb = 256
+
+[harness]
+kind = "base"
+
+# SPOJ HC10000 (min_25 作)。a_n = a_{a_{n-1}} + a_{n-a_{n-1}} の和 S(n) mod 10^9。値の回数の再帰的な並びを使う。
+# テストデータは自作 (公式の 5 ファイルの n の上限をまねる)。参照実装は、列を直接数える brute.hpp と小さい n で突き合わせる。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 7
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
