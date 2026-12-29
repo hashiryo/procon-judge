@@ -68,5 +68,7 @@ RetrogradeResult retrograde_analysis(int n, const Es& es) {
 }
 template <class ForEachPred>
 RetrogradeResult retrograde_analysis(std::vector<int> out_degree, const ForEachPred& for_each_pred) {
-  return retrograde_analysis_internal::solve(int(out_degree.size()), std::move(out_degree), for_each_pred);
+  // out_degree の size は、移す前に読む (同じ呼び出しの引数に size() と move を並べると、移したあとに読む順がある)。
+  const int n = int(out_degree.size());
+  return retrograde_analysis_internal::solve(n, std::move(out_degree), for_each_pred);
 }
