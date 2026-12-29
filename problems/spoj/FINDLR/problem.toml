@@ -1,0 +1,21 @@
+id = "spoj-FINDLR"
+title = "Find Linear Recurrence"
+url = "https://www.spoj.com/problems/FINDLR/"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 256
+
+[harness]
+kind = "base"
+
+# SPOJ FINDLR。長さ K (<= 50) の線形漸化式を満たす列の 2K 項から、次の項を法 M (< 2^31、合成数でもよい) で求める。T <= 4000。
+# テストデータは自作 (gen.py)。問題文の例が seed 0。reference.hpp は素因数ごとの掃き出しで、Reeds–Sloane とは別の解き方。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 12
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
