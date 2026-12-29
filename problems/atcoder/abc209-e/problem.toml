@@ -1,0 +1,22 @@
+id = "atcoder-abc209-e"
+title = "E - Shiritori"
+url = "https://atcoder.jp/contests/abc209/tasks/abc209_e"
+
+[limits]
+tle_sec = 2.0
+mle_mb = 1024
+
+[harness]
+kind = "base"
+
+# AtCoder はテストケースを公開していないので、自作する (gen.py と、後退解析を自前で書いた reference.hpp)。
+# 単語の先頭 3 文字から末尾 3 文字への辺のグラフで、出る辺が無い局面は負け。
+# 終局から幅優先で勝ち負けの決まる局面を決め、残った局面は引き分け。
+[testdata]
+source = "local"
+count = 16
+generator = "gen.py"
+reference = "reference.hpp"
+
+[compare]
+kind = "tokens"
