@@ -1,16 +1,16 @@
 #pragma once
 #include "common.hpp"
-#include "neo/base/ds/2d/SegTree2D.hpp"
+#include "neo/base/ds/2d/PointSegmentTree2D.hpp"
 
-// NeoLibrary の SegTree2D (モノイドを受ける 2 次元の点の木) で、点の max 更新と長方形の最大を取る。点は座標で指す。
+// NeoLibrary の PointSegmentTree2D (モノイドを受ける 2 次元の点の木) で、点の max 更新と長方形の最大を取る。点は座標で指す。
 struct Engine {
-  SegTree2D<RangeMax> st;
+  PointSegmentTree2D<RangeMax> st;
 
   explicit Engine(const map<array<int, 2>, i64> &points) {
     vector<int> x, y;
     vector<i64> v;
     for (const auto &[p, s] : points) x.push_back(p[0]), y.push_back(p[1]), v.push_back(s);
-    st = SegTree2D<RangeMax>(x, y, v);
+    st = PointSegmentTree2D<RangeMax>(x, y, v);
   }
 
   void mul(int l, int r, i64 s) { st.mul(l, r, s); }

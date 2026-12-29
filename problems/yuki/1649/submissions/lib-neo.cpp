@@ -7,7 +7,7 @@
 // N=2*10^5, Q=2*10^5 で 2*4*Q回クエリあるみたいなもん
 // TL 3 sec (2500ms ぐらいで通る)
 
-#include "neo/base/ds/2d/SegTree2D.hpp"
+#include "neo/base/ds/2d/PointSegmentTree2D.hpp"
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/base/core/io/Printer.hpp"
 #include "neo/base/core/io/Scanner.hpp"
@@ -28,7 +28,7 @@ signed main() {
  vector<int> xc, yc;
  vector<array<Mint, 4>> val;
  for(auto& [x, y, c]: v) xc.push_back(x), yc.push_back(y), val.push_back(c);
- SegTree2D<RSQ> seg(xc, yc, val);
+ PointSegmentTree2D<RSQ> seg(xc, yc, val);
  Mint sx= 0, x2s= 0, sy= 0, y2s= 0;
  for(auto& [x, y, c]: v) sx+= x, x2s+= Mint(x) * x, sy+= y, y2s+= Mint(y) * y;
  Mint ans= (x2s + y2s) * N - sx * sx - sy * sy;

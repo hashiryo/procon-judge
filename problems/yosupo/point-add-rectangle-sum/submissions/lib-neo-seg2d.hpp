@@ -1,7 +1,7 @@
 #pragma once
-// NeoLibrary の SegTree2D (可換モノイドを受ける 2 次元の点の木) を、和で使う。和だけなら lib-neo (PointAddRectangleSum) のほうが速い。
+// NeoLibrary の PointSegmentTree2D (可換モノイドを受ける 2 次元の点の木) を、和で使う。和だけなら lib-neo (PointAddRectangleSum) のほうが速い。
 #include "pj.hpp"
-#include "neo/base/ds/2d/SegTree2D.hpp"
+#include "neo/base/ds/2d/PointSegmentTree2D.hpp"
 struct RangeSum {
  using T= i64;
  static T ti() { return 0; }
@@ -9,8 +9,8 @@ struct RangeSum {
 };
 struct Solver {
  int base= 0, adds= 0;
- SegTree2D<RangeSum> t;
- static SegTree2D<RangeSum> make(const vector<array<i64, 3>>& pts, const vector<array<int, 2>>& spots) {
+ PointSegmentTree2D<RangeSum> t;
+ static PointSegmentTree2D<RangeSum> make(const vector<array<i64, 3>>& pts, const vector<array<int, 2>>& spots) {
   const int N= pts.size(), n= N + spots.size();
   vector<int> x(n), y(n);
   vector<i64> w(n, 0);

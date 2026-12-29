@@ -3,7 +3,7 @@
 #include <vector>
 #include <array>
 #include <algorithm>
-#include "neo/base/ds/2d/SegTree2D.hpp"
+#include "neo/base/ds/2d/PointSegmentTree2D.hpp"
 #include "neo/base/core/io/Printer.hpp"
 #include "neo/base/core/io/Scanner.hpp"
 using namespace std;
@@ -52,7 +52,7 @@ signed main() {
   vector<int> xc, yc;
   vector<int> val;
   for(auto& p: v[1][e]) xc.push_back(xr(p[0])), yc.push_back(yr(p[1])), val.push_back(1);
-  SegTree2D<RSQ> seg(xc, yc, val);
+  PointSegmentTree2D<RSQ> seg(xc, yc, val);
   for(int f= 0; e + f <= E; ++f) {
    for(int i= v[0][f].size(); i--;) {
     auto [a, b]= v[0][f][i];

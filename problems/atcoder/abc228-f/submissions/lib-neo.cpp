@@ -2,7 +2,7 @@
 #include <vector>
 #include <array>
 #include <algorithm>
-#include "neo/base/ds/2d/SegTree2D.hpp"
+#include "neo/base/ds/2d/PointSegmentTree2D.hpp"
 #include "neo/base/core/io/Printer.hpp"
 #include "neo/base/core/io/Scanner.hpp"
 using namespace std;
@@ -30,7 +30,7 @@ signed main() {
  for(int i= 0; i + h2 <= H; ++i)
   for(int j= 0; j + w2 <= W; ++j)
    xc.push_back(i), yc.push_back(j), val.push_back(sum(i, i + h2, j, j + w2));
- SegTree2D<RMQ> seg(xc, yc, val);
+ PointSegmentTree2D<RMQ> seg(xc, yc, val);
  long long ans= 0;
  for(int i= 0; i + h1 <= H; ++i)
   for(int j= 0; j + w1 <= W; ++j) ans= max(ans, sum(i, i + h1, j, j + w1) - seg.prod(i, j, i + h1 - h2 + 1, j + w1 - w2 + 1));

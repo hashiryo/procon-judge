@@ -1,10 +1,10 @@
-// NeoLibrary の SegmentTree2D (格子の密な 2 次元セグメント木) で、長方形の最小を引く。
+// NeoLibrary の GridSegmentTree2D (格子の密な 2 次元セグメント木) で、長方形の最小を引く。
 #include <algorithm>
 #include <limits>
 #include <vector>
 #include "neo/base/core/io/Printer.hpp"
 #include "neo/base/core/io/Scanner.hpp"
-#include "neo/base/ds/2d/SegmentTree2D.hpp"
+#include "neo/base/ds/2d/GridSegmentTree2D.hpp"
 struct Min {
   using T = int;
   static T ti() { return std::numeric_limits<int>::max(); }
@@ -16,7 +16,7 @@ int main() {
   for (int h, w, q; in >> h >> w >> q && h;) {
     std::vector<int> a(h * w);
     in >> a;
-    const SegmentTree2D<Min> t(h, w, [&](int i, int j) { return a[i * w + j]; });
+    const GridSegmentTree2D<Min> t(h, w, [&](int i, int j) { return a[i * w + j]; });
     while (q--) {
       int u, l, d, r;
       in >> u >> l >> d >> r;

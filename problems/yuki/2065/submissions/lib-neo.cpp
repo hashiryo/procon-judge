@@ -4,7 +4,7 @@
 
 // kdt, sqrtdc だと TLE
 
-#include "neo/base/ds/2d/SegTree2D.hpp"
+#include "neo/base/ds/2d/PointSegmentTree2D.hpp"
 #include "neo/base/core/io/Printer.hpp"
 #include "neo/base/core/io/Scanner.hpp"
 using namespace std;
@@ -25,7 +25,7 @@ signed main() {
   in >> A;
   xc.push_back(i), yc.push_back(A), val.push_back({1, A});
  }
- SegTree2D<RSQ> seg(xc, yc, val);
+ PointSegmentTree2D<RSQ> seg(xc, yc, val);
  while(Q--) {
   int L, R, X;
   in >> L >> R >> X, --L;

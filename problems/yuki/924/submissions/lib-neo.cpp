@@ -4,7 +4,7 @@
 
 // kdt だと TLE
 
-#include "neo/base/ds/2d/SegTree2D.hpp"
+#include "neo/base/ds/2d/PointSegmentTree2D.hpp"
 #include "neo/base/ds/range/WaveletMatrix.hpp"
 #include "neo/base/core/io/Printer.hpp"
 #include "neo/base/core/io/Scanner.hpp"
@@ -24,7 +24,7 @@ signed main() {
  vector<long long> val;
  for(int i= 0; i < N; ++i) in >> A[i], xc.push_back(i), yc.push_back(A[i]), val.push_back(A[i]);
  WaveletMatrix<int> wm(A);
- SegTree2D<RSQ> seg(xc, yc, val);
+ PointSegmentTree2D<RSQ> seg(xc, yc, val);
  for(int i= 0; i < Q; ++i) {
   int L, R;
   in >> L >> R, --L;

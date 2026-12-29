@@ -6,7 +6,7 @@
 #include <map>
 #include <vector>
 #include <array>
-#include "neo/base/ds/2d/SegTree2D.hpp"
+#include "neo/base/ds/2d/PointSegmentTree2D.hpp"
 using namespace std;
 bool test(int (*solve)(stringstream&, stringstream&), string in, string expected) {
  stringstream scin(in), scout;
@@ -29,7 +29,7 @@ signed main(stringstream& scin, stringstream& scout) {
  vector<long long> cur;
  map<array<int, 2>, int> idx;
  for(int i= 0; i < N; ++i) idx[v[i]]= cur.size(), xc.push_back(v[i][0]), yc.push_back(v[i][1]), cur.push_back(INF);
- SegTree2D<RmQ> seg(xc, yc, cur);
+ PointSegmentTree2D<RmQ> seg(xc, yc, cur);
  seg.set(idx[{(N - 1) / K, (N - 1) % K}], 0);
  cur[idx[{(N - 1) / K, (N - 1) % K}]]= 0;
  int A[N - 1], B[N - 1], C[N - 1];

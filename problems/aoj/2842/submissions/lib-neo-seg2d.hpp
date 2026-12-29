@@ -1,7 +1,7 @@
 #pragma once
 #include <map>
 #include "common.hpp"
-#include "neo/base/ds/2d/SegTree2D.hpp"
+#include "neo/base/ds/2d/PointSegmentTree2D.hpp"
 
 // 2 次元セグメント木 (Neo)。set は点の番号を受けるので、座標から番号を引く表を提出の側に持ち、
 // 今の値も提出の側に持つ (Neo には get が無い)。prod は x の範囲、y の範囲の順で受ける。
@@ -22,7 +22,7 @@ struct Solver {
       idx[p] = (int)cur.size();
       xc.push_back(p[0]), yc.push_back(p[1]), cur.push_back({0, 0});
     }
-    SegTree2D<PairSum> seg(xc, yc, cur);
+    PointSegmentTree2D<PairSum> seg(xc, yc, cur);
     ans.clear();
     for (auto &e : events) {
       int c = e[0], y = e[1], x = e[2];

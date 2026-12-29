@@ -2,14 +2,14 @@
 #include <algorithm>
 #include <utility>
 #include "pj.hpp"
-#include "neo/base/ds/2d/SegTree2D.hpp"
+#include "neo/base/ds/2d/PointSegmentTree2D.hpp"
 #include "neo/base/ds/set/UnionFind.hpp"
 #include "neo/base/core/algebra/ZMod.hpp"
 #include "neo/base/ds/tree/HeavyLightDecomposition.hpp"
 
 // common.hpp の DetourSolver と同じ解き方を、木を NeoLibrary の HeavyLightDecomposition に、剰余を ZMod にして書いたもの。最小
 // 全域木の Kruskal は NeoLibrary の UnionFind、木に無い辺の点の長方形の最小は lib-segtree-2d と同じ NeoLibrary の 2 次元
-// セグメント木 (SegTree2D)。common.hpp は今の Library の HLD を読むので、名前がぶつからないよう
+// セグメント木 (PointSegmentTree2D)。common.hpp は今の Library の HLD を読むので、名前がぶつからないよう
 // ここでは読まない。
 struct Solver {
   using Z = ZMod<1000000007>;
@@ -52,7 +52,7 @@ struct Solver {
       if (a > b) std::swap(a, b);
       px.push_back(a), py.push_back(b), pv.push_back(i);
     }
-    SegTree2D<MinMonoid> idx(px, py, pv);
+    PointSegmentTree2D<MinMonoid> idx(px, py, pv);
     ans.clear();
     for (auto &q : qs) {
       int u = q[0], v = q[1], e = q[2];

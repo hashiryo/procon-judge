@@ -4,7 +4,7 @@
 #include <vector>
 #include <array>
 #include <set>
-#include "neo/base/ds/2d/SegTree2D.hpp"
+#include "neo/base/ds/2d/PointSegmentTree2D.hpp"
 #include "neo/base/core/io/Printer.hpp"
 #include "neo/base/core/io/Scanner.hpp"
 using namespace std;
@@ -34,7 +34,7 @@ signed main() {
  for(auto& p: st1) i1[p]= x1.size(), x1.push_back((int)p[0]), y1.push_back((int)p[1]), v1.push_back(RMQ::ti());
  for(auto& p: st2) i2[p]= x2.size(), x2.push_back((int)p[0]), y2.push_back((int)p[1]), v2.push_back(RMQ::ti());
  v1[i1[{0, 0}]]= 0, v2[i2[{0, 0}]]= 0;
- SegTree2D<RMQ> seg1(x1, y1, v1), seg2(x2, y2, v2);
+ PointSegmentTree2D<RMQ> seg1(x1, y1, v1), seg2(x2, y2, v2);
  long long ans= 0;
  static constexpr int INF= 2100000000;
  for(int i= 0; i < N; ++i) {
