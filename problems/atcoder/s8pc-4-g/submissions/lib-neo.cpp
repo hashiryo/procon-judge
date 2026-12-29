@@ -1,12 +1,12 @@
 // https://atcoder.jp/contests/s8pc-4/tasks/s8pc_4_g
-// 部分木の範囲と深さの範囲への加算、その範囲の和、点の書き換えを KD 木 (遅延) で行う。
+// 部分木の範囲と深さの範囲への加算、その範囲の和、点の書き換えを KD 木 (8 分の木、葉 16 点) で行う。
 // 範囲は (オイラーツアーの行きがけ順, 根からの深さ) の直方体で、点の値は (和, 点の数) を持つ。
 #include <array>
 #include <cassert>
 #include <sstream>
 #include <string>
 #include <vector>
-#include "neo/base/ds/kd/KdLazy.hpp"
+#include "neo/base/ds/kd/KdTree.hpp"
 using namespace std;
 bool test(int (*solve)(stringstream&, stringstream&), string in, string expected) {
  stringstream scin(in), scout;
@@ -21,11 +21,9 @@ struct ValSz {
 };
 struct Mon {
  using T= ValSz;
+ using E= long long;
  static T ti() { return {0, 0}; }
  static T op(T a, T b) { return {a.v + b.v, a.sz + b.sz}; }
-};
-struct Add {
- using E= long long;
  static void mp(ValSz& v, E x) { v.v+= x * v.sz; }
  static void cp(E& pre, E suf) { pre+= suf; }
 };
@@ -72,7 +70,7 @@ signed main(stringstream& scin, stringstream& scout) {
  vector<ValSz> init(M);
  for(int i= 0; i < N; i++) pt[i]= {in[i], dep[i]}, init[i]= {a[i], 1};
  for(int i= N; i < M; i++) pt[i]= {in[i], dep[i]}, init[i]= {0, 0};
- KdLazy<int, 2, Mon, Add> kdt(pt, init);
+ KdTree<int, 2, Mon> kdt(pt, init);
  for(auto [type, v, d, x]: query) {
   if(type == 1) kdt.apply({in[v], dep[v]}, {out[v], dep[v] + d + 1}, x);
   else if(type == 2) scout << kdt.prod({in[v], dep[v]}, {out[v], dep[v] + d + 1}).v << '\n';

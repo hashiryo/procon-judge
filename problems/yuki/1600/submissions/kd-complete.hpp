@@ -2,7 +2,7 @@
 #include "common.hpp"
 #include "neo/base/ds/kd/KdTree.hpp"
 
-// KD 木 (neo/base/ds/kd/KdTree.hpp、1 点 1 ノード) で、静的な点集合の長方形の最小を取る。
+// KD 木 (neo/base/ds/kd/KdTree.hpp、8 分の木、葉 16 点) で、静的な点集合の長方形の最小を取る。
 // 今の Library の KDTree を使う提出 (lib-kd-tree.hpp) と書き比べる。
 struct Index {
   KdTree<int, 2, RangeMin> kd;

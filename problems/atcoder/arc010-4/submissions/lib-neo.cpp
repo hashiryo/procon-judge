@@ -6,7 +6,7 @@
 #include <algorithm>
 #include <vector>
 #include <array>
-#include "neo/base/ds/kd/KdBall.hpp"
+#include "neo/base/ds/kd/KdTree.hpp"
 #include "neo/algo/decide/graph/strongly_connected_components.hpp"
 using namespace std;
 bool test(int (*solve)(stringstream&, stringstream&), string in, string expected) {
@@ -26,7 +26,7 @@ signed main(stringstream& scin, stringstream& scout) {
  for(int i= 0; i < M; ++i) scin >> s[i][0] >> s[i][1];
  vector<int> id(M);
  for(int i= 0; i < M; ++i) id[i]= i;
- KdBall<int, 2> ball(s, id);
+ KdTree<int, 2> ball(s, id);
  vector<long long> lim(N, 1ll << 60);
  auto dist2= [&](int x1, int y1, int x2, int y2) {
   long long dx= x1 - x2, dy= y1 - y2;

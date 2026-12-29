@@ -1,4 +1,4 @@
-// 3 辺すべてが真に小さい別の箱があるかの判定。3 次元 KD 木の 1 点 1 ノードの形 (neo/base/ds/kd/KdTree.hpp) で、
+// 3 辺すべてが真に小さい別の箱があるかの判定。3 次元の KD 木 (neo/base/ds/kd/KdTree.hpp、8 分の木、葉 16 点) で、
 // 直方体 [0, h) x [0, w) x [0, d) に点があるかを見る。lib-kdt-3d.cpp (今の Library の 3 次元 KDTree) と書き比べる。
 #include <algorithm>
 #include <array>

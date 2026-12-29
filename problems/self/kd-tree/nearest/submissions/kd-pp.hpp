@@ -1,8 +1,8 @@
 #pragma once
 #include "pj.hpp"
-#include "neo/base/ds/kd/KdBall.hpp"
+#include "neo/base/ds/kd/KdTree.hpp"
 
-// neo の KdBall (1 点 1 ノードの KD 木) で最近傍を引く。
+// neo の KdTree (8 分の木、葉 16 点) で最近傍を引く。
 struct Solver {
   const vector<array<i64, 2>> &pts_;
   const vector<array<i64, 2>> &qs_;
@@ -15,7 +15,7 @@ struct Solver {
     vector<array<int, 2>> pt(n);
     vector<int> id(n);
     for (int i = 0; i < n; ++i) pt[i] = {(int)pts_[i][0], (int)pts_[i][1]}, id[i] = i;
-    const KdBall<int, 2> kd(pt, id);
+    const KdTree<int, 2> kd(pt, id);
     ans_.clear();
     ans_.reserve(qs_.size());
     for (const auto &q : qs_) ans_.push_back(kd.nearest2({(int)q[0], (int)q[1]}));

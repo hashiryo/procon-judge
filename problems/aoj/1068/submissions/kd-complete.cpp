@@ -1,4 +1,4 @@
-// 長方形の最小。neo の KdTree (neo/base/ds/kd/KdTree.hpp、1 点 1 ノード) で解く。
+// 長方形の最小。neo の KdTree (neo/base/ds/kd/KdTree.hpp、8 分の木、葉 16 点) で解く。
 // lib.cpp (今の Library の KDTree) と書き比べる。範囲は両端を含む。
 #include <algorithm>
 #include <array>

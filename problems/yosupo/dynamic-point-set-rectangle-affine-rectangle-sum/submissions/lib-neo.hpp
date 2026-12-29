@@ -2,10 +2,10 @@
 // 2 次元の点の集合への矩形の作用 (affine) と矩形の和 (動的)。
 // 後から足す点の座標も先に分かるので、まだ足していない点を (和 0, 数 0) で木に置いておき、
 // 足したときに set で (重み, 1) にする。affine の b は点の数に掛かるので、値に点の数を並べて
-// 持つ (neo/base/ds/kd/KdLazy.hpp)。
+// 持つ (neo/base/ds/kd/KdTree.hpp、8 分の木、葉 16 点)。
 #include <array>
 #include <vector>
-#include "neo/base/ds/kd/KdLazy.hpp"
+#include "neo/base/ds/kd/KdTree.hpp"
 
 struct Solver {
   static constexpr unsigned MOD = 998244353;
@@ -17,12 +17,10 @@ struct Solver {
   };
   struct Mon {
     using T = SumCnt;
+    using E = std::array<unsigned, 2>;
     static T ti() { return {0, 0}; }
     static T op(T a, T b) { return {(unsigned)((a.s + (unsigned long long)b.s) % MOD), a.c + b.c}; }
-  };
-  // 作用 v -> a v + b。
-  struct Aff {
-    using E = std::array<unsigned, 2>;
+    // 作用 v -> a v + b。
     static void mp(SumCnt &v, const E &f) {
       v.s = (unsigned)(((unsigned long long)f[0] * v.s + (unsigned long long)f[1] * (unsigned)v.c) % MOD);
     }
@@ -34,7 +32,7 @@ struct Solver {
 
   std::vector<std::array<int, 2>> pt;
   std::vector<SumCnt> init;
-  KdLazy<int, 2, Mon, Aff> kd;
+  KdTree<int, 2, Mon> kd;
   int n0;
   const std::vector<std::array<i64, 7>> &queries;
   std::vector<i64> ans;
@@ -49,7 +47,7 @@ struct Solver {
       pt[i] = {(int)points[i][0], (int)points[i][1]}, init[i] = {(unsigned)(points[i][2] % MOD), 1};
     for (int i = 0; i < (int)spots.size(); ++i)
       pt[n0 + i] = {(int)spots[i][0], (int)spots[i][1]}, init[n0 + i] = {0, 0};
-    kd = KdLazy<int, 2, Mon, Aff>(pt, init);
+    kd = KdTree<int, 2, Mon>(pt, init);
   }
 
   void run() {
