@@ -201,14 +201,34 @@ template <class M, bool REV= false, int B= 0> class Sequence {
   return v ? v : 2463534242u;
  }
  static inline unsigned rs= seed();
+ static inline bool lazy_born= false;  // 作用か反転を一度でも当てたか (FA の prod の道を選ぶ)
  static inline std::vector<int> path, path2, path3;
  static inline std::vector<char> dl1, dl2, dl3;
- static inline std::vector<T> tu, tv;  // 反転で入れ替える塊の外の部分
+ static inline std::vector<T> tmp;  // 反転で入れ替える塊の外の部分を一時的に置く
  static unsigned rnd() { return rs^= rs << 13, rs^= rs >> 17, rs^= rs << 5; }
  static T* arr(int x) { return dat.data() + std::size_t(x) * STRIDE; }
  // ZMod は u32 を 1 つ持つ標準レイアウトの型なので、塊を u32 の列として読み書きする。
  static sequence_internal::u32* raw(T* a) { return reinterpret_cast<sequence_internal::u32*>(a); }
  static const sequence_internal::u32* raw(const T* a) { return reinterpret_cast<const sequence_internal::u32*>(a); }
+ // dst[0, n) に src[0, n) を逆順に写す (dst と src は重ならない)。
+ static void rev_copy(T* dst, const T* src, int n) {
+#if defined(__AVX2__)
+  if constexpr(FA) {
+   static_assert(sizeof(T) == 4, "FA の道の値は 32 bit");
+   sequence_internal::u32* d= raw(dst);
+   const sequence_internal::u32* s= raw(src);
+   const __m256i idx= _mm256_setr_epi32(7, 6, 5, 4, 3, 2, 1, 0);
+   int i= 0;
+   for(; i + 8 <= n; i+= 8) {
+    const __m256i v= _mm256_loadu_si256((const __m256i*)(s + (n - i - 8)));
+    _mm256_storeu_si256((__m256i*)(d + i), _mm256_permutevar8x32_epi32(v, idx));
+   }
+   for(; i < n; ++i) d[i]= s[n - 1 - i];
+   return;
+  }
+#endif
+  std::reverse_copy(src, src + n, dst);
+ }
  static int make(unsigned pri) {
   if(!freed.empty()) {
    const int x= freed.back();
@@ -534,6 +554,47 @@ template <class M, bool REV= false, int B= 0> class Sequence {
   if(r > ls + len) s= M::op(s, prod(nd[x].r, std::max(l - ls - len, 0), r - ls - len));
   return s;
  }
+// FA の道で、遅延を配らずに塊の [cl, cr) の和を求める (crv は塊の CRV の印を反転したもの)。
+ static T part_sum_ro(int x, int cl, int cr, bool crv) {
+  const Node& n= nd[x];
+  const int pl= crv ? n.len - cr : cl, pr= crv ? n.len - cl : cr;
+  const int w= pr - pl;
+  const auto* a= raw(arr(x));
+  const bool lz= n.fl & CLZ;
+  if(2 * w <= n.len) {
+   const T s= T::raw(K::sum_range(a, pl, pr));
+   return lz ? n.ce[0] * s + n.ce[1] * T(w) : s;
+  }
+  const T s= T::raw(K::sum_range(a, 0, pl)) + T::raw(K::sum_range(a, pr, n.len));
+  return n.cf - (lz ? n.ce[0] * s + n.ce[1] * T(n.len - w) : s);
+ }
+ // FA の道で、遅延を配らずに [l, r) の和を求める。acc は先祖に残っている作用 (nullptr なら恒等)。
+ // flip は先祖の反転を配らずに下りてきた印で、節の左右と塊の CRV の印を読み替える。
+ static T prod_fa_ro(int x, int l, int r, const E* acc, bool flip) {
+  if(!x || l >= r) return M::ti();
+  const Node& n= nd[x];
+  if(l == 0 && r == n.cnt) return acc ? (*acc)[0] * n.sum + (*acc)[1] * T(n.cnt) : n.sum;
+  E acc_buf;
+  const E* acc2= acc;
+  if(n.fl & LZ) {
+   if(acc) acc_buf= {(*acc)[0] * n.e[0], (*acc)[0] * n.e[1] + (*acc)[1]};
+   else acc_buf= n.e;
+   acc2= &acc_buf;
+  }
+  const bool cflip= flip != ((n.fl & RV) != 0);  // 子へ配る反転
+  const int left= flip ? n.r : n.l, right= flip ? n.l : n.r;
+  const int ls= nd[left].cnt, len= n.len;
+  T s= M::ti();
+  if(l < ls) s= prod_fa_ro(left, l, std::min(r, ls), acc2, cflip);
+  const int cl= std::max(l - ls, 0), cr= std::min(r - ls, len);
+  if(cl < cr) {
+   T p= cl == 0 && cr == len ? n.cf : part_sum_ro(x, cl, cr, REV && (((n.fl & CRV) != 0) != flip));
+   if(acc) p= (*acc)[0] * p + (*acc)[1] * T(cr - cl);
+   s= M::op(s, p);
+  }
+  if(r > ls + len) s= M::op(s, prod_fa_ro(right, std::max(l - ls - len, 0), r - ls - len, acc2, cflip));
+  return s;
+ }
  static void apply(int x, int l, int r, const E& e) {
   if(!x || l >= r) return;
   if(l == 0 && r == nd[x].cnt) return aff(x, e);
@@ -571,6 +632,21 @@ template <class M, bool REV= false, int B= 0> class Sequence {
     o-= ls;
     return x;
    } else o-= ls + nd[x].len, x= nd[x].r;
+  }
+ }
+ // descend と同じで、下りた向き (左なら 1) を dl に記録する。
+ static int descend_dir(int rt, int i, std::vector<int>& ps, std::vector<char>& dl, int& o) {
+  ps.clear(), dl.clear();
+  int x= rt;
+  o= i;
+  for(;;) {
+   push(x), ps.push_back(x);
+   const int ls= nd[nd[x].l].cnt;
+   if(o < ls) dl.push_back(1), x= nd[x].l;
+   else if(o < ls + nd[x].len) {
+    o-= ls;
+    return x;
+   } else o-= ls + nd[x].len, dl.push_back(0), x= nd[x].r;
   }
  }
  static void pull_path(const std::vector<int>& ps) {
@@ -707,7 +783,7 @@ public:
  // 空の列にする。節は置き場に戻す。
  void clear() { drop(root), root= 0; }
  // この型の木を全部捨て、置き場を空にする。前に作った木は使えなくなる。
- static void reset() { nd.resize(1), freed.clear(); }
+ static void reset() { nd.resize(1), freed.clear(), lazy_born= false; }
  // split、split3、+、+= は中身を移すので、この列 (+ と += は右の列も) は空になる。const の列は写してから使う。
  std::pair<Sequence, Sequence> split(int k) {
   int a, b;
@@ -781,29 +857,9 @@ public:
     (nd[par].l == x ? nd[par].l : nd[par].r)= m;
    }
    release(x);
-   pull_path(path2);
-  } else if constexpr(FA) {
-   // 値が 1 つ減っただけなので、道の上の節の積と数を直接減らす。端の塊の長さも必要なら減らす。
-   n.cf-= v, n.sum-= v, --n.cnt;
-   bool lm= !n.l, rm= !n.r;  // x の塊が部分木の左端 / 右端の塊か
-   int c= x;
-   for(int k= (int)path2.size() - 2; k >= 0; --k) {
-    const int q= path2[k];
-    Node& m= nd[q];
-    m.sum-= v, --m.cnt;
-    if(nd[q].l == c) {
-     if(lm) --m.fr;
-     rm= false;
-    } else {
-     if(rm) --m.bk;
-     lm= false;
-    }
-    c= q;
-   }
-  } else {
-   recalc(x);
-   pull_path(path2);
-  }
+  } else if constexpr(FA) n.cf-= v;
+  else recalc(x);
+  pull_path(path2);
   return v;
  }
  T pop_back() { return erase(size() - 1); }
@@ -839,6 +895,9 @@ public:
  }
  T prod(int l, int r) {
   static_assert(MO, "prod はモノイドがあるときだけ");
+  if constexpr(FA) {
+   if(lazy_born) return prod_fa_ro(root, l, r, nullptr, false);
+  }
   return prod(root, l, r);
  }
  T all_prod() const {
@@ -847,18 +906,20 @@ public:
  }
  void apply(int l, int r, const E& e) {
   static_assert(AC, "apply は作用があるときだけ");
+  if(l < r) lazy_born= true;
   apply(root, l, r, e);
  }
  void reverse() {
   static_assert(REV, "reverse は REV のときだけ");
-  if(root) tog(root);
+  if(root) tog(root), lazy_born= true;
  }
  void reverse(int l, int r) {
   static_assert(REV, "reverse は REV のときだけ");
   if(r - l < 2) return;
+  lazy_born= true;
   int i, jj;
-  const int u= descend(root, l, false, path, i);
-  const int v= descend(root, r - 1, false, path2, jj);
+  const int u= descend_dir(root, l, path, dl1, i);
+  const int v= descend_dir(root, r - 1, path2, dl2, jj);
   const int j= jj + 1;
   if(u == v) {  // 塊の中だけの反転
    const Node& n= nd[u];
@@ -880,6 +941,7 @@ public:
   if(i || tail) {
    // u の [0, i) と v の [j, nv) を逆順にして入れ替える: u = rev(v[j, nv)) + u[i, nu)、v = v[0, j) + rev(u[0, i))。
    // 塊の反転の印は残したまま、外の部分だけを書き換える (印の付いた塊の配列は列の逆順)。
+   // 移す 2 つの部分のうち短い方を一時の配列に写し、長い方は写し先へ直接写す。
    materialize(u), materialize(v);
    const bool ru= nd[u].fl & CRV, rv= nd[v].fl & CRV;
    T *U= arr(u), *V= arr(v);
@@ -888,31 +950,51 @@ public:
     const T su= fa_range(u, up, up + i), sv= fa_range(v, vp, vp + tail);
     nd[u].cf+= sv - su, nd[v].cf+= su - sv;
    }
-   tu.assign(U + up, U + up + i), tv.assign(V + vp, V + vp + tail);
-   if(ru) {  // u の配列は rev(u[i, nu)) + v[j, nv)
-    if(rv) std::reverse_copy(tv.begin(), tv.end(), U + nu - i);
-    else std::copy(tv.begin(), tv.end(), U + nu - i);
-   } else {  // u の配列は rev(v[j, nv)) + u[i, nu)
-    if(tail > i) std::move_backward(U + i, U + nu, U + newu);
-    else if(tail < i) std::move(U + i, U + nu, U + tail);  // 同じ長さのときに自分自身へ移すと、string などは空になる
-    if(rv) std::copy(tv.begin(), tv.end(), U);
-    else std::reverse_copy(tv.begin(), tv.end(), U);
-   }
-   if(rv) {  // v の配列は u[0, i) + rev(v[0, j))
-    if(i > tail) std::move_backward(V + tail, V + nv, V + newv);
-    else if(i < tail) std::move(V + tail, V + nv, V + i);
-    if(ru) std::reverse_copy(tu.begin(), tu.end(), V);
-    else std::copy(tu.begin(), tu.end(), V);
-   } else {  // v の配列は v[0, j) + rev(u[0, i))
-    if(ru) std::copy(tu.begin(), tu.end(), V + j);
-    else std::reverse_copy(tu.begin(), tu.end(), V + j);
+   if((int)tmp.size() != CAP) tmp.resize(CAP);
+   T *A= U + up, *Mv= V + vp, *Tp= tmp.data();
+   const bool rev= ru == rv;
+   if(i <= tail) {  // u の外の部分を一時に写し、v の外の部分を直接 u へ写す
+    std::copy(A, A + i, Tp);
+    if(ru) {  // u の配列は v[j, nv) + u[i, nu)
+     if(rev) rev_copy(U + nu - i, Mv, tail);
+     else std::copy(Mv, Mv + tail, U + nu - i);
+    } else {  // u の配列は rev(v[j, nv)) + u[i, nu)
+     if(tail > i) std::move_backward(U + i, U + nu, U + newu);
+     if(rev) rev_copy(U, Mv, tail);
+     else std::copy(Mv, Mv + tail, U);
+    }
+    if(rv) {  // v の配列は u[0, i) + rev(v[0, j))
+     if(i < tail) std::move(V + tail, V + nv, V + i);
+     if(rev) rev_copy(V, Tp, i);
+     else std::copy(Tp, Tp + i, V);
+    } else {  // v の配列は v[0, j) + rev(u[0, i))
+     if(rev) rev_copy(V + j, Tp, i);
+     else std::copy(Tp, Tp + i, V + j);
+    }
+   } else {  // v の外の部分を一時に写し、u の外の部分を直接 v へ写す
+    std::copy(Mv, Mv + tail, Tp);
+    if(rv) {  // v の配列は u[0, i) + rev(v[0, j))
+     if(i > tail) std::move_backward(V + tail, V + nv, V + newv);
+     if(rev) rev_copy(V, A, i);
+     else std::copy(A, A + i, V);
+    } else {  // v の配列は v[0, j) + rev(u[0, i))
+     if(rev) rev_copy(V + j, A, i);
+     else std::copy(A, A + i, V + j);
+    }
+    if(ru) {  // u の配列は v[j, nv) + u[i, nu)
+     if(rev) rev_copy(U + nu - i, Tp, tail);
+     else std::copy(Tp, Tp + tail, U + nu - i);
+    } else {  // u の配列は rev(v[j, nv)) + u[i, nu)
+     std::move(U + i, U + nu, U + tail);
+     if(rev) rev_copy(U, Tp, tail);
+     else std::copy(Tp, Tp + tail, U);
+    }
    }
    nd[u].len= newu, nd[v].len= newv;
    if constexpr(!FA) recalc(u), recalc(v);
   }
   // 塊の境目 (u の先頭と v の末尾) で、下りた 2 本の道を下からたどって割る (根から下り直さない。道の節の積もここで求め直す)。
   // 1 本目で u の前で割ると、2 本目の道のうち u より前の節 (u の道が右へ下りた共通の節) は左の木へ移るので、2 本目は残りの節で割る。
-  dirs(path, dl1), dirs(path2, dl2);
   std::size_t m= 0;  // 共通の道の長さ (path[m - 1] が分かれ目の節)
   while(m < path.size() && m < path2.size() && path[m] == path2[m]) ++m;
   int a= nd[u].l, b= u;

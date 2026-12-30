@@ -206,6 +206,9 @@ template <class M, bool REV= false, int B= 0> class Sequence {
  static inline std::vector<T> tmp;  // 反転で入れ替える塊の外の部分を一時的に置く
  static unsigned rnd() { return rs^= rs << 13, rs^= rs >> 17, rs^= rs << 5; }
  static T* arr(int x) { return dat.data() + std::size_t(x) * STRIDE; }
+ // ZMod は u32 を 1 つ持つ標準レイアウトの型なので、塊を u32 の列として読み書きする。
+ static sequence_internal::u32* raw(T* a) { return reinterpret_cast<sequence_internal::u32*>(a); }
+ static const sequence_internal::u32* raw(const T* a) { return reinterpret_cast<const sequence_internal::u32*>(a); }
  // dst[0, n) に src[0, n) を逆順に写す (dst と src は重ならない)。
  static void rev_copy(T* dst, const T* src, int n) {
 #if defined(__AVX2__)
@@ -225,9 +228,6 @@ template <class M, bool REV= false, int B= 0> class Sequence {
 #endif
   std::reverse_copy(src, src + n, dst);
  }
- // ZMod は u32 を 1 つ持つ標準レイアウトの型なので、塊を u32 の列として読み書きする。
- static sequence_internal::u32* raw(T* a) { return reinterpret_cast<sequence_internal::u32*>(a); }
- static const sequence_internal::u32* raw(const T* a) { return reinterpret_cast<const sequence_internal::u32*>(a); }
  static int make(unsigned pri) {
   if(!freed.empty()) {
    const int x= freed.back();
@@ -297,6 +297,13 @@ template <class M, bool REV= false, int B= 0> class Sequence {
   const Node &L= nd[n.l], &R= nd[n.r];
   n.cnt= L.cnt + n.len + R.cnt;
   n.fr= n.l ? L.fr : n.len, n.bk= n.r ? R.bk : n.len;
+  if constexpr(MO) n.sum= M::op(M::op(L.sum, lsum(n)), R.sum);
+  if constexpr(RS) n.rsum= M::op(M::op(R.rsum, lrsum(n)), L.rsum);
+ }
+ // 長さも並びも変えない操作のあとに、積だけを求め直す。
+ static void pull_sum(int x) {
+  Node& n= nd[x];
+  const Node &L= nd[n.l], &R= nd[n.r];
   if constexpr(MO) n.sum= M::op(M::op(L.sum, lsum(n)), R.sum);
   if constexpr(RS) n.rsum= M::op(M::op(R.rsum, lrsum(n)), L.rsum);
  }
@@ -567,7 +574,8 @@ template <class M, bool REV= false, int B= 0> class Sequence {
    } else part_apply(x, cl, cr, e);
   }
   if(r > ls + len) apply(nd[x].r, std::max(l - ls - len, 0), r - ls - len, e);
-  pull(x);
+  if constexpr(AC) pull_sum(x);
+  else pull(x);
  }
  // 根 rt から位置 i を含む塊まで、遅延を配りながら下りる。end が真なら塊の後ろの端も含める。o に塊の中の位置を入れる。
  static int descend(int rt, int i, bool end, std::vector<int>& ps, int& o) {

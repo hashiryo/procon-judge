@@ -1,8 +1,8 @@
 #pragma once
 #include "pj.hpp"
-#include "_shared/seqgap/seq_noinline.hpp"
+#include "_shared/seqgap/seq_mvps_ro2.hpp"
 
-// Sequence.hpp の試作 seq_noinline (problems/_shared/seqgap/seq_noinline.hpp) を AffineSum<ZMod<998244353>> の道で使う。
+// Sequence.hpp の試作 seq_mvps_ro2 を AffineSum<ZMod<998244353>> の道で使う。
 struct Solver {
   using Z= ZMod<998244353>;
   Sequence<monoid::AffineSum<Z>, true> t;

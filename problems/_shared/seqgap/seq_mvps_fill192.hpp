@@ -156,7 +156,7 @@ template <class M, bool REV= false, int B= 0> class Sequence {
  static constexpr bool RS= MO && REV && !CM;  // 逆順の積も持つ
  // MIN は塊の長さの下限 (列の両端を除く)、FILL は作るときの塊の長さ。
  static constexpr int CAP= B ? B : FA ? 512 : std::clamp<int>(int(512 / sizeof(T)) / 16 * 16, 16, 128), MIN= FA ? CAP / 8 : CAP / 4,
-                      FILL= FA ? CAP / 4 : std::max(1, CAP * 3 / 4);
+                      FILL= FA ? 192 : std::max(1, CAP * 3 / 4);
  static_assert(!FA || CAP % 8 == 0, "AVX2 の核は塊の大きさが 8 の倍数であること");
  static_assert(0 < CAP && CAP < 65536, "塊の長さは 16 bit に収める");
  template <int I> using Nil= sequence_internal::Nil<I>;
@@ -203,12 +203,31 @@ template <class M, bool REV= false, int B= 0> class Sequence {
  static inline unsigned rs= seed();
  static inline std::vector<int> path, path2, path3;
  static inline std::vector<char> dl1, dl2, dl3;
- static inline std::vector<T> tu, tv;  // 反転で入れ替える塊の外の部分
+ static inline std::vector<T> tmp;  // 反転で入れ替える塊の外の部分を一時的に置く
  static unsigned rnd() { return rs^= rs << 13, rs^= rs >> 17, rs^= rs << 5; }
  static T* arr(int x) { return dat.data() + std::size_t(x) * STRIDE; }
  // ZMod は u32 を 1 つ持つ標準レイアウトの型なので、塊を u32 の列として読み書きする。
  static sequence_internal::u32* raw(T* a) { return reinterpret_cast<sequence_internal::u32*>(a); }
  static const sequence_internal::u32* raw(const T* a) { return reinterpret_cast<const sequence_internal::u32*>(a); }
+ // dst[0, n) に src[0, n) を逆順に写す (dst と src は重ならない)。
+ static void rev_copy(T* dst, const T* src, int n) {
+#if defined(__AVX2__)
+  if constexpr(FA) {
+   static_assert(sizeof(T) == 4, "FA の道の値は 32 bit");
+   sequence_internal::u32* d= raw(dst);
+   const sequence_internal::u32* s= raw(src);
+   const __m256i idx= _mm256_setr_epi32(7, 6, 5, 4, 3, 2, 1, 0);
+   int i= 0;
+   for(; i + 8 <= n; i+= 8) {
+    const __m256i v= _mm256_loadu_si256((const __m256i*)(s + (n - i - 8)));
+    _mm256_storeu_si256((__m256i*)(d + i), _mm256_permutevar8x32_epi32(v, idx));
+   }
+   for(; i < n; ++i) d[i]= s[n - 1 - i];
+   return;
+  }
+#endif
+  std::reverse_copy(src, src + n, dst);
+ }
  static int make(unsigned pri) {
   if(!freed.empty()) {
    const int x= freed.back();
@@ -244,7 +263,7 @@ template <class M, bool REV= false, int B= 0> class Sequence {
   if(2 * k >= len) return T::raw(K::sum_range(a, k, len));
   return nd[x].cf - T::raw(K::sum_range(a, 0, k));
  }
- [[gnu::noinline]] static T fa_range(int x, int lo, int hi) {
+ static T fa_range(int x, int lo, int hi) {
   const auto* a= raw(arr(x));
   const int len= nd[x].len;
   if(2 * (hi - lo) <= len) return T::raw(K::sum_range(a, lo, hi));
@@ -278,6 +297,13 @@ template <class M, bool REV= false, int B= 0> class Sequence {
   const Node &L= nd[n.l], &R= nd[n.r];
   n.cnt= L.cnt + n.len + R.cnt;
   n.fr= n.l ? L.fr : n.len, n.bk= n.r ? R.bk : n.len;
+  if constexpr(MO) n.sum= M::op(M::op(L.sum, lsum(n)), R.sum);
+  if constexpr(RS) n.rsum= M::op(M::op(R.rsum, lrsum(n)), L.rsum);
+ }
+ // 長さも並びも変えない操作のあとに、積だけを求め直す。
+ static void pull_sum(int x) {
+  Node& n= nd[x];
+  const Node &L= nd[n.l], &R= nd[n.r];
   if constexpr(MO) n.sum= M::op(M::op(L.sum, lsum(n)), R.sum);
   if constexpr(RS) n.rsum= M::op(M::op(R.rsum, lrsum(n)), L.rsum);
  }
@@ -548,7 +574,8 @@ template <class M, bool REV= false, int B= 0> class Sequence {
    } else part_apply(x, cl, cr, e);
   }
   if(r > ls + len) apply(nd[x].r, std::max(l - ls - len, 0), r - ls - len, e);
-  pull(x);
+  if constexpr(AC) pull_sum(x);
+  else pull(x);
  }
  // 根 rt から位置 i を含む塊まで、遅延を配りながら下りる。end が真なら塊の後ろの端も含める。o に塊の中の位置を入れる。
  static int descend(int rt, int i, bool end, std::vector<int>& ps, int& o) {
@@ -563,6 +590,21 @@ template <class M, bool REV= false, int B= 0> class Sequence {
     o-= ls;
     return x;
    } else o-= ls + nd[x].len, x= nd[x].r;
+  }
+ }
+ // descend と同じで、下りた向き (左なら 1) を dl に記録する。
+ static int descend_dir(int rt, int i, std::vector<int>& ps, std::vector<char>& dl, int& o) {
+  ps.clear(), dl.clear();
+  int x= rt;
+  o= i;
+  for(;;) {
+   push(x), ps.push_back(x);
+   const int ls= nd[nd[x].l].cnt;
+   if(o < ls) dl.push_back(1), x= nd[x].l;
+   else if(o < ls + nd[x].len) {
+    o-= ls;
+    return x;
+   } else o-= ls + nd[x].len, dl.push_back(0), x= nd[x].r;
   }
  }
  static void pull_path(const std::vector<int>& ps) {
@@ -829,8 +871,8 @@ public:
   static_assert(REV, "reverse は REV のときだけ");
   if(r - l < 2) return;
   int i, jj;
-  const int u= descend(root, l, false, path, i);
-  const int v= descend(root, r - 1, false, path2, jj);
+  const int u= descend_dir(root, l, path, dl1, i);
+  const int v= descend_dir(root, r - 1, path2, dl2, jj);
   const int j= jj + 1;
   if(u == v) {  // 塊の中だけの反転
    const Node& n= nd[u];
@@ -852,6 +894,7 @@ public:
   if(i || tail) {
    // u の [0, i) と v の [j, nv) を逆順にして入れ替える: u = rev(v[j, nv)) + u[i, nu)、v = v[0, j) + rev(u[0, i))。
    // 塊の反転の印は残したまま、外の部分だけを書き換える (印の付いた塊の配列は列の逆順)。
+   // 移す 2 つの部分のうち短い方を一時の配列に写し、長い方は写し先へ直接写す。
    materialize(u), materialize(v);
    const bool ru= nd[u].fl & CRV, rv= nd[v].fl & CRV;
    T *U= arr(u), *V= arr(v);
@@ -860,31 +903,51 @@ public:
     const T su= fa_range(u, up, up + i), sv= fa_range(v, vp, vp + tail);
     nd[u].cf+= sv - su, nd[v].cf+= su - sv;
    }
-   tu.assign(U + up, U + up + i), tv.assign(V + vp, V + vp + tail);
-   if(ru) {  // u の配列は rev(u[i, nu)) + v[j, nv)
-    if(rv) std::reverse_copy(tv.begin(), tv.end(), U + nu - i);
-    else std::copy(tv.begin(), tv.end(), U + nu - i);
-   } else {  // u の配列は rev(v[j, nv)) + u[i, nu)
-    if(tail > i) std::move_backward(U + i, U + nu, U + newu);
-    else if(tail < i) std::move(U + i, U + nu, U + tail);  // 同じ長さのときに自分自身へ移すと、string などは空になる
-    if(rv) std::copy(tv.begin(), tv.end(), U);
-    else std::reverse_copy(tv.begin(), tv.end(), U);
-   }
-   if(rv) {  // v の配列は u[0, i) + rev(v[0, j))
-    if(i > tail) std::move_backward(V + tail, V + nv, V + newv);
-    else if(i < tail) std::move(V + tail, V + nv, V + i);
-    if(ru) std::reverse_copy(tu.begin(), tu.end(), V);
-    else std::copy(tu.begin(), tu.end(), V);
-   } else {  // v の配列は v[0, j) + rev(u[0, i))
-    if(ru) std::copy(tu.begin(), tu.end(), V + j);
-    else std::reverse_copy(tu.begin(), tu.end(), V + j);
+   if((int)tmp.size() != CAP) tmp.resize(CAP);
+   T *A= U + up, *Mv= V + vp, *Tp= tmp.data();
+   const bool rev= ru == rv;
+   if(i <= tail) {  // u の外の部分を一時に写し、v の外の部分を直接 u へ写す
+    std::copy(A, A + i, Tp);
+    if(ru) {  // u の配列は v[j, nv) + u[i, nu)
+     if(rev) rev_copy(U + nu - i, Mv, tail);
+     else std::copy(Mv, Mv + tail, U + nu - i);
+    } else {  // u の配列は rev(v[j, nv)) + u[i, nu)
+     if(tail > i) std::move_backward(U + i, U + nu, U + newu);
+     if(rev) rev_copy(U, Mv, tail);
+     else std::copy(Mv, Mv + tail, U);
+    }
+    if(rv) {  // v の配列は u[0, i) + rev(v[0, j))
+     if(i < tail) std::move(V + tail, V + nv, V + i);
+     if(rev) rev_copy(V, Tp, i);
+     else std::copy(Tp, Tp + i, V);
+    } else {  // v の配列は v[0, j) + rev(u[0, i))
+     if(rev) rev_copy(V + j, Tp, i);
+     else std::copy(Tp, Tp + i, V + j);
+    }
+   } else {  // v の外の部分を一時に写し、u の外の部分を直接 v へ写す
+    std::copy(Mv, Mv + tail, Tp);
+    if(rv) {  // v の配列は u[0, i) + rev(v[0, j))
+     if(i > tail) std::move_backward(V + tail, V + nv, V + newv);
+     if(rev) rev_copy(V, A, i);
+     else std::copy(A, A + i, V);
+    } else {  // v の配列は v[0, j) + rev(u[0, i))
+     if(rev) rev_copy(V + j, A, i);
+     else std::copy(A, A + i, V + j);
+    }
+    if(ru) {  // u の配列は v[j, nv) + u[i, nu)
+     if(rev) rev_copy(U + nu - i, Tp, tail);
+     else std::copy(Tp, Tp + tail, U + nu - i);
+    } else {  // u の配列は rev(v[j, nv)) + u[i, nu)
+     std::move(U + i, U + nu, U + tail);
+     if(rev) rev_copy(U, Tp, tail);
+     else std::copy(Tp, Tp + tail, U);
+    }
    }
    nd[u].len= newu, nd[v].len= newv;
    if constexpr(!FA) recalc(u), recalc(v);
   }
   // 塊の境目 (u の先頭と v の末尾) で、下りた 2 本の道を下からたどって割る (根から下り直さない。道の節の積もここで求め直す)。
   // 1 本目で u の前で割ると、2 本目の道のうち u より前の節 (u の道が右へ下りた共通の節) は左の木へ移るので、2 本目は残りの節で割る。
-  dirs(path, dl1), dirs(path2, dl2);
   std::size_t m= 0;  // 共通の道の長さ (path[m - 1] が分かれ目の節)
   while(m < path.size() && m < path2.size() && path[m] == path2[m]) ++m;
   int a= nd[u].l, b= u;

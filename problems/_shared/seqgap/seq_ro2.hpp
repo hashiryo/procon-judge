@@ -201,6 +201,7 @@ template <class M, bool REV= false, int B= 0> class Sequence {
   return v ? v : 2463534242u;
  }
  static inline unsigned rs= seed();
+ static inline bool lazy_born= false;  // 作用か反転を一度でも当てたか (FA の prod の道を選ぶ)
  static inline std::vector<int> path, path2, path3;
  static inline std::vector<char> dl1, dl2, dl3;
  static inline std::vector<T> tu, tv;  // 反転で入れ替える塊の外の部分
@@ -527,7 +528,7 @@ template <class M, bool REV= false, int B= 0> class Sequence {
   if(r > ls + len) s= M::op(s, prod(nd[x].r, std::max(l - ls - len, 0), r - ls - len));
   return s;
  }
- // FA の道で、遅延を配らずに塊の [cl, cr) の和を求める (crv は塊の CRV の印を反転したもの)。
+// FA の道で、遅延を配らずに塊の [cl, cr) の和を求める (crv は塊の CRV の印を反転したもの)。
  static T part_sum_ro(int x, int cl, int cr, bool crv) {
   const Node& n= nd[x];
   const int pl= crv ? n.len - cr : cl, pr= crv ? n.len - cl : cr;
@@ -541,30 +542,31 @@ template <class M, bool REV= false, int B= 0> class Sequence {
   const T s= T::raw(K::sum_range(a, 0, pl)) + T::raw(K::sum_range(a, pr, n.len));
   return n.cf - (lz ? n.ce[0] * s + n.ce[1] * T(n.len - w) : s);
  }
- // FA の道で、遅延を配らずに [l, r) の和を求める。acc は先祖に残っている作用 (has が偽なら恒等)。
+ // FA の道で、遅延を配らずに [l, r) の和を求める。acc は先祖に残っている作用 (nullptr なら恒等)。
  // flip は先祖の反転を配らずに下りてきた印で、節の左右と塊の CRV の印を読み替える。
- static T prod_fa_ro(int x, int l, int r, const E& acc, bool has, bool flip) {
+ static T prod_fa_ro(int x, int l, int r, const E* acc, bool flip) {
   if(!x || l >= r) return M::ti();
   const Node& n= nd[x];
-  if(l == 0 && r == n.cnt) return has ? acc[0] * n.sum + acc[1] * T(n.cnt) : n.sum;
-  E acc2= acc;
-  bool has2= has;
+  if(l == 0 && r == n.cnt) return acc ? (*acc)[0] * n.sum + (*acc)[1] * T(n.cnt) : n.sum;
+  E acc_buf;
+  const E* acc2= acc;
   if(n.fl & LZ) {
-   if(has) acc2= {acc[0] * n.e[0], acc[0] * n.e[1] + acc[1]};
-   else acc2= n.e, has2= true;
+   if(acc) acc_buf= {(*acc)[0] * n.e[0], (*acc)[0] * n.e[1] + (*acc)[1]};
+   else acc_buf= n.e;
+   acc2= &acc_buf;
   }
-  const bool cflip= ((n.fl & RV) != 0) != flip;  // 子へ配る反転
+  const bool cflip= flip != ((n.fl & RV) != 0);  // 子へ配る反転
   const int left= flip ? n.r : n.l, right= flip ? n.l : n.r;
   const int ls= nd[left].cnt, len= n.len;
   T s= M::ti();
-  if(l < ls) s= prod_fa_ro(left, l, std::min(r, ls), acc2, has2, cflip);
+  if(l < ls) s= prod_fa_ro(left, l, std::min(r, ls), acc2, cflip);
   const int cl= std::max(l - ls, 0), cr= std::min(r - ls, len);
   if(cl < cr) {
-   T p= cl == 0 && cr == len ? n.cf : part_sum_ro(x, cl, cr, REV && ((n.fl & CRV) != 0) != flip);
-   if(has) p= acc[0] * p + acc[1] * T(cr - cl);
+   T p= cl == 0 && cr == len ? n.cf : part_sum_ro(x, cl, cr, REV && (((n.fl & CRV) != 0) != flip));
+   if(acc) p= (*acc)[0] * p + (*acc)[1] * T(cr - cl);
    s= M::op(s, p);
   }
-  if(r > ls + len) s= M::op(s, prod_fa_ro(right, std::max(l - ls - len, 0), r - ls - len, acc2, has2, cflip));
+  if(r > ls + len) s= M::op(s, prod_fa_ro(right, std::max(l - ls - len, 0), r - ls - len, acc2, cflip));
   return s;
  }
  static void apply(int x, int l, int r, const E& e) {
@@ -739,7 +741,7 @@ public:
  // 空の列にする。節は置き場に戻す。
  void clear() { drop(root), root= 0; }
  // この型の木を全部捨て、置き場を空にする。前に作った木は使えなくなる。
- static void reset() { nd.resize(1), freed.clear(); }
+ static void reset() { nd.resize(1), freed.clear(), lazy_born= false; }
  // split、split3、+、+= は中身を移すので、この列 (+ と += は右の列も) は空になる。const の列は写してから使う。
  std::pair<Sequence, Sequence> split(int k) {
   int a, b;
@@ -851,8 +853,10 @@ public:
  }
  T prod(int l, int r) {
   static_assert(MO, "prod はモノイドがあるときだけ");
-  if constexpr(FA) return prod_fa_ro(root, l, r, E{T(1), T(0)}, false, false);
-  else return prod(root, l, r);
+  if constexpr(FA) {
+   if(lazy_born) return prod_fa_ro(root, l, r, nullptr, false);
+  }
+  return prod(root, l, r);
  }
  T all_prod() const {
   static_assert(MO, "all_prod はモノイドがあるときだけ");
@@ -860,15 +864,17 @@ public:
  }
  void apply(int l, int r, const E& e) {
   static_assert(AC, "apply は作用があるときだけ");
+  if(l < r) lazy_born= true;
   apply(root, l, r, e);
  }
  void reverse() {
   static_assert(REV, "reverse は REV のときだけ");
-  if(root) tog(root);
+  if(root) tog(root), lazy_born= true;
  }
  void reverse(int l, int r) {
   static_assert(REV, "reverse は REV のときだけ");
   if(r - l < 2) return;
+  lazy_born= true;
   int i, jj;
   const int u= descend(root, l, false, path, i);
   const int v= descend(root, r - 1, false, path2, jj);
