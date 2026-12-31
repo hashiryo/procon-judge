@@ -1,0 +1,21 @@
+id = "self-ntt-fft-roundtrip"
+title = "複素 FFT の順変換と逆変換の往復 (変換だけの速さ)"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 9
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
+
+[record]
+case_times = true
