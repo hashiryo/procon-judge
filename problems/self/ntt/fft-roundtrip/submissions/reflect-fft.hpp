@@ -10,7 +10,7 @@ struct Kernel {
   ts.build(bits);
   Vec x(n), hr(n / 2 + 1), hi(n / 2 + 1);
   for (int i= 0; i < n; ++i) x[i]= double(a[i]);
-  const size_t pool_size= (size_t)n * 5 + 1024;
+  const size_t pool_size= (size_t)n * 5 + 4096;
   Vec pool(pool_size);
   Ws ws{pool.data(), 0, pool_size};
   u_real(x.data(), bits, hr.data(), hi.data(), ws, ts);
