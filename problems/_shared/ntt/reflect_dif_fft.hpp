@@ -11,6 +11,7 @@
 #include <cassert>
 #include <cmath>
 #include <cstdint>
+#include <cstring>
 #include <numbers>
 #include <type_traits>
 #include <utility>
@@ -1443,20 +1444,6 @@ void untangle_two(const double* C, const Pairing& P, double* S) {
   S[n + h + k]= 0.5 * (c - a);
  }
 }
-// 1 本だけ (S0 を S[0..n) に) を取り出す。
-// 入力の第 2 実数列が 0 のときの untangle の第 1 半分。
-void untangle_one(const double* C, const Pairing& P, double* S) {
- const int n= P.n, h= P.h;
- const int* sr= P.sr.get();
- const int* si= P.si.get();
- S[0]= C[sr[0]];
- S[h]= C[sr[h]];
- for (int k= 1; k < h; ++k) {
-  const int rk= n - k;
-  S[k]= 0.5 * (C[sr[k]] + C[sr[rk]]);
-  S[h + k]= 0.5 * (C[si[k]] - C[si[rk]]);
- }
-}
 // compact な 2 本 (G0, G1) から DIF の出力スロット C (2n) へ戻す (untangle の逆)。
 // G1 が G0 の直後にあるときは、書き先をスロット順に回して連続に書く (invtab を引く)。
 void untangle_inv(const double* G0, const double* G1, const Pairing& P, double* C) {
@@ -1549,20 +1536,32 @@ template <class K> void single_mod(const K* a, int n, const K* b, int m, int lo,
  double* Sb= pool.data() + 2 * (size_t)R;
  double* X= pool.data() + 4 * (size_t)R;
  // 入力 1 本をひねって符号つきの桁 (lo, hi) に分け、複素 1 本として dif_R し、untangle で 2 本の compact へ。
+ const u32 r2= u32(u64(r) * r % M), r4= u32(u64(r2) * r2 % M);
+ auto split_one= [&](u32 v, double& lo, double& hi) {
+  const i64 sv= v >= half ? i64(v) - i64(M) : i64(v);
+  const double q= (double(sv) * inv_split + PMAGIC) - PMAGIC;
+  lo= double(sv) - q * double(split);
+  hi= q;
+ };
  auto pack_pair= [&](const K* src, int len, double* dlo, double* dhi) {
-  u32 cur= r;
-  for (int i= 0; i < R; ++i) {
-   if (i < len) {
-    const u32 v= u32(u64(src[i].val()) * cur % M);
-    const i64 sv= v >= half ? i64(v) - i64(M) : i64(v);
-    const double q= (double(sv) * inv_split + PMAGIC) - PMAGIC;
-    dlo[i]= double(sv) - q * double(split);
-    dhi[i]= q;
-   } else {
-    dlo[i]= 0.0, dhi[i]= 0.0;
-   }
-   cur= u32(u64(cur) * r % M);
+  u32 c0= r, c1= u32(u64(c0) * r % M), c2= u32(u64(c1) * r % M), c3= u32(u64(c2) * r % M);
+  int i= 0;
+  for (; i + 4 <= len; i+= 4) {
+   const u32 v0= u32(u64(src[i].val()) * c0 % M), v1= u32(u64(src[i + 1].val()) * c1 % M);
+   const u32 v2= u32(u64(src[i + 2].val()) * c2 % M), v3= u32(u64(src[i + 3].val()) * c3 % M);
+   c0= u32(u64(c0) * r4 % M), c1= u32(u64(c1) * r4 % M);
+   c2= u32(u64(c2) * r4 % M), c3= u32(u64(c3) * r4 % M);
+   split_one(v0, dlo[i], dhi[i]);
+   split_one(v1, dlo[i + 1], dhi[i + 1]);
+   split_one(v2, dlo[i + 2], dhi[i + 2]);
+   split_one(v3, dlo[i + 3], dhi[i + 3]);
   }
+  for (; i < len; ++i) {
+   const u32 v= u32(u64(src[i].val()) * c0 % M);
+   c0= u32(u64(c0) * r % M);
+   split_one(v, dlo[i], dhi[i]);
+  }
+  for (; i < R; ++i) dlo[i]= 0.0, dhi[i]= 0.0;
  };
  auto forward_pair= [&](const K* src, int len, double* dst) {
   pack_pair(src, len, X, X + R);
@@ -1572,7 +1571,7 @@ template <class K> void single_mod(const K* a, int n, const K* b, int m, int lo,
  forward_pair(a, n, Sa);
  if (!same) forward_pair(b, m, Sb);
  // 点ごとの積 (compact の並びのまま) を取り、Pll -> X[0..R), Pcr -> X[R..2R), Phh -> Sa[0..R) に置く。
- for (int k= 0; k <= h; ++k) {
+ auto prod_one= [&](int k) {
   const int ki= (k == 0 || k == h) ? -1 : h + k;
   const double a0r= Sa[k], a1r= Sa[R + k];
   const double b0r= same ? a0r : Sb[k], b1r= same ? a1r : Sb[R + k];
@@ -1605,32 +1604,88 @@ template <class K> void single_mod(const K* a, int n, const K* b, int m, int lo,
    Sa[ki]= hi;
    X[R + ki]= ci;
   }
+ };
+ prod_one(0);
+ prod_one(h);
+ {
+  const int kend= h - 1;
+  int k= 1;
+  if (same) {
+   for (; k + 4 <= kend; k+= 4) {
+    const vd ar= vld(Sa + k), ai= vld(Sa + h + k), hr= vld(Sa + R + k), hi= vld(Sa + R + h + k);
+    const vd pr= vsub(vmul(ar, ar), vmul(ai, ai));
+    const vd pi= vmul(vadd(ar, ar), ai);
+    const vd two= _mm256_set1_pd(2.0);
+    const vd crv= vmul(two, vsub(vmul(ar, hr), vmul(ai, hi)));
+    const vd civ= vmul(two, vadd(vmul(ar, hi), vmul(ai, hr)));
+    const vd hrv= vsub(vmul(hr, hr), vmul(hi, hi));
+    const vd hiv= vmul(two, vmul(hr, hi));
+    vst(X + k, pr); vst(X + h + k, pi); vst(X + R + k, crv); vst(X + R + h + k, civ);
+    vst(Sa + k, hrv); vst(Sa + h + k, hiv);
+   }
+  } else {
+   for (; k + 4 <= kend; k+= 4) {
+    const vd ar= vld(Sa + k), ai= vld(Sa + h + k), hr= vld(Sa + R + k), hi= vld(Sa + R + h + k);
+    const vd br= vld(Sb + k), bi= vld(Sb + h + k), dr= vld(Sb + R + k), di= vld(Sb + R + h + k);
+    const vd pr= vsub(vmul(ar, br), vmul(ai, bi));
+    const vd pi= vadd(vmul(ar, bi), vmul(ai, br));
+    const vd crv= vadd(vsub(vmul(ar, dr), vmul(ai, di)), vsub(vmul(hr, br), vmul(hi, bi)));
+    const vd civ= vadd(vadd(vmul(ar, di), vmul(ai, dr)), vadd(vmul(hr, bi), vmul(hi, br)));
+    const vd hrv= vsub(vmul(hr, dr), vmul(hi, di));
+    const vd hiv= vadd(vmul(hr, di), vmul(hi, dr));
+    vst(X + k, pr); vst(X + h + k, pi); vst(X + R + k, crv); vst(X + R + h + k, civ);
+    vst(Sa + k, hrv); vst(Sa + h + k, hiv);
+   }
+  }
+  for (; k <= kend; ++k) prod_one(k);
  }
  // 逆変換 1: (Pll, Pcr) -> xlo, xcross。
  // 逆変換 2: (Phh, 0) -> xhi。
  untangle_inv(X, X + R, P, Sb);
  dit_R(Sb, R, 0, 1, R, 1, ts);
  const u32 c64= u32((u128(1) << 64) % M);
+ // 逆向きの 1 本目の結果は i128 (A0 + split*A1) を lo/hi の 2 語に分けて Sb に書き戻す (Sb はもう使わない)。
  for (int k= lo; k < hi; ++k) {
   measure_digit(Sb[k] * invR);
   measure_digit(Sb[R + k] * invR);
   const i64 A0= llround(Sb[k] * invR);
   const i64 A1= llround(Sb[R + k] * invR);
   const i128 T= i128(A0) + i128(A1) * i64(split);
-  out[k - lo]= Z(u64(T)) + Z(i64(T >> 64)) * Z::raw(c64);
+  const u64 lo64= u64(T);
+  const i64 hi64= i64(T >> 64);
+  std::memcpy(Sb + k, &lo64, 8);
+  std::memcpy(Sb + R + k, &hi64, 8);
  }
  untangle_inv_zero(Sa, P, X);
  dit_R(X, R, 0, 1, R, 1, ts);
- u32 cur= u32(u64(ir) * ir % M);
- for (int k= 0; k < hi; ++k) {
-  if (k >= lo) {
-   measure_digit(X[k] * invR);
-   const i64 A2= llround(X[k] * invR);
-   const i128 T= i128(A2) * i64(splitspl);
-   const Z v= (out[k - lo] + Z(u64(T)) + Z(i64(T >> 64)) * Z::raw(c64)) * Z::raw(cur);
-   out[k - lo]= v;
-  }
-  cur= u32(u64(cur) * ir % M);
+ const u32 ir2= u32(u64(ir) * ir % M);
+ const u32 ir4= u32(u64(ir2) * ir2 % M);
+ auto mpow= [&](u32 base, int e) {
+  u64 t= 1, b= base;
+  for (; e; e>>= 1, b= b * b % M)
+   if (e & 1) t= t * b % M;
+  return u32(t);
+ };
+ u32 c0= mpow(ir, lo + 2);
+ u32 c1= u32(u64(c0) * ir % M), c2= u32(u64(c1) * ir % M), c3= u32(u64(c2) * ir % M);
+ auto acc= [&](int kk, u32 cur) {
+  measure_digit(X[kk] * invR);
+  const i64 A2= llround(X[kk] * invR);
+  u64 lo64, hi64;
+  std::memcpy(&lo64, Sb + kk, 8);
+  std::memcpy(&hi64, Sb + R + kk, 8);
+  const i128 T= (i128(i64(hi64)) << 64) + i128(lo64) + i128(A2) * i64(splitspl);
+  out[kk - lo]= (Z(u64(T)) + Z(i64(T >> 64)) * Z::raw(c64)) * Z::raw(cur);
+ };
+ int k= lo;
+ for (; k + 4 <= hi; k+= 4) {
+  acc(k, c0), acc(k + 1, c1), acc(k + 2, c2), acc(k + 3, c3);
+  c0= u32(u64(c0) * ir4 % M), c1= u32(u64(c1) * ir4 % M);
+  c2= u32(u64(c2) * ir4 % M), c3= u32(u64(c3) * ir4 % M);
+ }
+ for (int t= 0; k < hi; ++k, ++t) {
+  const u32 cur= t == 0 ? c0 : t == 1 ? c1 : c2;
+  acc(k, cur);
  }
 }
 
