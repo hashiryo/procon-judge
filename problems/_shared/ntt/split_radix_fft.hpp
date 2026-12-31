@@ -109,8 +109,14 @@ inline const RootTable ROOT_TABLE= make_root_table();
 // sin 側 (|v.im| > |v.re|) は v = h (t + i) で、どちらも |t| <= 1。z = (x, y) の回転は v z = h (P, Q)。
 struct Lf { double t, h; bool sin_side; };
 [[gnu::always_inline]] inline Lf lf_of(cf v) {
- if (std::fabs(v.re) >= std::fabs(v.im)) return {v.im / v.re, v.re, false};
- return {v.re / v.im, v.im, true};
+ // 割り算は 1 回で済ませる (絶対値の大きいほうを分母にする)。
+ const bool cs= std::fabs(v.re) >= std::fabs(v.im);
+ const double den= cs ? v.re : v.im;
+ const double num= cs ? v.im : v.re;
+ return {num / den, den, !cs};
+}
+[[gnu::always_inline]] inline cf lf_to_cf(double t, double h, bool sin_side) {
+ return sin_side ? cf{h * t, h} : cf{h, h * t};
 }
 // 縮約 (P, Q)。cos 側は P = x - t y、Q = y + t x、sin 側は P = t x - y、Q = x + t y。
 template <bool SINSIDE>
@@ -152,18 +158,46 @@ template <int NB, bool S1, bool S2>
  }
 }
 
-// 共役対の split-radix の順変換 (DIF、深さ優先)。節点 (n, e, h) は h n == 2^bits を満たし、
-// k = 0..n-1 の値 Σ_{b<n} c_b ω^{(e + h k) b} を x[off..off+n) に置く。葉 (n == 1) の x[off] は
-// 根 ω^e を持つ。
-template <int NB>
-void fwd_sr(cv* const* x, int off, int n, int bits, u32 e, u32 h) {
+// 節点ごとのひねりの表。順変換と逆変換は同じ節点をたどるので、一度作って両方で使う
+// (どちらの向きでも、節点の番号は部分木の節点数で決まる同じ値になる)。
+// fl は 2 bit: 1 なら σ が sin 側、2 なら κ が sin 側。
+struct NodeLf { double ts, hs, tk, hk, fl; };
+constexpr int NODE_CNT_MAX= 23;
+struct NodeCntTab {
+ int v[NODE_CNT_MAX];
+ constexpr NodeCntTab(): v{} {
+  v[0]= 0, v[1]= 1;
+  for (int k= 2; k < NODE_CNT_MAX; ++k) v[k]= 1 + v[k - 1] + 2 * v[k - 2];
+ }
+};
+inline constexpr NodeCntTab NODE_CNT{};
+
+void build_tw(NodeLf* tw, int n, int idx, int bits, u32 e, u32 h) {
  if (n == 1) return;
  const u32 mask= (u32(1) << bits) - 1;
  if (n == 2) {
-  // 基数 2 の段: A ± R_v(B)、v = ω^e。h = N/2 なので ω^{e+h} = -ω^e。
   const Lf lf= lf_of(root_pow(bits, e));
-  const vd vt= _mm256_set1_pd(lf.t), vh= _mm256_set1_pd(lf.h);
-  if (lf.sin_side) {
+  tw[idx]= {lf.t, lf.h, 0.0, 0.0, lf.sin_side ? 1.0 : 0.0};
+  return;
+ }
+ const int p= __builtin_ctz(unsigned(n)), m= n >> 2, nh= n >> 1;
+ const cf kap= root_pow(bits, u32((u64(e) * m) & mask));
+ const Lf lk= lf_of(kap), ls= lf_of(cmul_c(kap, kap));
+ tw[idx]= {ls.t, ls.h, lk.t, lk.h, (ls.sin_side ? 1.0 : 0.0) + (lk.sin_side ? 2.0 : 0.0)};
+ build_tw(tw, nh, idx + 1, bits, e, h << 1);
+ build_tw(tw, m, idx + 1 + NODE_CNT.v[p - 1], bits, (e + h) & mask, h << 2);
+ build_tw(tw, m, idx + 1 + NODE_CNT.v[p - 1] + NODE_CNT.v[p - 2], bits, (e + 3 * h) & mask, h << 2);
+}
+
+// 共役対の split-radix の順変換 (DIF、深さ優先)。節点の番号 idx は build_tw と同じ。
+template <int NB>
+void fwd_sr(cv* const* x, int off, int n, const NodeLf* tw, int idx) {
+ if (n == 1) return;
+ if (n == 2) {
+  // 基数 2 の段: A ± R_v(B)、v = ω^e。h = N/2 なので ω^{e+h} = -ω^e。
+  const NodeLf& v= tw[idx];
+  const vd vt= _mm256_set1_pd(v.ts), vh= _mm256_set1_pd(v.hs);
+  if (int(v.fl) & 1) {
    for (int nb= 0; nb < NB; ++nb) {
     cv* q= x[nb] + off;
     const cv A= q[0], B= q[1];
@@ -184,30 +218,30 @@ void fwd_sr(cv* const* x, int off, int n, int bits, u32 e, u32 h) {
   }
   return;
  }
- const int m= n >> 2, nh= n >> 1;
- const cf kap= root_pow(bits, u32((u64(e) * m) & mask));
- const Lf lk= lf_of(kap), ls= lf_of(cmul_c(kap, kap));
- if (ls.sin_side) {
-  if (lk.sin_side) sr_bf_fwd<NB, true, true>(x, off, m, ls.t, ls.h, lk.t, lk.h);
-  else sr_bf_fwd<NB, true, false>(x, off, m, ls.t, ls.h, lk.t, lk.h);
+ const int p= __builtin_ctz(unsigned(n)), m= n >> 2, nh= n >> 1;
+ const NodeLf& v= tw[idx];
+ const int fl= int(v.fl);
+ if (fl & 1) {
+  if (fl & 2) sr_bf_fwd<NB, true, true>(x, off, m, v.ts, v.hs, v.tk, v.hk);
+  else sr_bf_fwd<NB, true, false>(x, off, m, v.ts, v.hs, v.tk, v.hk);
  } else {
-  if (lk.sin_side) sr_bf_fwd<NB, false, true>(x, off, m, ls.t, ls.h, lk.t, lk.h);
-  else sr_bf_fwd<NB, false, false>(x, off, m, ls.t, ls.h, lk.t, lk.h);
+  if (fl & 2) sr_bf_fwd<NB, false, true>(x, off, m, v.ts, v.hs, v.tk, v.hk);
+  else sr_bf_fwd<NB, false, false>(x, off, m, v.ts, v.hs, v.tk, v.hk);
  }
- fwd_sr<NB>(x, off, nh, bits, e, h << 1);
- fwd_sr<NB>(x, off + nh, m, bits, (e + h) & mask, h << 2);
- fwd_sr<NB>(x, off + nh + m, m, bits, (e + 3 * h) & mask, h << 2);
+ fwd_sr<NB>(x, off, nh, tw, idx + 1);
+ fwd_sr<NB>(x, off + nh, m, tw, idx + 1 + NODE_CNT.v[p - 1]);
+ fwd_sr<NB>(x, off + nh + m, m, tw, idx + 1 + NODE_CNT.v[p - 1] + NODE_CNT.v[p - 2]);
 }
 
 // split-radix の逆変換 (順変換の転置共役。children を先に逆変換してから、蝶形の随伴を掛ける)。
-// 正規化はしない。結果は先頭の L 倍になるので、戻すときに 1/L を掛ける。
+// 正規化はしない。結果は先頭の L 倍になるので、戻すときに 1/L を掛ける。共役のひねりは tw から作る。
 template <int NB>
-void inv_sr(cv* const* x, int off, int n, int bits, u32 e, u32 h) {
+void inv_sr(cv* const* x, int off, int n, const NodeLf* tw, int idx) {
  if (n == 1) return;
- const u32 mask= (u32(1) << bits) - 1;
  if (n == 2) {
   // A ± R_v(B) (行列 [[1, v], [1, -v]]) の転置共役: (y0 + y1, conj(v) (y0 - y1))。
-  const cf iv= cconj(root_pow(bits, e));
+  const NodeLf& v= tw[idx];
+  const cf iv= cconj(lf_to_cf(v.ts, v.hs, (int(v.fl) & 1) != 0));
   for (int nb= 0; nb < NB; ++nb) {
    cv* q= x[nb] + off;
    const cv y0= q[0], y1= q[1];
@@ -216,11 +250,12 @@ void inv_sr(cv* const* x, int off, int n, int bits, u32 e, u32 h) {
   }
   return;
  }
- const int m= n >> 2, nh= n >> 1;
- inv_sr<NB>(x, off, nh, bits, e, h << 1);
- inv_sr<NB>(x, off + nh, m, bits, (e + h) & mask, h << 2);
- inv_sr<NB>(x, off + nh + m, m, bits, (e + 3 * h) & mask, h << 2);
- const cf kb= cconj(root_pow(bits, u32((u64(e) * m) & mask)));
+ const int p= __builtin_ctz(unsigned(n)), m= n >> 2, nh= n >> 1;
+ inv_sr<NB>(x, off, nh, tw, idx + 1);
+ inv_sr<NB>(x, off + nh, m, tw, idx + 1 + NODE_CNT.v[p - 1]);
+ inv_sr<NB>(x, off + nh + m, m, tw, idx + 1 + NODE_CNT.v[p - 1] + NODE_CNT.v[p - 2]);
+ const NodeLf& v= tw[idx];
+ const cf kb= cconj(lf_to_cf(v.tk, v.hk, (int(v.fl) & 2) != 0));
  const cf k2= cmul_c(kb, kb);
  for (int nb= 0; nb < NB; ++nb) {
   cv* q= x[nb] + off;
@@ -434,12 +469,15 @@ template <class K> void single_mod(const K* a, int n, const K* b, int m, int lo,
  pack(a, n, xlo, xhi);
  if (!same) pack(b, m, ylo, yhi);
 
+ const int Lbits= __builtin_ctz(unsigned(L));
+ std::vector<NodeLf> tw((size_t)NODE_CNT.v[Lbits] + 1);
+ build_tw(tw.data(), L, 0, bits, 1, 4);
  if (same) {
   cv* fx[2]= {xlo.data(), xhi.data()};
-  fwd_sr<2>(fx, 0, L, bits, 1, 4);
+  fwd_sr<2>(fx, 0, L, tw.data(), 0);
  } else {
   cv* fx[4]= {xlo.data(), xhi.data(), ylo.data(), yhi.data()};
-  fwd_sr<4>(fx, 0, L, bits, 1, 4);
+  fwd_sr<4>(fx, 0, L, tw.data(), 0);
  }
 
  if (same) {
@@ -470,7 +508,7 @@ template <class K> void single_mod(const K* a, int n, const K* b, int m, int lo,
 
  {
   cv* fx[3]= {xlo.data(), xhi.data(), ylo.data()};
-  inv_sr<3>(fx, 0, L, bits, 1, 4);
+  inv_sr<3>(fx, 0, L, tw.data(), 0);
  }
 
  // 戻す。逆変換の結果は L 倍されているので、丸める前に 1/L を掛ける。整数 A0, A1, A2 から
@@ -624,14 +662,17 @@ void single_u64(const u64* a, int n, const u64* b, int m, int lo, int hi, u64* o
  pack(a, n, x);
  if (!same) pack(b, m, y);
 
+ const int Lbits= __builtin_ctz(unsigned(L));
+ std::vector<NodeLf> tw((size_t)NODE_CNT.v[Lbits] + 1);
+ build_tw(tw.data(), L, 0, bits, 1, 4);
  if (same) {
   cv* fx[ND];
   for (int z= 0; z < ND; ++z) fx[z]= x[z].data();
-  fwd_sr<ND>(fx, 0, L, bits, 1, 4);
+  fwd_sr<ND>(fx, 0, L, tw.data(), 0);
  } else {
   cv* fx[2 * ND];
   for (int z= 0; z < ND; ++z) fx[z]= x[z].data(), fx[ND + z]= y[z].data();
-  fwd_sr<2 * ND>(fx, 0, L, bits, 1, 4);
+  fwd_sr<2 * ND>(fx, 0, L, tw.data(), 0);
  }
 
  // 点ごとの積。2^64 の下の ND 桁だけを残す (C_z = Σ_{i+j=z} a_i b_j、z < ND)。
@@ -669,7 +710,7 @@ void single_u64(const u64* a, int n, const u64* b, int m, int lo, int hi, u64* o
  {
   cv* fx[ND];
   for (int z= 0; z < ND; ++z) fx[z]= x[z].data();
-  inv_sr<ND>(fx, 0, L, bits, 1, 4);
+  inv_sr<ND>(fx, 0, L, tw.data(), 0);
  }
 
  // 戻す。逆変換の結果は L 倍されているので、丸める前に 1/L を掛ける。

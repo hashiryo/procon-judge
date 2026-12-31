@@ -14,9 +14,11 @@ struct Kernel {
    for (int t= 0; t < 4; ++t) r[t]= double(a[8 * i + t]), m[t]= double(a[8 * i + 4 + t]);
    x[i]= {_mm256_load_pd(r), _mm256_load_pd(m)};
   }
+  std::vector<NodeLf> tw((size_t)NODE_CNT.v[__builtin_ctz(unsigned(L))] + 1);
+  build_tw(tw.data(), L, 0, bits, 1, 4);
   cv* fx[1]= {x.data()};
-  fwd_sr<1>(fx, 0, L, bits, 1, 4);
-  inv_sr<1>(fx, 0, L, bits, 1, 4);
+  fwd_sr<1>(fx, 0, L, tw.data(), 0);
+  inv_sr<1>(fx, 0, L, tw.data(), 0);
   const double invL= 1.0 / double(L);
   for (int i= 0; i < L; ++i) {
    alignas(32) double r[4], m[4];

@@ -65,13 +65,6 @@ inline const RootTable RT= make_root_table();
 }
 
 // 2π j / N の表 (j = 0..N/2)。stride を掛けた添字で、長さ n の変換の角度 2π j / n = 2π (j·N/n) / N を引く。
-struct Trig {
- const double* c;
- const double* s;
- int stride;
-};
-
-// 作業領域。配列からポインタを積み上げるだけ。深さ優先で pos を戻して使い回す。
 struct Ws {
  double* p;
  size_t pos= 0;
@@ -84,22 +77,105 @@ struct Ws {
  }
 };
 
-// 式 (13): 同じ角度 θ (cos 側、|tan θ| <= 1) の 2 つの回転
-//   R(x, y) = h (x + t y, y - t x)  (h = cos θ, t = tan θ)
-// の和と差を、中間の値 d を共有して作る。
-//   S = R(x1,y1) + R(x2,y2) = (Sx, Sy)、D = R(x1,y1) - R(x2,y2) = (Dx, Dy)。
+// 1 MB 以上の作業の配列は 2 MB 境界の mmap に置いて huge page を頼む (complex_fft.hpp と同じ)。
+using Vec= std::vector<double, alloc_internal::MmapAllocNoInit<double, std::size_t(1) << 20>>;
+using vd= __m256d;
+[[gnu::always_inline]] inline vd vload(const double* p) { return _mm256_loadu_pd(p); }
+[[gnu::always_inline]] inline void vstore(double* p, vd v) { _mm256_storeu_pd(p, v); }
+[[gnu::always_inline]] inline vd vrev(vd a) { return _mm256_permute4x64_pd(a, 0x1B); }
+
+#ifdef NEO_FFT_MEASURE
+inline double measure_max_err= 0.0;
+#endif
+inline int ceil_pow2(int need) {
+ int r= 8;
+ while (r < need) r<<= 1;
+ return r;
+}
+
+// 長さ 2^k の変換の角度 2π j / 2^k の表 (j = 0..2^{k-3}+3): c = cos、t = tan、ht = cos/tan。
+// 長さ 2^bits (bits >= 12) の表は、2048 ごとの正確な表 RT に小さい角 2π b / 2^bits の
+// テイラー展開を掛けて 4 つずつ作る (漸化式のずれを溜めない)。
+inline void build_level_table(double* tc, double* tt, double* th, int bits, int cnt) {
+ if (bits < 12) {
+  for (int j= 0; j < cnt; ++j) {
+   double c, s;
+   root_pow(bits, u32(j), c, s);
+   tc[j]= c;
+   tt[j]= s / c;
+   th[j]= j == 0 ? 0.0 : (c * c) / s;
+  }
+  return;
+ }
+ const int blk= 1 << (bits - 10);
+ const double step= 2.0 * std::numbers::pi / double(1 << bits);
+ const vd vstep4= _mm256_set1_pd(4.0 * step);
+ const vd vc24= _mm256_set1_pd(1.0 / 24.0), vc05= _mm256_set1_pd(-0.5);
+ const vd vc120= _mm256_set1_pd(1.0 / 120.0), vc16= _mm256_set1_pd(-1.0 / 6.0), vone= _mm256_set1_pd(1.0);
+ for (int a= 0, j0= 0; j0 < cnt; ++a, j0+= blk) {
+  const int ridx= (2 * a) & (ROOT_N - 1);
+  const vd vCa= _mm256_set1_pd(RT.c[ridx]), vSa= _mm256_set1_pd(RT.s[ridx]);
+  const int lim= std::min(blk, cnt - j0);
+  vd vx= _mm256_set_pd(3.0 * step, 2.0 * step, 1.0 * step, 0.0);
+  int b= 0;
+  for (; b + 4 <= lim; b+= 4) {
+   const vd x2= _mm256_mul_pd(vx, vx);
+   const vd x4= _mm256_mul_pd(x2, x2);
+   const vd cx= _mm256_fmadd_pd(x4, vc24, _mm256_fmadd_pd(x2, vc05, vone));
+   const vd sx= _mm256_mul_pd(vx, _mm256_fmadd_pd(x2, _mm256_fmadd_pd(x2, vc120, vc16), vone));
+   const vd c= _mm256_fnmadd_pd(vSa, sx, _mm256_mul_pd(vCa, cx));
+   const vd s= _mm256_fmadd_pd(vSa, cx, _mm256_mul_pd(vCa, sx));
+   vstore(tc + j0 + b, c);
+   vstore(tt + j0 + b, _mm256_div_pd(s, c));
+   vstore(th + j0 + b, _mm256_div_pd(_mm256_mul_pd(c, c), s));
+   vx= _mm256_add_pd(vx, vstep4);
+  }
+  for (; b < lim; ++b) {
+   double c, s;
+   root_pow(bits, u32(j0 + b), c, s);
+   tc[j0 + b]= c;
+   tt[j0 + b]= s / c;
+   th[j0 + b]= (c * c) / s;
+  }
+ }
+}
+
+// 長さごとの角度の表。レベル k は長さ 2^k の変換の角度 2π j / 2^k (j = 0..2^{k-3}+3)。
+struct TrigSet {
+ std::unique_ptr<double[]> pool;
+ const double* c[MAX_BITS + 1];
+ const double* t[MAX_BITS + 1];
+ const double* ht[MAX_BITS + 1];
+ void build(int bits) {
+  size_t total= 0;
+  for (int k= 0; k <= bits; ++k) total += 3 * (size_t)((k >= 3 ? (1 << (k - 3)) : 0) + 4);
+  pool.reset(new double[total]);
+  double* p= pool.get();
+  for (int k= 0; k <= bits; ++k) {
+   const int cnt= (k >= 3 ? (1 << (k - 3)) : 0) + 4;
+   c[k]= p, p+= cnt;
+   t[k]= p, p+= cnt;
+   ht[k]= p, p+= cnt;
+   if (k >= 3) build_level_table(const_cast<double*>(c[k]), const_cast<double*>(t[k]), const_cast<double*>(ht[k]), k, cnt);
+   else
+    for (int j= 0; j < cnt; ++j) const_cast<double*>(c[k])[j]= 1.0, const_cast<double*>(t[k])[j]= 0.0,
+                                                const_cast<double*>(ht[k])[j]= 0.0;
+  }
+ }
+};
+
+// 式 (13) (標量): |t| < 0.5 のときは桁落ちを避けて直接 2 つの回転を作る。
 [[gnu::always_inline]] inline void rot_pair(double x1, double y1, double x2, double y2, double h, double sn,
                                             double& Sx, double& Sy, double& Dx, double& Dy) {
  const double t= sn / h;
  if (!(std::fabs(t) >= 0.5)) {
-  // |t| が小さい角では d - c x1 の桁落ちが 1/t 倍に増えるので、共有を使わず 2 つの回転を直接作る。
   const double p1= h * (x1 + t * y1), q1= h * (y1 - t * x1);
   const double p2= h * (x2 + t * y2), q2= h * (y2 - t * x2);
   Sx= p1 + p2, Dx= p1 - p2;
   Sy= q1 + q2, Dy= q1 - q2;
   return;
  }
- const double ht= h / t;  // cos / tan = cos^2 / sin
+ const double ht= h / t;
  const double cc= 1.0 + t * t;
  const double p1= x1 + t * y1;
  const double q2= y2 - t * x2;
@@ -112,13 +188,43 @@ struct Ws {
  Sy= (2.0 * h) * q2 + ht * tDq;
 }
 
-void u_real(const double* x, int n, double* Hr, double* Hi, Ws& ws, Trig tg);
-void v_bc(const double* p, const double* q, int r, double* Br, double* Bi, double* Cr, double* Ci, Ws& ws, Trig tg);
-void r_cplx(const double* ar, const double* ai, int n, double* Xr, double* Xi, Ws& ws, Trig tg);
+// 式 (13) の 4 レーン版 (|t| >= 0.5)。
+[[gnu::always_inline]] inline void rot_pair_v(vd x1, vd y1, vd x2, vd y2, vd h, vd t, vd ht,
+                                              vd& Sx, vd& Sy, vd& Dx, vd& Dy) {
+ const vd cc= _mm256_fmadd_pd(t, t, _mm256_set1_pd(1.0));
+ const vd p1= _mm256_fmadd_pd(t, y1, x1);
+ const vd q2= _mm256_fnmadd_pd(t, x2, y2);
+ const vd d= _mm256_fnmadd_pd(t, q2, p1);
+ const vd Dp= _mm256_fnmadd_pd(cc, x2, d);
+ const vd tDq= _mm256_fnmadd_pd(cc, x1, d);
+ Dx= _mm256_mul_pd(h, Dp);
+ const vd htd= _mm256_mul_pd(ht, tDq);
+ Dy= htd;
+ Sx= _mm256_mul_pd(h, _mm256_sub_pd(_mm256_add_pd(p1, p1), Dp));
+ Sy= _mm256_fmadd_pd(_mm256_add_pd(h, h), q2, htd);
+}
 
-// 実 FFT (半分のスペクトル): 実数列 x[0..n) の DFT (正の指数、ω = e^{+2πi/n}) の k = 0..n/2 を返す。
-// H[0], H[n/2] は実数。tg は長さ n の角度 2π j / n。
-void u_real(const double* x, int n, double* Hr, double* Hi, Ws& ws, Trig tg) {
+// 共有を使わない 4 レーン版: 回転 R(x,y) = h (x + t y, y - t x) = (x c + y s, y c - x s) (s = h t)。
+[[gnu::always_inline]] inline void rot_direct_v(vd x1, vd y1, vd x2, vd y2, vd c, vd s,
+                                                vd& Sx, vd& Sy, vd& Dx, vd& Dy) {
+ const vd p1= _mm256_fmadd_pd(x1, c, _mm256_mul_pd(y1, s));
+ const vd q1= _mm256_fnmadd_pd(x1, s, _mm256_mul_pd(y1, c));
+ const vd p2= _mm256_fmadd_pd(x2, c, _mm256_mul_pd(y2, s));
+ const vd q2= _mm256_fnmadd_pd(x2, s, _mm256_mul_pd(y2, c));
+ Sx= _mm256_add_pd(p1, p2);
+ Dx= _mm256_sub_pd(p1, p2);
+ Sy= _mm256_add_pd(q1, q2);
+ Dy= _mm256_sub_pd(q1, q2);
+}
+
+void u_real(const double* x, int bits, double* Hr, double* Hi, Ws& ws, const TrigSet& T);
+void v_bc(const double* p, const double* q, int bits, double* Br, double* Bi, double* Cr, double* Ci, Ws& ws,
+          const TrigSet& T);
+void r_cplx(const double* ar, const double* ai, int bits, double* Xr, double* Xi, Ws& ws, const TrigSet& T);
+
+// 実 FFT (半分のスペクトル): 実数列 x[0..2^bits) の DFT (正の指数、ω = e^{+2πi/n}) の k = 0..n/2。
+void u_real(const double* x, int bits, double* Hr, double* Hi, Ws& ws, const TrigSet& T) {
+ const int n= 1 << bits;
  if (n == 1) {
   Hr[0]= x[0], Hi[0]= 0.0;
   return;
@@ -128,44 +234,62 @@ void u_real(const double* x, int n, double* Hr, double* Hi, Ws& ws, Trig tg) {
   Hr[1]= x[0] - x[1], Hi[1]= 0.0;
   return;
  }
- const int r= n >> 2, n2= n >> 1;  // n = 4r、even の長さ 2r
+ const int r= n >> 2;
  const size_t save= ws.pos;
  double* e= ws.alloc(2 * r);
  for (int j= 0; j < 2 * r; ++j) e[j]= x[2 * j];
  const int eh= r + 1;
  double* Er= ws.alloc(eh), *Ei= ws.alloc(eh);
- u_real(e, n2, Er, Ei, ws, Trig{tg.c, tg.s, tg.stride << 1});
+ u_real(e, bits - 1, Er, Ei, ws, T);
  double* p= ws.alloc(r), *q= ws.alloc(r);
  for (int j= 0; j < r; ++j) p[j]= x[4 * j + 1];
  q[0]= x[n - 1];
  for (int j= 1; j < r; ++j) q[j]= x[4 * j - 1];
  const int vh= r / 2 + 1;
  double* Br= ws.alloc(vh), *Bi= ws.alloc(vh), *Cr= ws.alloc(vh), *Ci= ws.alloc(vh);
- v_bc(p, q, r, Br, Bi, Cr, Ci, ws, tg);
+ v_bc(p, q, bits - 2, Br, Bi, Cr, Ci, ws, T);
+ const double* tc= T.c[bits], *tt= T.t[bits];
  Hr[0]= Er[0] + Br[0], Hi[0]= 0.0;
  Hr[2 * r]= Er[0] - Br[0], Hi[2 * r]= 0.0;
  Hr[r]= Er[r], Hi[r]= Cr[0];
- for (int j= 1; j <= r / 2; ++j) {
-  const double h= tg.c[j * tg.stride], sn= tg.s[j * tg.stride];
-  const double t= sn / h;
-  const double x1= Br[j], y1= -Ci[j];
-  const double pr= h * (x1 + t * y1), qr= h * (y1 - t * x1);
-  const double x2= Bi[j], y2= Cr[j];
-  const double pi_= h * (x2 + t * y2), qi= h * (y2 - t * x2);
-  const double er= Er[j], ei= Ei[j];
-  const double erj= Er[r - j], eij= -Ei[r - j];
-  Hr[j]= er + pr, Hi[j]= ei + pi_;
-  Hr[j + r]= erj + qr, Hi[j + r]= eij + qi;
-  Hr[2 * r - j]= er - pr, Hi[2 * r - j]= -(ei - pi_);
-  Hr[r - j]= Er[r - j] - qr, Hi[r - j]= Ei[r - j] + qi;
+ const int jend= r / 2;
+ int j= 1;
+ for (; j + 3 <= jend; j+= 4) {
+  const vd br= vload(Br + j), bi= vload(Bi + j), cr= vload(Cr + j), ci= vload(Ci + j);
+  const vd er= vload(Er + j), ei= vload(Ei + j);
+  const vd erj= vrev(vload(Er + r - j - 3)), eij= vrev(vload(Ei + r - j - 3));
+  const vd c= vload(tc + j), t= vload(tt + j);
+  const vd p1= _mm256_fnmadd_pd(t, ci, br);
+  const vd p2= _mm256_fmadd_pd(t, cr, bi);
+  const vd q1n= _mm256_fmadd_pd(t, br, ci);
+  const vd q2= _mm256_fnmadd_pd(t, bi, cr);
+  vstore(Hr + j, _mm256_fmadd_pd(c, p1, er));
+  vstore(Hi + j, _mm256_fmadd_pd(c, p2, ei));
+  vstore(Hr + j + r, _mm256_fnmadd_pd(c, q1n, erj));
+  vstore(Hi + j + r, _mm256_fmsub_pd(c, q2, eij));
+  vstore(Hr + 2 * r - j - 3, vrev(_mm256_fnmadd_pd(c, p1, er)));
+  vstore(Hi + 2 * r - j - 3, vrev(_mm256_fmsub_pd(c, p2, ei)));
+  vstore(Hr + r - j - 3, vrev(_mm256_fmadd_pd(c, q1n, erj)));
+  vstore(Hi + r - j - 3, vrev(_mm256_fmadd_pd(c, q2, eij)));
+ }
+ for (; j <= jend; ++j) {
+  const double c= tc[j], t= tt[j];
+  const double p1= Br[j] - t * Ci[j], p2= Bi[j] + t * Cr[j];
+  const double q1n= Ci[j] + t * Br[j], q2= Cr[j] - t * Bi[j];
+  const double er= Er[j], ei= Ei[j], erj= Er[r - j], eij= -Ei[r - j];
+  Hr[j]= er + c * p1, Hi[j]= ei + c * p2;
+  Hr[j + r]= erj - c * q1n, Hi[j + r]= c * q2 + eij;
+  Hr[2 * r - j]= er - c * p1, Hi[2 * r - j]= c * p2 - ei;
+  Hr[r - j]= Er[r - j] + c * q1n, Hi[r - j]= Ei[r - j] + c * q2;
  }
  ws.pos= save;
 }
 
-// 対の変換 V: 実数列 p, q (長さ r) の DFT の和と差の半分のスペクトル
+// 対の変換 V: 実数列 p, q (長さ 2^bits) の DFT の和と差の半分のスペクトル
 //   B = DFT_r(p) + DFT_r(q)、C = DFT_r(p) - DFT_r(q)   (k = 0..r/2)
-// tg は親 (長さ 4r) の角度 2π j / (4r)。
-void v_bc(const double* p, const double* q, int r, double* Br, double* Bi, double* Cr, double* Ci, Ws& ws, Trig tg) {
+void v_bc(const double* p, const double* q, int bits, double* Br, double* Bi, double* Cr, double* Ci, Ws& ws,
+          const TrigSet& T) {
+ const int r= 1 << bits;
  if (r == 1) {
   Br[0]= p[0] + q[0], Bi[0]= 0.0;
   Cr[0]= p[0] - q[0], Ci[0]= 0.0;
@@ -178,22 +302,21 @@ void v_bc(const double* p, const double* q, int r, double* Br, double* Bi, doubl
   Cr[0]= d0 - g0, Ci[0]= 0.0, Cr[1]= d1 - g1, Ci[1]= 0.0;
   return;
  }
- const int s= r >> 2;  // r = 4s
+ const int s= r >> 2;
  const size_t save= ws.pos;
- const Trig tl{tg.c, tg.s, tg.stride << 2};  // 長さ r の角度
  const int uh= s + 1, vh= s / 2 + 1;
  double* per= ws.alloc(uh), *pei= ws.alloc(uh);
  double* bpr= ws.alloc(vh), *bpi= ws.alloc(vh), *cpr= ws.alloc(vh), *cpi= ws.alloc(vh);
  {
   double* pe= ws.alloc(2 * s);
   for (int j= 0; j < 2 * s; ++j) pe[j]= p[2 * j];
-  u_real(pe, 2 * s, per, pei, ws, Trig{tg.c, tg.s, tg.stride << 3});
+  u_real(pe, bits - 1, per, pei, ws, T);
   ws.pos-= 2 * s;
   double* p1= ws.alloc(s), *p3= ws.alloc(s);
   for (int j= 0; j < s; ++j) p1[j]= p[4 * j + 1];
   p3[0]= p[r - 1];
   for (int j= 1; j < s; ++j) p3[j]= p[4 * j - 1];
-  v_bc(p1, p3, s, bpr, bpi, cpr, cpi, ws, tl);
+  v_bc(p1, p3, bits - 2, bpr, bpi, cpr, cpi, ws, T);
   ws.pos-= 2 * s;
  }
  double* qer= ws.alloc(uh), *qei= ws.alloc(uh);
@@ -201,37 +324,99 @@ void v_bc(const double* p, const double* q, int r, double* Br, double* Bi, doubl
  {
   double* qe= ws.alloc(2 * s);
   for (int j= 0; j < 2 * s; ++j) qe[j]= q[2 * j];
-  u_real(qe, 2 * s, qer, qei, ws, Trig{tg.c, tg.s, tg.stride << 3});
+  u_real(qe, bits - 1, qer, qei, ws, T);
   ws.pos-= 2 * s;
   double* q1= ws.alloc(s), *q3= ws.alloc(s);
   for (int j= 0; j < s; ++j) q1[j]= q[4 * j + 1];
   q3[0]= q[r - 1];
   for (int j= 1; j < s; ++j) q3[j]= q[4 * j - 1];
-  v_bc(q1, q3, s, bqr, bqi, cqr, cqi, ws, tl);
+  v_bc(q1, q3, bits - 2, bqr, bqi, cqr, cqi, ws, T);
   ws.pos-= 2 * s;
  }
- // 端点 k = 0, s, 2s
  Br[0]= (per[0] + qer[0]) + (bpr[0] + bqr[0]), Bi[0]= 0.0;
  Cr[0]= (per[0] - qer[0]) + (bpr[0] - bqr[0]), Ci[0]= 0.0;
  Br[s]= per[s] + qer[s], Bi[s]= cpr[0] + cqr[0];
  Cr[s]= per[s] - qer[s], Ci[s]= cpr[0] - cqr[0];
  Br[2 * s]= (per[0] + qer[0]) - (bpr[0] + bqr[0]), Bi[2 * s]= 0.0;
  Cr[2 * s]= (per[0] - qer[0]) - (bpr[0] - bqr[0]), Ci[2 * s]= 0.0;
- for (int j= 1; j <= s / 2; ++j) {
-  const double h= tl.c[j * tl.stride], sn= tl.s[j * tl.stride];
+ const int jend= s / 2;
+ const double* tc= T.c[bits], *tt= T.t[bits], *th= T.ht[bits];
+ const vd vzero= _mm256_setzero_pd();
+ auto emit4= [&](int j, vd SpR, vd SqR, vd DpR, vd DqR, vd SpI, vd SqI, vd DpI, vd DqI) {
+  const vd epr= _mm256_add_pd(vload(per + j), vload(qer + j));
+  const vd epi= _mm256_add_pd(vload(pei + j), vload(qei + j));
+  const vd emr= _mm256_sub_pd(vload(per + j), vload(qer + j));
+  const vd emi= _mm256_sub_pd(vload(pei + j), vload(qei + j));
+  vstore(Br + j, _mm256_add_pd(epr, SpR));
+  vstore(Bi + j, _mm256_add_pd(epi, SpI));
+  vstore(Cr + j, _mm256_add_pd(emr, DpR));
+  vstore(Ci + j, _mm256_add_pd(emi, DpI));
+  const vd er2= vrev(vload(per + s - j - 3)), eqr2= vrev(vload(qer + s - j - 3));
+  const vd ei2= vrev(vload(pei + s - j - 3)), eqi2= vrev(vload(qei + s - j - 3));
+  const vd sr= _mm256_add_pd(er2, eqr2), si= _mm256_sub_pd(vzero, _mm256_add_pd(ei2, eqi2));
+  const vd dr= _mm256_sub_pd(er2, eqr2), di= _mm256_sub_pd(vzero, _mm256_sub_pd(ei2, eqi2));
+  vstore(Br + j + s, _mm256_add_pd(sr, SqR));
+  vstore(Bi + j + s, _mm256_add_pd(si, SqI));
+  vstore(Cr + j + s, _mm256_add_pd(dr, DqR));
+  vstore(Ci + j + s, _mm256_add_pd(di, DqI));
+  vstore(Br + 2 * s - j - 3, vrev(_mm256_sub_pd(epr, SpR)));
+  vstore(Bi + 2 * s - j - 3, vrev(_mm256_sub_pd(SpI, epi)));
+  vstore(Cr + 2 * s - j - 3, vrev(_mm256_sub_pd(emr, DpR)));
+  vstore(Ci + 2 * s - j - 3, vrev(_mm256_sub_pd(DpI, emi)));
+  vstore(Br + s - j - 3, vrev(_mm256_sub_pd(_mm256_add_pd(er2, eqr2), SqR)));
+  vstore(Bi + s - j - 3, vrev(_mm256_add_pd(_mm256_add_pd(ei2, eqi2), SqI)));
+  vstore(Cr + s - j - 3, vrev(_mm256_sub_pd(_mm256_sub_pd(er2, eqr2), DqR)));
+  vstore(Ci + s - j - 3, vrev(_mm256_add_pd(_mm256_sub_pd(ei2, eqi2), DqI)));
+ };
+ int j= 1;
+ // 小さい角 (|tan| < 0.5) は共有を使わない
+ const int jcut= std::min(jend, int(0.4636476090008061 * double(r) / (2.0 * std::numbers::pi)));
+ for (; j + 3 <= jcut; j+= 4) {
+  const vd c= vload(tc + j), t= vload(tt + j);
+  const vd sn= _mm256_mul_pd(t, c);
+  vd SpR, SqR, DpR, DqR, SpI, SqI, DpI, DqI;
+  rot_direct_v(vload(bpr + j), _mm256_sub_pd(vzero, vload(cpi + j)), vload(bqr + j),
+               _mm256_sub_pd(vzero, vload(cqi + j)), c, sn, SpR, SqR, DpR, DqR);
+  rot_direct_v(vload(bpi + j), vload(cpr + j), vload(bqi + j), vload(cqr + j), c, sn, SpI, SqI, DpI, DqI);
+  emit4(j, SpR, SqR, DpR, DqR, SpI, SqI, DpI, DqI);
+ }
+ for (; j <= jend && j <= jcut; ++j) {
   double SpR, SqR, DpR, DqR, SpI, SqI, DpI, DqI;
-  rot_pair(bpr[j], -cpi[j], bqr[j], -cqi[j], h, sn, SpR, SqR, DpR, DqR);
-  rot_pair(bpi[j], cpr[j], bqi[j], cqr[j], h, sn, SpI, SqI, DpI, DqI);
+  rot_pair(bpr[j], -cpi[j], bqr[j], -cqi[j], tc[j], tc[j] * tt[j], SpR, SqR, DpR, DqR);
+  rot_pair(bpi[j], cpr[j], bqi[j], cqr[j], tc[j], tc[j] * tt[j], SpI, SqI, DpI, DqI);
   const double epr= per[j] + qer[j], epi= pei[j] + qei[j];
   const double emr= per[j] - qer[j], emi= pei[j] - qei[j];
   Br[j]= epr + SpR, Bi[j]= epi + SpI;
   Cr[j]= emr + DpR, Ci[j]= emi + DpI;
-  // j + s: E_{j+s} = conj(E_{s-j})
   const double er2= per[s - j] + qer[s - j], ei2= -(pei[s - j] + qei[s - j]);
   const double dr2= per[s - j] - qer[s - j], di2= -(pei[s - j] - qei[s - j]);
   Br[j + s]= er2 + SqR, Bi[j + s]= ei2 + SqI;
   Cr[j + s]= dr2 + DqR, Ci[j + s]= di2 + DqI;
-  // 2s - j: conj((E_j + E'_j) - (P + P'))、s - j: (E_{s-j} + E'_{s-j}) - conj(Q + Q')
+  Br[2 * s - j]= epr - SpR, Bi[2 * s - j]= -epi + SpI;
+  Cr[2 * s - j]= emr - DpR, Ci[2 * s - j]= -emi + DpI;
+  Br[s - j]= per[s - j] + qer[s - j] - SqR, Bi[s - j]= pei[s - j] + qei[s - j] + SqI;
+  Cr[s - j]= per[s - j] - qer[s - j] - DqR, Ci[s - j]= pei[s - j] - qei[s - j] + DqI;
+ }
+ for (; j + 3 <= jend; j+= 4) {
+  const vd c= vload(tc + j), t= vload(tt + j), ht= vload(th + j);
+  vd SpR, SqR, DpR, DqR, SpI, SqI, DpI, DqI;
+  rot_pair_v(vload(bpr + j), _mm256_sub_pd(vzero, vload(cpi + j)), vload(bqr + j),
+             _mm256_sub_pd(vzero, vload(cqi + j)), c, t, ht, SpR, SqR, DpR, DqR);
+  rot_pair_v(vload(bpi + j), vload(cpr + j), vload(bqi + j), vload(cqr + j), c, t, ht, SpI, SqI, DpI, DqI);
+  emit4(j, SpR, SqR, DpR, DqR, SpI, SqI, DpI, DqI);
+ }
+ for (; j <= jend; ++j) {
+  double SpR, SqR, DpR, DqR, SpI, SqI, DpI, DqI;
+  rot_pair(bpr[j], -cpi[j], bqr[j], -cqi[j], tc[j], tc[j] * tt[j], SpR, SqR, DpR, DqR);
+  rot_pair(bpi[j], cpr[j], bqi[j], cqr[j], tc[j], tc[j] * tt[j], SpI, SqI, DpI, DqI);
+  const double epr= per[j] + qer[j], epi= pei[j] + qei[j];
+  const double emr= per[j] - qer[j], emi= pei[j] - qei[j];
+  Br[j]= epr + SpR, Bi[j]= epi + SpI;
+  Cr[j]= emr + DpR, Ci[j]= emi + DpI;
+  const double er2= per[s - j] + qer[s - j], ei2= -(pei[s - j] + qei[s - j]);
+  const double dr2= per[s - j] - qer[s - j], di2= -(pei[s - j] - qei[s - j]);
+  Br[j + s]= er2 + SqR, Bi[j + s]= ei2 + SqI;
+  Cr[j + s]= dr2 + DqR, Ci[j + s]= di2 + DqI;
   Br[2 * s - j]= epr - SpR, Bi[2 * s - j]= -epi + SpI;
   Cr[2 * s - j]= emr - DpR, Ci[2 * s - j]= -emi + DpI;
   Br[s - j]= per[s - j] + qer[s - j] - SqR, Bi[s - j]= pei[s - j] + qei[s - j] + SqI;
@@ -240,9 +425,10 @@ void v_bc(const double* p, const double* q, int r, double* Br, double* Bi, doubl
  ws.pos= save;
 }
 
-// 複素 FFT: x = ar + i ai (長さ n) の DFT (全長) を返す。tg は長さ n の角度 2π j / n。
+// 複素 FFT: x = ar + i ai (長さ 2^bits) の DFT (全長) を返す。
 // 実部と虚部を別々の実 FFT にして、式 (12) で戻す。merge の回転は式 (13) で 2 つずつまとめる。
-void r_cplx(const double* ar, const double* ai, int n, double* Xr, double* Xi, Ws& ws, Trig tg) {
+void r_cplx(const double* ar, const double* ai, int bits, double* Xr, double* Xi, Ws& ws, const TrigSet& T) {
+ const int n= 1 << bits;
  if (n == 1) {
   Xr[0]= ar[0], Xi[0]= ai[0];
   return;
@@ -252,7 +438,7 @@ void r_cplx(const double* ar, const double* ai, int n, double* Xr, double* Xi, W
   Xr[1]= ar[0] - ar[1], Xi[1]= ai[0] - ai[1];
   return;
  }
- const int r= n >> 2, n2= n >> 1;
+ const int r= n >> 2;
  const size_t save= ws.pos;
  const int eh= r + 1, vh= r / 2 + 1;
  double* Ear= ws.alloc(eh), *Eai= ws.alloc(eh);
@@ -262,132 +448,206 @@ void r_cplx(const double* ar, const double* ai, int n, double* Xr, double* Xi, W
  {
   double* e= ws.alloc(2 * r);
   for (int j= 0; j < 2 * r; ++j) e[j]= ar[2 * j];
-  u_real(e, n2, Ear, Eai, ws, Trig{tg.c, tg.s, tg.stride << 1});
+  u_real(e, bits - 1, Ear, Eai, ws, T);
   for (int j= 0; j < 2 * r; ++j) e[j]= ai[2 * j];
-  u_real(e, n2, Ebr, Ebi, ws, Trig{tg.c, tg.s, tg.stride << 1});
+  u_real(e, bits - 1, Ebr, Ebi, ws, T);
   ws.pos-= 2 * r;
   double* p1= ws.alloc(r), *p3= ws.alloc(r);
   for (int j= 0; j < r; ++j) p1[j]= ar[4 * j + 1];
   p3[0]= ar[n - 1];
   for (int j= 1; j < r; ++j) p3[j]= ar[4 * j - 1];
-  v_bc(p1, p3, r, Bar, Bai, Car, Cai, ws, tg);
+  v_bc(p1, p3, bits - 2, Bar, Bai, Car, Cai, ws, T);
   for (int j= 0; j < r; ++j) p1[j]= ai[4 * j + 1];
   p3[0]= ai[n - 1];
   for (int j= 1; j < r; ++j) p3[j]= ai[4 * j - 1];
-  v_bc(p1, p3, r, Bbr, Bbi, Cbr, Cbi, ws, tg);
+  v_bc(p1, p3, bits - 2, Bbr, Bbi, Cbr, Cbi, ws, T);
   ws.pos-= 2 * r;
  }
- // 端点 k = 0, r, 2r
  Xr[0]= Ear[0] + Bar[0], Xi[0]= Ebr[0] + Bbr[0];
  Xr[2 * r]= Ear[0] - Bar[0], Xi[2 * r]= Ebr[0] - Bbr[0];
  Xr[r]= Ear[r] - Cbr[0], Xi[r]= Car[0] + Ebr[r];
  Xr[3 * r]= Ear[r] + Cbr[0], Xi[3 * r]= Ebr[r] - Car[0];
- for (int j= 1; j <= r / 2; ++j) {
-  const double h= tg.c[j * tg.stride], sn= tg.s[j * tg.stride];
-  // 式 (13) の 2 組: 1 つ目は (P.re, Q.re)、2 つ目は (P.im, Q.im)
+ const int jend= r / 2;
+ const double* tc= T.c[bits], *tt= T.t[bits], *th= T.ht[bits];
+ const vd vzero= _mm256_setzero_pd();
+ auto emit4= [&](int j, vd Sx1, vd Sy1, vd Dx1, vd Dy1, vd Sx2, vd Sy2, vd Dx2, vd Dy2) {
+  const vd ear= vload(Ear + j), eai= vload(Eai + j), ebr= vload(Ebr + j), ebi= vload(Ebi + j);
+  const vd ear2= vrev(vload(Ear + r - j - 3)), eai2= _mm256_sub_pd(vzero, vrev(vload(Eai + r - j - 3)));
+  const vd ebr2= vrev(vload(Ebr + r - j - 3)), ebi2= _mm256_sub_pd(vzero, vrev(vload(Ebi + r - j - 3)));
+  const vd d1= _mm256_sub_pd(ear, ebi), s1= _mm256_add_pd(eai, ebr);
+  const vd d2= _mm256_add_pd(ear, ebi), s2= _mm256_sub_pd(ebr, eai);
+  const vd d3= _mm256_sub_pd(ear2, ebi2), s3= _mm256_add_pd(eai2, ebr2);
+  const vd d4= _mm256_add_pd(ear2, ebi2), s4= _mm256_sub_pd(ebr2, eai2);
+  vstore(Xr + j, _mm256_add_pd(d1, Dx1));
+  vstore(Xi + j, _mm256_add_pd(s1, Sx2));
+  vstore(Xr + n - j - 3, vrev(_mm256_add_pd(d2, Sx1)));
+  vstore(Xi + n - j - 3, vrev(_mm256_sub_pd(s2, Dx2)));
+  vstore(Xr + j + r, _mm256_add_pd(d3, Dy1));
+  vstore(Xi + j + r, _mm256_add_pd(s3, Sy2));
+  vstore(Xr + n - j - r - 3, vrev(_mm256_add_pd(d4, Sy1)));
+  vstore(Xi + n - j - r - 3, vrev(_mm256_sub_pd(s4, Dy2)));
+  vstore(Xr + j + 2 * r, _mm256_sub_pd(d1, Dx1));
+  vstore(Xi + j + 2 * r, _mm256_sub_pd(s1, Sx2));
+  vstore(Xr + n - j - 2 * r - 3, vrev(_mm256_sub_pd(d2, Sx1)));
+  vstore(Xi + n - j - 2 * r - 3, vrev(_mm256_add_pd(s2, Dx2)));
+  vstore(Xr + j + 3 * r, _mm256_sub_pd(d3, Dy1));
+  vstore(Xi + j + 3 * r, _mm256_sub_pd(s3, Sy2));
+  vstore(Xr + n - j - 3 * r - 3, vrev(_mm256_sub_pd(d4, Sy1)));
+  vstore(Xi + n - j - 3 * r - 3, vrev(_mm256_add_pd(s4, Dy2)));
+ };
+ auto emit1= [&](int j) {
   double Sx1, Sy1, Dx1, Dy1, Sx2, Sy2, Dx2, Dy2;
-  rot_pair(Bar[j], -Cai[j], Bbi[j], Cbr[j], h, sn, Sx1, Sy1, Dx1, Dy1);
-  rot_pair(Bai[j], Car[j], Bbr[j], -Cbi[j], h, sn, Sx2, Sy2, Dx2, Dy2);
-  // k = j
+  rot_pair(Bar[j], -Cai[j], Bbi[j], Cbr[j], tc[j], tc[j] * tt[j], Sx1, Sy1, Dx1, Dy1);
+  rot_pair(Bai[j], Car[j], Bbr[j], -Cbi[j], tc[j], tc[j] * tt[j], Sx2, Sy2, Dx2, Dy2);
   const double ear= Ear[j], eai= Eai[j], ebr= Ebr[j], ebi= Ebi[j];
   Xr[j]= ear - ebi + Dx1, Xi[j]= eai + ebr + Sx2;
   Xr[n - j]= ear + ebi + Sx1, Xi[n - j]= ebr - eai - Dx2;
-  // k = j + r: E_{j+r} = conj(E_{r-j})
   const double ear2= Ear[r - j], eai2= -Eai[r - j], ebr2= Ebr[r - j], ebi2= -Ebi[r - j];
   Xr[j + r]= ear2 - ebi2 + Dy1, Xi[j + r]= eai2 + ebr2 + Sy2;
   Xr[n - j - r]= ear2 + ebi2 + Sy1, Xi[n - j - r]= ebr2 - eai2 - Dy2;
-  // k = j + 2r
   Xr[j + 2 * r]= ear - ebi - Dx1, Xi[j + 2 * r]= eai + ebr - Sx2;
   Xr[n - j - 2 * r]= ear + ebi - Sx1, Xi[n - j - 2 * r]= ebr - eai + Dx2;
-  // k = j + 3r
   Xr[j + 3 * r]= ear2 - ebi2 - Dy1, Xi[j + 3 * r]= eai2 + ebr2 - Sy2;
   Xr[n - j - 3 * r]= ear2 + ebi2 - Sy1, Xi[n - j - 3 * r]= ebr2 - eai2 + Dy2;
+ };
+ int j= 1;
+ const int jcut= std::min(jend, int(0.4636476090008061 * double(n) / (2.0 * std::numbers::pi) * 0.5));
+ for (; j + 3 <= jcut; j+= 4) {
+  const vd c= vload(tc + j), t= vload(tt + j);
+  const vd sn= _mm256_mul_pd(t, c);
+  vd Sx1, Sy1, Dx1, Dy1, Sx2, Sy2, Dx2, Dy2;
+  rot_direct_v(vload(Bar + j), _mm256_sub_pd(vzero, vload(Cai + j)), vload(Bbi + j), vload(Cbr + j), c, sn,
+               Sx1, Sy1, Dx1, Dy1);
+  rot_direct_v(vload(Bai + j), vload(Car + j), vload(Bbr + j), _mm256_sub_pd(vzero, vload(Cbi + j)), c, sn,
+               Sx2, Sy2, Dx2, Dy2);
+  emit4(j, Sx1, Sy1, Dx1, Dy1, Sx2, Sy2, Dx2, Dy2);
  }
+ for (; j <= jend && j <= jcut; ++j) emit1(j);
+ for (; j + 3 <= jend; j+= 4) {
+  const vd c= vload(tc + j), t= vload(tt + j), ht= vload(th + j);
+  vd Sx1, Sy1, Dx1, Dy1, Sx2, Sy2, Dx2, Dy2;
+  rot_pair_v(vload(Bar + j), _mm256_sub_pd(vzero, vload(Cai + j)), vload(Bbi + j), vload(Cbr + j), c, t, ht,
+             Sx1, Sy1, Dx1, Dy1);
+  rot_pair_v(vload(Bai + j), vload(Car + j), vload(Bbr + j), _mm256_sub_pd(vzero, vload(Cbi + j)), c, t, ht,
+             Sx2, Sy2, Dx2, Dy2);
+  emit4(j, Sx1, Sy1, Dx1, Dy1, Sx2, Sy2, Dx2, Dy2);
+ }
+ for (; j <= jend; ++j) emit1(j);
  ws.pos= save;
 }
 
-#ifdef NEO_FFT_MEASURE
-inline double measure_max_err= 0.0;
-#endif
-inline int ceil_pow2(int need) {
- int r= 8;
- while (r < need) r<<= 1;
- return r;
-}
-
-// 角度 2π j / R の表 (j = 0..R/2+1) を作る。1024 ごとの正確な表 (RT) に、2πb/R (< 2π/1024) の
-// 小さい角のテイラー展開を掛けて 4 つずつ作る。漸化式のずれを溜めないよう、各値は掛け算だけで作る。
-// j と R/2 - j の対称性 (cos(π-x) = -cos x、sin(π-x) = sin x) で後ろ半分は写す。
-inline void build_trig(double* tc, double* ts, int bits) {
- using vd= __m256d;
- const int R= 1 << bits;
- const int cnt= R / 2 + 2;
- if (bits < 12) {
-  for (int j= 0; j < cnt; ++j) root_pow(bits, u32(j), tc[j], ts[j]);
-  return;
- }
- const int blk= 1 << (bits - 10);
- const double step= 2.0 * std::numbers::pi / double(R);
- const int half= R / 4;  // ここまで作って後ろは写す
- const vd vstep4= _mm256_set1_pd(4.0 * step);
- const vd vc24= _mm256_set1_pd(1.0 / 24.0), vc05= _mm256_set1_pd(-0.5);
- const vd vc120= _mm256_set1_pd(1.0 / 120.0), vc16= _mm256_set1_pd(-1.0 / 6.0), vone= _mm256_set1_pd(1.0);
- const int nblk= (half + blk) / blk;
- for (int a= 0; a < nblk; ++a) {
-  const int j0= a * blk;
-  const int lim= std::min(blk, std::max(0, half + 1 - j0));
-  if (lim <= 0) break;
-  const vd vCa= _mm256_set1_pd(RT.c[(2 * a) & (ROOT_N - 1)]), vSa= _mm256_set1_pd(RT.s[(2 * a) & (ROOT_N - 1)]);
-  vd vx= _mm256_set_pd(3.0 * step, 2.0 * step, 1.0 * step, 0.0);
-  int b= 0;
-  for (; b + 4 <= lim; b+= 4) {
-   const vd x2= _mm256_mul_pd(vx, vx);
-   const vd x4= _mm256_mul_pd(x2, x2);
-   const vd cx= _mm256_fmadd_pd(x4, vc24, _mm256_fmadd_pd(x2, vc05, vone));
-   const vd sx= _mm256_mul_pd(vx, _mm256_fmadd_pd(x2, _mm256_fmadd_pd(x2, vc120, vc16), vone));
-   const vd c= _mm256_fnmadd_pd(vSa, sx, _mm256_mul_pd(vCa, cx));
-   const vd s= _mm256_fmadd_pd(vSa, cx, _mm256_mul_pd(vCa, sx));
-   _mm256_storeu_pd(tc + j0 + b, c);
-   _mm256_storeu_pd(ts + j0 + b, s);
-   vx= _mm256_add_pd(vx, vstep4);
-  }
-  for (; b < lim; ++b) root_pow(bits, u32(j0 + b), tc[j0 + b], ts[j0 + b]);
- }
- // j > R/4: j' = R/2 - j から写す
- for (int j= half + 1; j < cnt; ++j) {
-  const int jp= R / 2 - j;
-  if (jp >= 0) tc[j]= -tc[jp], ts[j]= ts[jp];
-  else root_pow(bits, u32(j), tc[j], ts[j]);
- }
-}
-
-// 実数列の逆変換: 半分のスペクトル H[0..R/2] (H = DFT_R(x), 長さ R の実数列 x) から x[0..R) を求める。
-// 偶奇に分けると R/2 点の複素逆変換 1 本 (r_cplx の共役) になる。
-// tg は長さ R の角度 (stride)。
-void inv_real_half(const double* Hr, const double* Hi, int R, double* x, Ws& ws, Trig tg) {
- const int m= R >> 1;
+// 実数列の逆変換: 半分のスペクトル H[0..R/2] (H = DFT_R(x)) から x[0..R) を求める (正規化済み)。
+// 偶奇に分けると R/2 点の複素逆変換 1 本になる。角度 2πk/R (k = 0..R/2) はレベル bits の表から
+// 作る (k > R/8 は cos(π/2-x), cos(π-x) の関係で読み替える)。
+void inv_real_half(const double* Hr, const double* Hi, int bits, double* x, Ws& ws, const TrigSet& T) {
+ const int R= 1 << bits, m= R >> 1;
  const double invm= 1.0 / double(m);
  const size_t save= ws.pos;
  double* Cr= ws.alloc(m), *Ci= ws.alloc(m);
- for (int k= 0; k < m; ++k) {
-  const int km= (k == 0) ? m : m - k;
-  const double hr= Hr[k], hi= Hi[k];
-  const double gr= Hr[km], gi= -Hi[km];
+ const double* tc= T.c[bits], *tt= T.t[bits], *th= T.ht[bits];
+ // k = 0
+ {
+  const double er= 0.5 * (Hr[0] + Hr[m]);
+  Cr[0]= er;
+  Ci[0]= 0.5 * (Hr[0] - Hr[m]);
+ }
+ // 4 レーンで k = k0..k0+3 の C を作る。tw は (wc, ws) = (cos 2πk/R, sin 2πk/R)。
+ auto c_chunk= [&](int k0, vd hr, vd hi, vd gr, vd gi, vd wc, vd ws_, bool rev_store) {
+  const vd half= _mm256_set1_pd(0.5);
+  const vd er= _mm256_mul_pd(_mm256_add_pd(hr, gr), half);
+  const vd ei= _mm256_mul_pd(_mm256_add_pd(hi, gi), half);
+  const vd ur= _mm256_mul_pd(_mm256_sub_pd(hr, gr), half);
+  const vd ui= _mm256_mul_pd(_mm256_sub_pd(hi, gi), half);
+  // O = U * conj(ω^k) = (ur + i ui)(wc - i ws)
+  const vd orr= _mm256_add_pd(_mm256_mul_pd(ur, wc), _mm256_mul_pd(ui, ws_));
+  const vd oi= _mm256_sub_pd(_mm256_mul_pd(ui, wc), _mm256_mul_pd(ur, ws_));
+  const vd cr= _mm256_sub_pd(er, oi), ci= _mm256_add_pd(ei, orr);
+  if (rev_store) vstore(Cr + m - k0 - 3, vrev(cr)), vstore(Ci + m - k0 - 3, vrev(ci));
+  else vstore(Cr + k0, cr), vstore(Ci + k0, ci);
+ };
+ const int q= R / 8;  // 表は j <= R/8+3
+ const int h1= R / 4;  // R/8 < k <= R/4: k' = R/4 - k, (cos,sin) = (sin', cos')
+ const int h3= 3 * R / 8;  // R/4 < k < R/2: k'' = R/2 - k, (cos,sin) = (-cos'', sin'')
+ // [1, q]: 表のまま (k は逆順で使う? 順方向)
+ int k= 1;
+ for (; k + 3 <= q; k+= 4) {
+  const vd gr= vrev(vload(Hr + m - k - 3)), gi= _mm256_sub_pd(_mm256_setzero_pd(), vrev(vload(Hi + m - k - 3)));
+  const vd c= vload(tc + k), t= vload(tt + k);
+  c_chunk(k, vload(Hr + k), vload(Hi + k), gr, gi, c, _mm256_mul_pd(t, c), false);
+ }
+ // 端 (k <= q) は標量
+ for (; k <= q && k < m; ++k) {
+  const int km= m - k;
+  const double hr= Hr[k], hi= Hi[k], gr= Hr[km], gi= -Hi[km];
   const double er= 0.5 * (hr + gr), ei= 0.5 * (hi + gi);
   const double ur= 0.5 * (hr - gr), ui= 0.5 * (hi - gi);
-  // O_k = U * conj(ω_R^k)
-  const double c= tg.c[k * tg.stride], s= -tg.s[k * tg.stride];
-  const double orr= ur * c - ui * s, oi= ur * s + ui * c;
-  Cr[k]= er - oi, Ci[k]= ei + orr;
+  const double c= tc[k], s= c * tt[k];
+  Cr[k]= er - (ui * c - ur * s), Ci[k]= ei + (ur * c + ui * s);
  }
- // conj(C) を前方変換 (含む共役) → IDFT_m(C) = x_even + i x_odd
- for (int k= 0; k < m; ++k) Ci[k]= -Ci[k];
+ // (q, h1]: k' = h1 - k: 逆順の読み込み。c = s_{k'}, s = c_{k'}。
+ for (; k + 3 <= h1; k+= 4) {
+  const vd kp= vrev(vload(tc + h1 - k - 3)), ktp= vrev(vload(tt + h1 - k - 3));
+  const vd wc= _mm256_mul_pd(ktp, kp), ws_= kp;  // (sin', cos')
+  const vd gr= vrev(vload(Hr + m - k - 3)), gi= _mm256_sub_pd(_mm256_setzero_pd(), vrev(vload(Hi + m - k - 3)));
+  c_chunk(k, vload(Hr + k), vload(Hi + k), gr, gi, wc, ws_, false);
+ }
+ for (; k <= h1; ++k) {
+  const int km= m - k;
+  const double hr= Hr[k], hi= Hi[k], gr= Hr[km], gi= -Hi[km];
+  const double er= 0.5 * (hr + gr), ei= 0.5 * (hi + gi);
+  const double ur= 0.5 * (hr - gr), ui= 0.5 * (hi - gi);
+  const int kp= h1 - k;
+  const double c= tc[kp] * tt[kp], s= tc[kp];
+  Cr[k]= er - (ui * c - ur * s), Ci[k]= ei + (ur * c + ui * s);
+ }
+ // (h1, h3]: j = k - h1, (cos,sin) = (-s_j, c_j)
+ for (; k + 3 <= h3; k+= 4) {
+  const vd cj= vload(tc + k - h1), tj= vload(tt + k - h1);
+  const vd wc= _mm256_sub_pd(_mm256_setzero_pd(), _mm256_mul_pd(tj, cj)), ws_= cj;
+  const vd gr= vrev(vload(Hr + m - k - 3)), gi= _mm256_sub_pd(_mm256_setzero_pd(), vrev(vload(Hi + m - k - 3)));
+  c_chunk(k, vload(Hr + k), vload(Hi + k), gr, gi, wc, ws_, false);
+ }
+ for (; k <= h3; ++k) {
+  const int km= m - k;
+  const double hr= Hr[k], hi= Hi[k], gr= Hr[km], gi= -Hi[km];
+  const double er= 0.5 * (hr + gr), ei= 0.5 * (hi + gi);
+  const double ur= 0.5 * (hr - gr), ui= 0.5 * (hi - gi);
+  const int j2= k - h1;
+  const double c= -(tc[j2] * tt[j2]), s= tc[j2];
+  Cr[k]= er - (ui * c - ur * s), Ci[k]= ei + (ur * c + ui * s);
+ }
+ // (h3, m): k'' = R/2 - k: 逆順の読み込み、(-c'', s'')
+ for (; k + 3 < m; k+= 4) {
+  const int kk= R / 2 - k;
+  const vd kp= vrev(vload(tc + kk - 3)), ktp= vrev(vload(tt + kk - 3));
+  const vd wc= _mm256_sub_pd(_mm256_setzero_pd(), kp), ws_= _mm256_mul_pd(ktp, kp);
+  const vd gr= vrev(vload(Hr + m - k - 3)), gi= _mm256_sub_pd(_mm256_setzero_pd(), vrev(vload(Hi + m - k - 3)));
+  c_chunk(k, vload(Hr + k), vload(Hi + k), gr, gi, wc, ws_, false);
+ }
+ for (; k < m; ++k) {
+  const int km= m - k;
+  const double hr= Hr[k], hi= Hi[k], gr= Hr[km], gi= -Hi[km];
+  const double er= 0.5 * (hr + gr), ei= 0.5 * (hi + gi);
+  const double ur= 0.5 * (hr - gr), ui= 0.5 * (hi - gi);
+  const int kk= R / 2 - k;
+  const double c= -tc[kk], s= tc[kk] * tt[kk];
+  Cr[k]= er - (ui * c - ur * s), Ci[k]= ei + (ur * c + ui * s);
+ }
+ (void)th;
+ // conj(C) を前方変換し、共役して 1/m 倍 = IDFT_m(C) = x_even + i x_odd
+ for (int l= 0; l < m; ++l) Ci[l]= -Ci[l];
  double* Tr= ws.alloc(m), *Ti= ws.alloc(m);
- r_cplx(Cr, Ci, m, Tr, Ti, ws, Trig{tg.c, tg.s, tg.stride << 1});
- for (int l= 0; l < m; ++l) {
-  x[2 * l]= Tr[l] * invm;
-  x[2 * l + 1]= -Ti[l] * invm;
+ r_cplx(Cr, Ci, bits - 1, Tr, Ti, ws, T);
+ int l= 0;
+ const vd vinvm= _mm256_set1_pd(invm);
+ for (; l + 3 < m; l+= 4) {
+  const vd a= _mm256_mul_pd(vload(Tr + l), vinvm);
+  const vd b= _mm256_mul_pd(_mm256_sub_pd(_mm256_setzero_pd(), vload(Ti + l)), vinvm);
+  const vd lo= _mm256_unpacklo_pd(a, b), hi= _mm256_unpackhi_pd(a, b);
+  vstore(x + 2 * l, _mm256_permute2f128_pd(lo, hi, 0x20));
+  vstore(x + 2 * l + 4, _mm256_permute2f128_pd(lo, hi, 0x31));
  }
+ for (; l < m; ++l) x[2 * l]= Tr[l] * invm, x[2 * l + 1]= -Ti[l] * invm;
  ws.pos= save;
 }
 
@@ -410,10 +670,8 @@ template <class K> void single_mod(const K* a, int n, const K* b, int m, int lo,
  }
  static_assert(std::is_standard_layout_v<K> && sizeof(K) == 4);
  const int bits= __builtin_ctz(unsigned(R));
- const int tcnt= R / 2 + 2;
- std::vector<double> tc(tcnt), ts(tcnt);
- build_trig(tc.data(), ts.data(), bits);
- const Trig tg{tc.data(), ts.data(), 1};
+ TrigSet ts;
+ ts.build(bits);
  splitmix64_internal::SplitMix64 rng(0x243f6a8885a308d3ull ^ (u64(M) * 0x9e3779b97f4a7c15ull));
  u32 r= 1;
  for (;;) {
@@ -427,11 +685,11 @@ template <class K> void single_mod(const K* a, int n, const K* b, int m, int lo,
  const int hs= R / 2 + 1;
  const int nseq= same ? 2 : 4;  // 桁の列 (lo, hi) × (a, b)
  const size_t save= 0;
- const size_t pool_size= (size_t)R * (nseq + 16) + 16384;
- std::unique_ptr<double[]> pool(new double[pool_size]);
- Ws ws{pool.get(), 0, pool_size};
+ const size_t pool_size= (size_t)R * 5 + 1024;
+ Vec pool(pool_size);
+ Ws ws{pool.data(), 0, pool_size};
  // 入力を r^{i+1} でひねり、符号つきの桁 (lo, hi) に分ける。
- std::vector<double> digs((size_t)nseq * R);
+ Vec digs((size_t)nseq * R);
  auto pack= [&](const K* src, int len, double* dlo, double* dhi) {
   u32 cur= r;
   for (int i= 0; i < R; ++i) {
@@ -450,7 +708,7 @@ template <class K> void single_mod(const K* a, int n, const K* b, int m, int lo,
  pack(a, n, digs.data(), digs.data() + R);
  if (!same) pack(b, m, digs.data() + 2 * (size_t)R, digs.data() + 3 * (size_t)R);
  // 半分のスペクトル (各 hs 複素)。seq ごとに 2 本ずつ。
- std::vector<double> spec((size_t)nseq * 2 * hs);
+ Vec spec((size_t)nseq * 2 * hs);
  auto untangle= [&](const double* Xr, const double* Xi, double* Sr, double* Si, double* Tr, double* Ti) {
   for (int k= 0; k < hs; ++k) {
    const int rk= (k == 0) ? 0 : R - k;
@@ -460,16 +718,16 @@ template <class K> void single_mod(const K* a, int n, const K* b, int m, int lo,
   }
  };
  {
-  std::vector<double> Xr(R), Xi(R);
+  Vec Xr(R), Xi(R);
   for (int p= 0; p < nseq; p+= 2) {
-   r_cplx(digs.data() + (size_t)p * R, digs.data() + (size_t)(p + 1) * R, R, Xr.data(), Xi.data(), ws, tg);
+   r_cplx(digs.data() + (size_t)p * R, digs.data() + (size_t)(p + 1) * R, bits, Xr.data(), Xi.data(), ws, ts);
    double* S0r= spec.data() + (size_t)p * 2 * hs, *S0i= S0r + hs;
    double* S1r= spec.data() + (size_t)(p + 1) * 2 * hs, *S1i= S1r + hs;
    untangle(Xr.data(), Xi.data(), S0r, S0i, S1r, S1i);
   }
  }
  // 点ごとの積: 3 本の半分のスペクトル (ll, cross, hh)。
- std::vector<double> Pll(2 * hs), Pcr(2 * hs), Phh(2 * hs);
+ Vec Pll(2 * hs), Pcr(2 * hs), Phh(2 * hs);
  for (int k= 0; k < hs; ++k) {
   const int o0= 0, o1= 2 * hs, o2= (same ? 0 : 4 * hs), o3= (same ? 2 * hs : 6 * hs);
   // seq 0,1 = a の lo, hi; seq 2,3 = b の lo, hi (same のとき seq 0,1 は同じ入力)
@@ -499,10 +757,10 @@ template <class K> void single_mod(const K* a, int n, const K* b, int m, int lo,
   Pcr[k]= cr_r, Pcr[hs + k]= cr_i;
  }
  // 逆変換 (3 本) → 実数列 xlo, xcross, xhi
- std::vector<double> xlo(R), xcross(R), xhi(R);
- inv_real_half(Pll.data(), Pll.data() + hs, R, xlo.data(), ws, tg);
- inv_real_half(Pcr.data(), Pcr.data() + hs, R, xcross.data(), ws, tg);
- inv_real_half(Phh.data(), Phh.data() + hs, R, xhi.data(), ws, tg);
+ Vec xlo(R), xcross(R), xhi(R);
+ inv_real_half(Pll.data(), Pll.data() + hs, bits, xlo.data(), ws, ts);
+ inv_real_half(Pcr.data(), Pcr.data() + hs, bits, xcross.data(), ws, ts);
+ inv_real_half(Phh.data(), Phh.data() + hs, bits, xhi.data(), ws, ts);
  // 戻す: A = lo*lo + cross*split + hi*hi*split^2 を丸めて、ir^{k+2} を掛けて法 M に戻す。
  u32 cur= u32(u64(ir) * ir % M);
  for (int k= 0; k < hi; ++k) {
@@ -565,14 +823,12 @@ void single_u64(const u64* a, int n, const u64* b, int m, int lo, int hi, u64* o
  const u64 r= rng.next() | 1ull;
  const u64 ir= inv64_internal::inv64(r);
  const int hs= R / 2 + 1;
- const int tcnt= R / 2 + 2;
- std::vector<double> tc(tcnt), ts(tcnt);
- build_trig(tc.data(), ts.data(), bits);
- const Trig tg{tc.data(), ts.data(), 1};
- const size_t pool_size= (size_t)R * (2 * ND + 12) + 16384;
- std::unique_ptr<double[]> pool(new double[pool_size]);
- Ws ws{pool.get(), 0, pool_size};
- std::vector<double> digs((size_t)(same ? ND : 2 * ND) * R);
+ TrigSet ts;
+ ts.build(bits);
+ const size_t pool_size= (size_t)R * 5 + 1024;
+ Vec pool(pool_size);
+ Ws ws{pool.data(), 0, pool_size};
+ Vec digs((size_t)(same ? ND : 2 * ND) * R);
  auto pack= [&](const u64* src, int len, double* dst) {
   u64 cur= r;
   for (int i= 0; i < R; ++i) {
@@ -590,14 +846,14 @@ void single_u64(const u64* a, int n, const u64* b, int m, int lo, int hi, u64* o
  if (!same) pack(b, m, digs.data() + (size_t)ND * R);
  // 前方: 2 本ずつ r_cplx、余りは u_real
  const int nseq= same ? ND : 2 * ND;
- std::vector<double> spec((size_t)nseq * 2 * hs);
+ Vec spec((size_t)nseq * 2 * hs);
  for (int p= 0; p < nseq; p+= 2) {
   const double* x0= digs.data() + (size_t)p * R;
   double* S0r= spec.data() + (size_t)p * 2 * hs, *S0i= S0r + hs;
   if (p + 1 < nseq) {
    const double* x1= digs.data() + (size_t)(p + 1) * R;
-   std::vector<double> Xr(R), Xi(R);
-   r_cplx(x0, x1, R, Xr.data(), Xi.data(), ws, tg);
+   Vec Xr(R), Xi(R);
+   r_cplx(x0, x1, bits, Xr.data(), Xi.data(), ws, ts);
    double* S1r= spec.data() + (size_t)(p + 1) * 2 * hs, *S1i= S1r + hs;
    for (int k= 0; k < hs; ++k) {
     const int rk= (k == 0) ? 0 : R - k;
@@ -606,11 +862,11 @@ void single_u64(const u64* a, int n, const u64* b, int m, int lo, int hi, u64* o
     S1r[k]= 0.5 * (xi - gi), S1i[k]= -0.5 * (xr - gr);
    }
   } else {
-   u_real(x0, R, S0r, S0i, ws, tg);
+   u_real(x0, bits, S0r, S0i, ws, ts);
   }
  }
  // 積: C_z = Σ_{i+j=z} S_i S_j (same は順序つき)、一般は A と B の積。
- std::vector<double> prod((size_t)ND * 2 * hs);
+ Vec prod((size_t)ND * 2 * hs);
  for (int k = 0; k < hs; ++k) {
   for (int z = 0; z < ND; ++z) {
    double sr = 0, si = 0;
@@ -637,8 +893,8 @@ void single_u64(const u64* a, int n, const u64* b, int m, int lo, int hi, u64* o
  }
  // 逆変換 (ND 本) → digs の先頭 ND 行を実数列として使い回す
  for (int z = 0; z < ND; ++z) {
-  inv_real_half(prod.data() + (size_t)z * 2 * hs, prod.data() + (size_t)z * 2 * hs + hs, R,
-                digs.data() + (size_t)z * R, ws, tg);
+  inv_real_half(prod.data() + (size_t)z * 2 * hs, prod.data() + (size_t)z * 2 * hs + hs, bits,
+                digs.data() + (size_t)z * R, ws, ts);
  }
  u64 cur= ir * ir;
  for (int k = 0; k < hi; ++k) {
