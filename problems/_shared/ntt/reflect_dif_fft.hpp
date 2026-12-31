@@ -191,8 +191,26 @@ void dit_V(double* mem, int r, int aBr, int sBr, int r0B, int aBi, int sBi, int 
            const TrigTables& T);
 void dit_R(double* mem, int n, int aR, int sR, int aI, int sI, const TrigTables& T);
 
+// 小さなノードはテンプレートで展開する (段の添字と表の添字をコンパイル時に決め、関数呼び出しを減らす)。
+// NN = 0 はサイズを実行時に受け取る普通の再帰、NN > 0 はサイズ NN の葉。
+template <int NN, int SR, int SI>
+inline void dif_U_t(double* mem, int n_in, int aR, int r0, int aI, const TrigTables& T);
+template <int NN, int SR, int SI>
+inline void dif_V_t(double* mem, int r_in, int aBr, int r0B, int aBi, int aCr, int r0C, int aCi, const TrigTables& T);
+template <int SR, int SI> inline void dif_R_t(double* mem, int n, int aR, int aI, const TrigTables& T);
+template <int NN, int SR, int SI>
+inline void dit_U_t(double* mem, int n_in, int aR, int r0, int aI, const TrigTables& T);
+template <int NN, int SR, int SI>
+inline void dit_V_t(double* mem, int r_in, int aBr, int r0B, int aBi, int aCr, int r0C, int aCi, const TrigTables& T);
+template <int SR, int SI> inline void dit_R_t(double* mem, int n, int aR, int aI, const TrigTables& T);
+template <int SR, int SI> inline void dif_U_disp(double* mem, int n, int aR, int r0, int aI, const TrigTables& T);
+template <int SR, int SI>
+inline void dif_V_disp(double* mem, int r, int aBr, int r0B, int aBi, int aCr, int r0C, int aCi, const TrigTables& T);
+template <int SR, int SI> inline void dit_U_disp(double* mem, int n, int aR, int r0, int aI, const TrigTables& T);
+template <int SR, int SI>
+inline void dit_V_disp(double* mem, int r, int aBr, int r0B, int aBi, int aCr, int r0C, int aCi, const TrigTables& T);
 // ============================== 順変換 (dif) ==============================
-template <int SR> void u_int_re(double* mem, int aR, int r, const double* tc, const double* ts, int jend) {
+template <int SR> [[gnu::always_inline]] inline void u_int_re(double* mem, int aR, int r, const double* tc, const double* ts, int jend) {
  int j= 1;
  for (; j + 3 <= jend; j+= 4) {
   const vd c= vld(tc + j), s= vld(ts + j);
@@ -202,7 +220,7 @@ template <int SR> void u_int_re(double* mem, int aR, int r, const double* tc, co
   rc4(x, y, c, s);
   w4<SR>(mem, aR, r, j, vadd(A, D), vadd(B, C), x, y);
  }
- for (; j <= jend; ++j) {
+ auto one = [&](int j) {
   const double c= tc[j], s= ts[j];
   const int pj= aR + SR * j, prj= aR + SR * (r - j), prj2= aR + SR * (r + j), p2rj= aR + SR * (2 * r - j);
   const double A= mem[pj], B= mem[prj], C= mem[prj2], D= mem[p2rj];
@@ -212,9 +230,16 @@ template <int SR> void u_int_re(double* mem, int aR, int r, const double* tc, co
   mem[prj]= B + C;
   mem[prj2]= x;
   mem[p2rj]= y;
+ };
+ if (j <= jend) {
+  one(j);
+  if (j + 1 <= jend) {
+   one(j + 1);
+   if (j + 2 <= jend) one(j + 2);
+  }
  }
 }
-template <int SI> void u_int_im(double* mem, int aI, int r, const double* tc, const double* ts, int jend) {
+template <int SI> [[gnu::always_inline]] inline void u_int_im(double* mem, int aI, int r, const double* tc, const double* ts, int jend) {
  int j= 1;
  for (; j + 3 <= jend; j+= 4) {
   const vd c= vld(tc + j), s= vld(ts + j);
@@ -224,7 +249,7 @@ template <int SI> void u_int_im(double* mem, int aI, int r, const double* tc, co
   rr4(x, y, c, s);
   w4<SI>(mem, aI, r, j, vsub(A, D), vsub(B, C), x, y);
  }
- for (; j <= jend; ++j) {
+ auto one = [&](int j) {
   const double c= tc[j], s= ts[j];
   const int qj= aI + SI * j, qrj= aI + SI * (r - j), qrj2= aI + SI * (r + j), q2rj= aI + SI * (2 * r - j);
   const double A= mem[qj], B= mem[qrj], C= mem[qrj2], D= mem[q2rj];
@@ -234,10 +259,20 @@ template <int SI> void u_int_im(double* mem, int aI, int r, const double* tc, co
   mem[qrj]= B - C;
   mem[qrj2]= x;
   mem[q2rj]= y;
+ };
+ if (j <= jend) {
+  one(j);
+  if (j + 1 <= jend) {
+   one(j + 1);
+   if (j + 2 <= jend) one(j + 2);
+  }
  }
 }
 
-void dif_U(double* mem, int n, int aR, int sR, int r0, int aI, int sI, const TrigTables& T) {
+template <int NN, int SR, int SI>
+inline void dif_U_t(double* mem, int n_in, int aR, int r0, int aI, const TrigTables& T) {
+ const int n= NN ? NN : n_in;
+ constexpr int sR= SR, sI= SI;
  if (n == 2) {
   const int p0= r0, p1= aR + sR;
   const double A= mem[p0], B= mem[p1];
@@ -273,12 +308,18 @@ void dif_U(double* mem, int n, int aR, int sR, int r0, int aI, int sI, const Tri
   mem[p2r]= A - D;
  }
  mem[aI + sI * r]= -mem[aI + sI * r];
- dif_U(mem, n >> 1, aR, sR, r0, aI, sI, T);
- dif_V(mem, r, aR + sR * r, sR, aR + 2 * sR * r, aI + sI * r, sI, aI + 2 * sI * r, -sI, aI + sI * r, aR + 2 * sR * r,
-       -sR, T);
+ if constexpr (NN != 0) {
+  dif_U_t<NN / 2, SR, SI>(mem, 0, aR, r0, aI, T);
+  dif_V_t<NN / 4, SR, SI>(mem, 0, aR + sR * r, aR + 2 * sR * r, aI + sI * r, aI + 2 * sI * r, aI + sI * r,
+                          aR + 2 * sR * r, T);
+ } else {
+  dif_U_disp<SR, SI>(mem, n >> 1, aR, r0, aI, T);
+  dif_V_disp<SR, SI>(mem, r, aR + sR * r, aR + 2 * sR * r, aI + sI * r, aI + 2 * sI * r, aI + sI * r,
+                     aR + 2 * sR * r, T);
+ }
 }
 
-template <int SB, int SC> void v_int_re(double* mem, int aBr, int aCr, int s, const double* tc, const double* ts, int jend) {
+template <int SB, int SC> [[gnu::always_inline]] inline void v_int_re(double* mem, int aBr, int aCr, int s, const double* tc, const double* ts, int jend) {
  int j= 1;
  for (; j + 3 <= jend; j+= 4) {
   const vd c= vld(tc + j), sn= vld(ts + j);
@@ -295,7 +336,7 @@ template <int SB, int SC> void v_int_re(double* mem, int aBr, int aCr, int s, co
   rc4(U, V, c, sn);
   w4<SC>(mem, aCr, s, j, vsub(AD, AD2), vsub(BC, BC2), U, V);
  }
- for (; j <= jend; ++j) {
+ auto one = [&](int j) {
   const double c= tc[j], sn= ts[j];
   const int i1= aBr + SB * j, i2= aBr + SB * (s - j), i3= aBr + SB * (s + j), i4= aBr + SB * (2 * s - j);
   const double A= mem[i1], B= mem[i2], C= mem[i3], D= mem[i4];
@@ -314,9 +355,16 @@ template <int SB, int SC> void v_int_re(double* mem, int aBr, int aCr, int s, co
   mem[i2]= (B + C) + (B2 + C2);
   mem[j1]= (A + D) - (A2 + D2);
   mem[j2]= (B + C) - (B2 + C2);
+ };
+ if (j <= jend) {
+  one(j);
+  if (j + 1 <= jend) {
+   one(j + 1);
+   if (j + 2 <= jend) one(j + 2);
+  }
  }
 }
-template <int SB, int SC> void v_int_im(double* mem, int aBi, int aCi, int s, const double* tc, const double* ts, int jend) {
+template <int SB, int SC> [[gnu::always_inline]] inline void v_int_im(double* mem, int aBi, int aCi, int s, const double* tc, const double* ts, int jend) {
  int j= 1;
  for (; j + 3 <= jend; j+= 4) {
   const vd c= vld(tc + j), sn= vld(ts + j);
@@ -333,7 +381,7 @@ template <int SB, int SC> void v_int_im(double* mem, int aBi, int aCi, int s, co
   rr4(x, y, c, sn);
   w4<SC>(mem, aCi, s, j, vsub(vsub(A, D), vsub(A2, D2)), vsub(vsub(B, C), vsub(B2, C2)), x, y);
  }
- for (; j <= jend; ++j) {
+ auto one = [&](int j) {
   const double c= tc[j], sn= ts[j];
   const int i1= aBi + SB * j, i2= aBi + SB * (s - j), i3= aBi + SB * (s + j), i4= aBi + SB * (2 * s - j);
   const double A= mem[i1], B= mem[i2], C= mem[i3], D= mem[i4];
@@ -352,11 +400,20 @@ template <int SB, int SC> void v_int_im(double* mem, int aBi, int aCi, int s, co
   mem[i2]= (B - C) + (B2 - C2);
   mem[j1]= (A - D) - (A2 - D2);
   mem[j2]= (B - C) - (B2 - C2);
+ };
+ if (j <= jend) {
+  one(j);
+  if (j + 1 <= jend) {
+   one(j + 1);
+   if (j + 2 <= jend) one(j + 2);
+  }
  }
 }
 
-void dif_V(double* mem, int r, int aBr, int sBr, int r0B, int aBi, int sBi, int aCr, int sCr, int r0C, int aCi, int sCi,
-           const TrigTables& T) {
+template <int NN, int SR, int SI>
+inline void dif_V_t(double* mem, int r_in, int aBr, int r0B, int aBi, int aCr, int r0C, int aCi, const TrigTables& T) {
+ const int r= NN ? NN : r_in;
+ constexpr int sBr= SR, sBi= SI, sCr= -SI, sCi= -SR;
  if (r == 1) {
   const double A= mem[r0B], B= mem[r0C];
   mem[r0B]= A + B;
@@ -433,15 +490,24 @@ void dif_V(double* mem, int r, int aBr, int sBr, int r0B, int aBi, int sBi, int 
   mem[i1]= -(A + A2);
   mem[j1]= -(A - A2);
  }
- dif_U(mem, r >> 1, aBr, sBr, r0B, aBi, sBi, T);
- dif_V(mem, s, aBr + sBr * s, sBr, aBr + 2 * sBr * s, aBi + sBi * s, sBi, aBi + 2 * sBi * s, -sBi, aBi + sBi * s,
-       aBr + 2 * sBr * s, -sBr, T);
- dif_U(mem, r >> 1, aCr, sCr, r0C, aCi, sCi, T);
- dif_V(mem, s, aCr + sCr * s, sCr, aCr + 2 * sCr * s, aCi + sCi * s, sCi, aCi + 2 * sCi * s, -sCi, aCi + sCi * s,
-       aCr + 2 * sCr * s, -sCr, T);
+ if constexpr (NN != 0) {
+  dif_U_t<NN / 2, SR, SI>(mem, 0, aBr, r0B, aBi, T);
+  dif_V_t<NN / 4, SR, SI>(mem, 0, aBr + sBr * s, aBr + 2 * sBr * s, aBi + sBi * s, aBi + 2 * sBi * s, aBi + sBi * s,
+                          aBr + 2 * sBr * s, T);
+  dif_U_t<NN / 2, -SI, -SR>(mem, 0, aCr, r0C, aCi, T);
+  dif_V_t<NN / 4, -SI, -SR>(mem, 0, aCr + sCr * s, aCr + 2 * sCr * s, aCi + sCi * s, aCi + 2 * sCi * s,
+                            aCi + sCi * s, aCr + 2 * sCr * s, T);
+ } else {
+  dif_U_disp<SR, SI>(mem, r >> 1, aBr, r0B, aBi, T);
+  dif_V_disp<SR, SI>(mem, s, aBr + sBr * s, aBr + 2 * sBr * s, aBi + sBi * s, aBi + 2 * sBi * s, aBi + sBi * s,
+                     aBr + 2 * sBr * s, T);
+  dif_U_disp<-SI, -SR>(mem, r >> 1, aCr, r0C, aCi, T);
+  dif_V_disp<-SI, -SR>(mem, s, aCr + sCr * s, aCr + 2 * sCr * s, aCi + sCi * s, aCi + 2 * sCi * s, aCi + sCi * s,
+                       aCr + 2 * sCr * s, T);
+ }
 }
 
-template <int SR> void r_int_re(double* mem, int aR, int r, const double* tc, const double* ts, int jend) {
+template <int SR> [[gnu::always_inline]] inline void r_int_re(double* mem, int aR, int r, const double* tc, const double* ts, int jend) {
  int j= 1;
  for (; j + 3 <= jend; j+= 4) {
   const vd c= vld(tc + j), s= vld(ts + j);
@@ -461,7 +527,7 @@ template <int SR> void r_int_re(double* mem, int aR, int r, const double* tc, co
   rr4(nY, Z, c, s);
   w8<SR>(mem, aR, r, j, P, Q, U, V, nW, nX, nY, Z);
  }
- for (; j <= jend; ++j) {
+ auto one = [&](int j) {
   const double c= tc[j], sn= ts[j];
   const int idx[8]= {aR + SR * j, aR + SR * (r - j), aR + SR * (r + j), aR + SR * (2 * r - j),
                      aR + SR * (2 * r + j), aR + SR * (3 * r - j), aR + SR * (3 * r + j), aR + SR * (4 * r - j)};
@@ -485,9 +551,16 @@ template <int SR> void r_int_re(double* mem, int aR, int r, const double* tc, co
   mem[idx[5]]= -X;
   mem[idx[6]]= Y;
   mem[idx[7]]= Z;
+ };
+ if (j <= jend) {
+  one(j);
+  if (j + 1 <= jend) {
+   one(j + 1);
+   if (j + 2 <= jend) one(j + 2);
+  }
  }
 }
-template <int SI> void r_int_im(double* mem, int aI, int r, const double* tc, const double* ts, int jend) {
+template <int SI> [[gnu::always_inline]] inline void r_int_im(double* mem, int aI, int r, const double* tc, const double* ts, int jend) {
  int j= 1;
  for (; j + 3 <= jend; j+= 4) {
   const vd c= vld(tc + j), s= vld(ts + j);
@@ -507,7 +580,7 @@ template <int SI> void r_int_im(double* mem, int aI, int r, const double* tc, co
   rc4(U, V, c, s);
   w8<SI>(mem, aI, r, j, W, X, Y, nZ, P, Q, U, V);
  }
- for (; j <= jend; ++j) {
+ auto one = [&](int j) {
   const double c= tc[j], sn= ts[j];
   const int idx[8]= {aI + SI * j, aI + SI * (r - j), aI + SI * (r + j), aI + SI * (2 * r - j),
                      aI + SI * (2 * r + j), aI + SI * (3 * r - j), aI + SI * (3 * r + j), aI + SI * (4 * r - j)};
@@ -531,10 +604,19 @@ template <int SI> void r_int_im(double* mem, int aI, int r, const double* tc, co
   mem[idx[5]]= Q;
   mem[idx[6]]= U;
   mem[idx[7]]= V;
+ };
+ if (j <= jend) {
+  one(j);
+  if (j + 1 <= jend) {
+   one(j + 1);
+   if (j + 2 <= jend) one(j + 2);
+  }
  }
 }
 
-void dif_R(double* mem, int n, int aR, int sR, int aI, int sI, const TrigTables& T) {
+template <int SR, int SI>
+inline void dif_R_t(double* mem, int n, int aR, int aI, const TrigTables& T) {
+ constexpr int sR= SR, sI= SI;
  if (n == 2) {
   {
    const int p0= aR, p1= aR + sR;
@@ -595,16 +677,16 @@ void dif_R(double* mem, int n, int aR, int sR, int aI, int sI, const TrigTables&
   mem[p1]= -C + D;
   mem[p3]= C + D;
  }
- dif_U(mem, n >> 1, aR, sR, aR, aI, sI, T);
- dif_V(mem, r, aR + sR * r, sR, aR + 2 * sR * r, aI + sI * r, sI, aI + 2 * sI * r, -sI, aI + sI * r, aR + 2 * sR * r,
-       -sR, T);
- dif_U(mem, n >> 1, aI + 2 * sI * r, sI, aI, aR + 2 * sR * r, sR, T);
- dif_V(mem, r, aI + 3 * sI * r, sI, aI + 2 * sI * r, aR + 3 * sR * r, sR, aR + 4 * sR * r, -sR, aR + 3 * sR * r,
-       aI + 4 * sI * r, -sI, T);
+ dif_U_disp<SR, SI>(mem, n >> 1, aR, aR, aI, T);
+ dif_V_disp<SR, SI>(mem, r, aR + sR * r, aR + 2 * sR * r, aI + sI * r, aI + 2 * sI * r, aI + sI * r,
+                    aR + 2 * sR * r, T);
+ dif_U_disp<SI, SR>(mem, n >> 1, aI + 2 * sI * r, aI, aR + 2 * sR * r, T);
+ dif_V_disp<SI, SR>(mem, r, aI + 3 * sI * r, aI + 2 * sI * r, aR + 3 * sR * r, aR + 4 * sR * r, aR + 3 * sR * r,
+                    aI + 4 * sI * r, T);
 }
 
 // ============================== 逆変換 (dit = dif の随伴) ==============================
-template <int SR> void u_int_adj_re(double* mem, int aR, int r, const double* tc, const double* ts, int jend) {
+template <int SR> [[gnu::always_inline]] inline void u_int_adj_re(double* mem, int aR, int r, const double* tc, const double* ts, int jend) {
  int j= 1;
  for (; j + 3 <= jend; j+= 4) {
   const vd c= vld(tc + j), s= vld(ts + j);
@@ -614,7 +696,7 @@ template <int SR> void u_int_adj_re(double* mem, int aR, int r, const double* tc
   rc4(t1, t2, c, s);
   w4<SR>(mem, aR, r, j, vadd(g0, t1), vadd(g1, t2), vsub(g1, t2), vsub(g0, t1));
  }
- for (; j <= jend; ++j) {
+ auto one = [&](int j) {
   const double c= tc[j], s= ts[j];
   const int pj= aR + SR * j, prj= aR + SR * (r - j), prj2= aR + SR * (r + j), p2rj= aR + SR * (2 * r - j);
   const double g0= mem[pj], g1= mem[prj], g2= mem[prj2], g3= mem[p2rj];
@@ -624,9 +706,16 @@ template <int SR> void u_int_adj_re(double* mem, int aR, int r, const double* tc
   mem[prj]= g1 + t2;
   mem[prj2]= g1 - t2;
   mem[p2rj]= g0 - t1;
+ };
+ if (j <= jend) {
+  one(j);
+  if (j + 1 <= jend) {
+   one(j + 1);
+   if (j + 2 <= jend) one(j + 2);
+  }
  }
 }
-template <int SI> void u_int_adj_im(double* mem, int aI, int r, const double* tc, const double* ts, int jend) {
+template <int SI> [[gnu::always_inline]] inline void u_int_adj_im(double* mem, int aI, int r, const double* tc, const double* ts, int jend) {
  int j= 1;
  for (; j + 3 <= jend; j+= 4) {
   const vd c= vld(tc + j), s= vld(ts + j);
@@ -636,7 +725,7 @@ template <int SI> void u_int_adj_im(double* mem, int aI, int r, const double* tc
   rr4(t1, t2, c, s);
   w4<SI>(mem, aI, r, j, vadd(g0, t1), vadd(g1, t2), vadd(vneg(g1), t2), vadd(vneg(g0), t1));
  }
- for (; j <= jend; ++j) {
+ auto one = [&](int j) {
   const double c= tc[j], s= ts[j];
   const int qj= aI + SI * j, qrj= aI + SI * (r - j), qrj2= aI + SI * (r + j), q2rj= aI + SI * (2 * r - j);
   const double g0= mem[qj], g1= mem[qrj], g2= mem[qrj2], g3= mem[q2rj];
@@ -646,10 +735,20 @@ template <int SI> void u_int_adj_im(double* mem, int aI, int r, const double* tc
   mem[qrj]= g1 + t2;
   mem[qrj2]= -g1 + t2;
   mem[q2rj]= -g0 + t1;
+ };
+ if (j <= jend) {
+  one(j);
+  if (j + 1 <= jend) {
+   one(j + 1);
+   if (j + 2 <= jend) one(j + 2);
+  }
  }
 }
 
-void dit_U(double* mem, int n, int aR, int sR, int r0, int aI, int sI, const TrigTables& T) {
+template <int NN, int SR, int SI>
+inline void dit_U_t(double* mem, int n_in, int aR, int r0, int aI, const TrigTables& T) {
+ const int n= NN ? NN : n_in;
+ constexpr int sR= SR, sI= SI;
  if (n == 2) {
   const int p0= r0, p1= aR + sR;
   const double A= mem[p0], B= mem[p1];
@@ -660,9 +759,15 @@ void dit_U(double* mem, int n, int aR, int sR, int r0, int aI, int sI, const Tri
  const int r= n >> 2, k= __builtin_ctz(unsigned(n));
  const double* tc= T.tc[k];
  const double* ts= T.ts[k];
- dit_V(mem, r, aR + sR * r, sR, aR + 2 * sR * r, aI + sI * r, sI, aI + 2 * sI * r, -sI, aI + sI * r, aR + 2 * sR * r,
-       -sR, T);
- dit_U(mem, n >> 1, aR, sR, r0, aI, sI, T);
+ if constexpr (NN != 0) {
+  dit_V_t<NN / 4, SR, SI>(mem, 0, aR + sR * r, aR + 2 * sR * r, aI + sI * r, aI + 2 * sI * r, aI + sI * r,
+                          aR + 2 * sR * r, T);
+  dit_U_t<NN / 2, SR, SI>(mem, 0, aR, r0, aI, T);
+ } else {
+  dit_V_disp<SR, SI>(mem, r, aR + sR * r, aR + 2 * sR * r, aI + sI * r, aI + 2 * sI * r, aI + sI * r,
+                     aR + 2 * sR * r, T);
+  dit_U_disp<SR, SI>(mem, n >> 1, aR, r0, aI, T);
+ }
  mem[aI + sI * r]= -mem[aI + sI * r];
  {
   const int p0= r0, p2r= aR + sR * (2 * r);
@@ -690,7 +795,7 @@ void dit_U(double* mem, int n, int aR, int sR, int r0, int aI, int sI, const Tri
  }
 }
 
-template <int SB, int SC> void v_int_adj_re(double* mem, int aBr, int aCr, int s, const double* tc, const double* ts, int jend) {
+template <int SB, int SC> [[gnu::always_inline]] inline void v_int_adj_re(double* mem, int aBr, int aCr, int s, const double* tc, const double* ts, int jend) {
  int j= 1;
  for (; j + 3 <= jend; j+= 4) {
   const vd c= vld(tc + j), sn= vld(ts + j);
@@ -706,7 +811,7 @@ template <int SB, int SC> void v_int_adj_re(double* mem, int aBr, int aCr, int s
   w4<SB>(mem, aBr, s, j, vadd(s0, rsum), vadd(s1, ssum), vsub(s1, ssum), vsub(s0, rsum));
   w4<SC>(mem, aCr, s, j, vadd(d0, rdif), vadd(d1, sdif), vsub(d1, sdif), vsub(d0, rdif));
  }
- for (; j <= jend; ++j) {
+ auto one = [&](int j) {
   const double c= tc[j], sn= ts[j];
   const int i1= aBr + SB * j, i2= aBr + SB * (s - j), i3= aBr + SB * (s + j), i4= aBr + SB * (2 * s - j);
   const int j1= aCr + SC * j, j2= aCr + SC * (s - j), j3= aCr + SC * (s + j), j4= aCr + SC * (2 * s - j);
@@ -725,9 +830,16 @@ template <int SB, int SC> void v_int_adj_re(double* mem, int aBr, int aCr, int s
   mem[j2]= d1 + sdif;
   mem[j3]= d1 - sdif;
   mem[j4]= d0 - rdif;
+ };
+ if (j <= jend) {
+  one(j);
+  if (j + 1 <= jend) {
+   one(j + 1);
+   if (j + 2 <= jend) one(j + 2);
+  }
  }
 }
-template <int SB, int SC> void v_int_adj_im(double* mem, int aBi, int aCi, int s, const double* tc, const double* ts, int jend) {
+template <int SB, int SC> [[gnu::always_inline]] inline void v_int_adj_im(double* mem, int aBi, int aCi, int s, const double* tc, const double* ts, int jend) {
  int j= 1;
  for (; j + 3 <= jend; j+= 4) {
   const vd c= vld(tc + j), sn= vld(ts + j);
@@ -742,7 +854,7 @@ template <int SB, int SC> void v_int_adj_im(double* mem, int aBi, int aCi, int s
   w4<SB>(mem, aBi, s, j, vadd(s0, xsum), vsub(s1, ysum), vneg(vadd(s1, ysum)), vsub(xsum, s0));
   w4<SC>(mem, aCi, s, j, vadd(d0, xdif), vsub(d1, ydif), vneg(vadd(d1, ydif)), vsub(xdif, d0));
  }
- for (; j <= jend; ++j) {
+ auto one = [&](int j) {
   const double c= tc[j], sn= ts[j];
   const int i1= aBi + SB * j, i2= aBi + SB * (s - j), i3= aBi + SB * (s + j), i4= aBi + SB * (2 * s - j);
   const int j1= aCi + SC * j, j2= aCi + SC * (s - j), j3= aCi + SC * (s + j), j4= aCi + SC * (2 * s - j);
@@ -760,11 +872,20 @@ template <int SB, int SC> void v_int_adj_im(double* mem, int aBi, int aCi, int s
   mem[j2]= d1 - ydif;
   mem[j3]= -d1 - ydif;
   mem[j4]= -d0 + xdif;
+ };
+ if (j <= jend) {
+  one(j);
+  if (j + 1 <= jend) {
+   one(j + 1);
+   if (j + 2 <= jend) one(j + 2);
+  }
  }
 }
 
-void dit_V(double* mem, int r, int aBr, int sBr, int r0B, int aBi, int sBi, int aCr, int sCr, int r0C, int aCi, int sCi,
-           const TrigTables& T) {
+template <int NN, int SR, int SI>
+inline void dit_V_t(double* mem, int r_in, int aBr, int r0B, int aBi, int aCr, int r0C, int aCi, const TrigTables& T) {
+ const int r= NN ? NN : r_in;
+ constexpr int sBr= SR, sBi= SI, sCr= -SI, sCi= -SR;
  if (r == 1) {
   const double A= mem[r0B], B= mem[r0C];
   mem[r0B]= A + B;
@@ -783,12 +904,21 @@ void dit_V(double* mem, int r, int aBr, int sBr, int r0B, int aBi, int sBi, int 
  const int s= r >> 2, k= __builtin_ctz(unsigned(r));
  const double* tc= T.tc[k];
  const double* ts= T.ts[k];
- dit_V(mem, s, aCr + sCr * s, sCr, aCr + 2 * sCr * s, aCi + sCi * s, sCi, aCi + 2 * sCi * s, -sCi, aCi + sCi * s,
-       aCr + 2 * sCr * s, -sCr, T);
- dit_U(mem, r >> 1, aCr, sCr, r0C, aCi, sCi, T);
- dit_V(mem, s, aBr + sBr * s, sBr, aBr + 2 * sBr * s, aBi + sBi * s, sBi, aBi + 2 * sBi * s, -sBi, aBi + sBi * s,
-       aBr + 2 * sBr * s, -sBr, T);
- dit_U(mem, r >> 1, aBr, sBr, r0B, aBi, sBi, T);
+ if constexpr (NN != 0) {
+  dit_V_t<NN / 4, -SI, -SR>(mem, 0, aCr + sCr * s, aCr + 2 * sCr * s, aCi + sCi * s, aCi + 2 * sCi * s,
+                            aCi + sCi * s, aCr + 2 * sCr * s, T);
+  dit_U_t<NN / 2, -SI, -SR>(mem, 0, aCr, r0C, aCi, T);
+  dit_V_t<NN / 4, SR, SI>(mem, 0, aBr + sBr * s, aBr + 2 * sBr * s, aBi + sBi * s, aBi + 2 * sBi * s,
+                          aBi + sBi * s, aBr + 2 * sBr * s, T);
+  dit_U_t<NN / 2, SR, SI>(mem, 0, aBr, r0B, aBi, T);
+ } else {
+  dit_V_disp<-SI, -SR>(mem, s, aCr + sCr * s, aCr + 2 * sCr * s, aCi + sCi * s, aCi + 2 * sCi * s, aCi + sCi * s,
+                       aCr + 2 * sCr * s, T);
+  dit_U_disp<-SI, -SR>(mem, r >> 1, aCr, r0C, aCi, T);
+  dit_V_disp<SR, SI>(mem, s, aBr + sBr * s, aBr + 2 * sBr * s, aBi + sBi * s, aBi + 2 * sBi * s, aBi + sBi * s,
+                     aBr + 2 * sBr * s, T);
+  dit_U_disp<SR, SI>(mem, r >> 1, aBr, r0B, aBi, T);
+ }
  {
   const int i1= aBi + sBi * s, j1= aCi + sCi * s;
   const double A= mem[i1], A2= mem[j1];
@@ -849,7 +979,7 @@ void dit_V(double* mem, int r, int aBr, int sBr, int r0B, int aBi, int sBi, int 
  }
 }
 
-template <int S> void r_int_adj_re(double* mem, int aR, int r, const double* tc, const double* ts, int jend) {
+template <int S> [[gnu::always_inline]] inline void r_int_adj_re(double* mem, int aR, int r, const double* tc, const double* ts, int jend) {
  int j= 1;
  for (; j + 3 <= jend; j+= 4) {
   const vd c= vld(tc + j), sn= vld(ts + j);
@@ -876,7 +1006,7 @@ template <int S> void r_int_adj_re(double* mem, int aR, int r, const double* tc,
   const vd o7= vsub(Ap, wdy);
   w8<S>(mem, aR, r, j, o0, o1, o2, o3, o4, o5, o6, o7);
  }
- for (; j <= jend; ++j) {
+ auto one = [&](int j) {
   const double c= tc[j], sn= ts[j];
   const int idx[8]= {aR + S * j, aR + S * (r - j), aR + S * (r + j), aR + S * (2 * r - j),
                      aR + S * (2 * r + j), aR + S * (3 * r - j), aR + S * (3 * r + j), aR + S * (4 * r - j)};
@@ -895,9 +1025,16 @@ template <int S> void r_int_adj_re(double* mem, int aR, int r, const double* tc,
   mem[idx[5]]= qd - vd + xd - zd;
   mem[idx[6]]= qd + vd - xd - zd;
   mem[idx[7]]= pd + ud - wd - yd;
+ };
+ if (j <= jend) {
+  one(j);
+  if (j + 1 <= jend) {
+   one(j + 1);
+   if (j + 2 <= jend) one(j + 2);
+  }
  }
 }
-template <int S> void r_int_adj_im(double* mem, int aI, int r, const double* tc, const double* ts, int jend) {
+template <int S> [[gnu::always_inline]] inline void r_int_adj_im(double* mem, int aI, int r, const double* tc, const double* ts, int jend) {
  int j= 1;
  for (; j + 3 <= jend; j+= 4) {
   const vd c= vld(tc + j), sn= vld(ts + j);
@@ -925,7 +1062,7 @@ template <int S> void r_int_adj_im(double* mem, int aI, int r, const double* tc,
   const vd o7= vsub(wm, yu);
   w8<S>(mem, aI, r, j, o0, o1, o2, o3, o4, o5, o6, o7);
  }
- for (; j <= jend; ++j) {
+ auto one = [&](int j) {
   const double c= tc[j], sn= ts[j];
   const int idx[8]= {aI + S * j, aI + S * (r - j), aI + S * (r + j), aI + S * (2 * r - j),
                      aI + S * (2 * r + j), aI + S * (3 * r - j), aI + S * (3 * r + j), aI + S * (4 * r - j)};
@@ -944,10 +1081,19 @@ template <int S> void r_int_adj_im(double* mem, int aI, int r, const double* tc,
   mem[idx[5]]= x2 - zd + q2 - v2;
   mem[idx[6]]= -x2 - zd + q2 + v2;
   mem[idx[7]]= -w2 - yd + p2 + u2;
+ };
+ if (j <= jend) {
+  one(j);
+  if (j + 1 <= jend) {
+   one(j + 1);
+   if (j + 2 <= jend) one(j + 2);
+  }
  }
 }
 
-void dit_R(double* mem, int n, int aR, int sR, int aI, int sI, const TrigTables& T) {
+template <int SR, int SI>
+inline void dit_R_t(double* mem, int n, int aR, int aI, const TrigTables& T) {
+ constexpr int sR= SR, sI= SI;
  if (n == 2) {
   {
    const int p0= aR, p1= aR + sR;
@@ -966,12 +1112,12 @@ void dit_R(double* mem, int n, int aR, int sR, int aI, int sI, const TrigTables&
  const int r= n >> 2, k= __builtin_ctz(unsigned(n));
  const double* tc= T.tc[k];
  const double* ts= T.ts[k];
- dit_V(mem, r, aI + 3 * sI * r, sI, aI + 2 * sI * r, aR + 3 * sR * r, sR, aR + 4 * sR * r, -sR, aR + 3 * sR * r,
-       aI + 4 * sI * r, -sI, T);
- dit_U(mem, n >> 1, aI + 2 * sI * r, sI, aI, aR + 2 * sR * r, sR, T);
- dit_V(mem, r, aR + sR * r, sR, aR + 2 * sR * r, aI + sI * r, sI, aI + 2 * sI * r, -sI, aI + sI * r, aR + 2 * sR * r,
-       -sR, T);
- dit_U(mem, n >> 1, aR, sR, aR, aI, sI, T);
+ dit_V_disp<SI, SR>(mem, r, aI + 3 * sI * r, aI + 2 * sI * r, aR + 3 * sR * r, aR + 4 * sR * r, aR + 3 * sR * r,
+                    aI + 4 * sI * r, T);
+ dit_U_disp<SI, SR>(mem, n >> 1, aI + 2 * sI * r, aI, aR + 2 * sR * r, T);
+ dit_V_disp<SR, SI>(mem, r, aR + sR * r, aR + 2 * sR * r, aI + sI * r, aI + 2 * sI * r, aI + sI * r,
+                    aR + 2 * sR * r, T);
+ dit_U_disp<SR, SI>(mem, n >> 1, aR, aR, aI, T);
  {
   const int p1= aI + sI * r, p3= aI + sI * (3 * r);
   const double A= mem[p1], B= mem[p3];
@@ -1024,50 +1170,166 @@ void dit_R(double* mem, int n, int aR, int sR, int aI, int sI, const TrigTables&
  }
 }
 
+// 葉の上限 (U は n <= 16、V は r <= 16 を展開する)。
+template <int SR, int SI> inline void dif_U_disp(double* mem, int n, int aR, int r0, int aI, const TrigTables& T) {
+ switch (n) {
+  case 2: dif_U_t<2, SR, SI>(mem, 2, aR, r0, aI, T); return;
+  case 4: dif_U_t<4, SR, SI>(mem, 4, aR, r0, aI, T); return;
+  case 8: dif_U_t<8, SR, SI>(mem, 8, aR, r0, aI, T); return;
+  case 16: dif_U_t<16, SR, SI>(mem, 16, aR, r0, aI, T); return;
+  default: dif_U_t<0, SR, SI>(mem, n, aR, r0, aI, T); return;
+ }
+}
+template <int SR, int SI>
+inline void dif_V_disp(double* mem, int r, int aBr, int r0B, int aBi, int aCr, int r0C, int aCi, const TrigTables& T) {
+ switch (r) {
+  case 1: dif_V_t<1, SR, SI>(mem, 1, aBr, r0B, aBi, aCr, r0C, aCi, T); return;
+  case 2: dif_V_t<2, SR, SI>(mem, 2, aBr, r0B, aBi, aCr, r0C, aCi, T); return;
+  case 4: dif_V_t<4, SR, SI>(mem, 4, aBr, r0B, aBi, aCr, r0C, aCi, T); return;
+  case 8: dif_V_t<8, SR, SI>(mem, 8, aBr, r0B, aBi, aCr, r0C, aCi, T); return;
+  case 16: dif_V_t<16, SR, SI>(mem, 16, aBr, r0B, aBi, aCr, r0C, aCi, T); return;
+  default: dif_V_t<0, SR, SI>(mem, r, aBr, r0B, aBi, aCr, r0C, aCi, T); return;
+ }
+}
+template <int SR, int SI> inline void dit_U_disp(double* mem, int n, int aR, int r0, int aI, const TrigTables& T) {
+ switch (n) {
+  case 2: dit_U_t<2, SR, SI>(mem, 2, aR, r0, aI, T); return;
+  case 4: dit_U_t<4, SR, SI>(mem, 4, aR, r0, aI, T); return;
+  case 8: dit_U_t<8, SR, SI>(mem, 8, aR, r0, aI, T); return;
+  case 16: dit_U_t<16, SR, SI>(mem, 16, aR, r0, aI, T); return;
+  default: dit_U_t<0, SR, SI>(mem, n, aR, r0, aI, T); return;
+ }
+}
+template <int SR, int SI>
+inline void dit_V_disp(double* mem, int r, int aBr, int r0B, int aBi, int aCr, int r0C, int aCi, const TrigTables& T) {
+ switch (r) {
+  case 1: dit_V_t<1, SR, SI>(mem, 1, aBr, r0B, aBi, aCr, r0C, aCi, T); return;
+  case 2: dit_V_t<2, SR, SI>(mem, 2, aBr, r0B, aBi, aCr, r0C, aCi, T); return;
+  case 4: dit_V_t<4, SR, SI>(mem, 4, aBr, r0B, aBi, aCr, r0C, aCi, T); return;
+  case 8: dit_V_t<8, SR, SI>(mem, 8, aBr, r0B, aBi, aCr, r0C, aCi, T); return;
+  case 16: dit_V_t<16, SR, SI>(mem, 16, aBr, r0B, aBi, aCr, r0C, aCi, T); return;
+  default: dit_V_t<0, SR, SI>(mem, r, aBr, r0B, aBi, aCr, r0C, aCi, T); return;
+ }
+}
+void dif_U(double* mem, int n, int aR, int sR, int r0, int aI, int sI, const TrigTables& T) {
+ if (sR > 0) {
+  if (sI > 0) dif_U_disp<1, 1>(mem, n, aR, r0, aI, T);
+  else dif_U_disp<1, -1>(mem, n, aR, r0, aI, T);
+ } else {
+  if (sI > 0) dif_U_disp<-1, 1>(mem, n, aR, r0, aI, T);
+  else dif_U_disp<-1, -1>(mem, n, aR, r0, aI, T);
+ }
+}
+void dif_V(double* mem, int r, int aBr, int sBr, int r0B, int aBi, int sBi, int aCr, int sCr, int r0C, int aCi, int sCi,
+           const TrigTables& T) {
+ (void)sCr, (void)sCi;
+ if (sBr > 0) {
+  if (sBi > 0) dif_V_disp<1, 1>(mem, r, aBr, r0B, aBi, aCr, r0C, aCi, T);
+  else dif_V_disp<1, -1>(mem, r, aBr, r0B, aBi, aCr, r0C, aCi, T);
+ } else {
+  if (sBi > 0) dif_V_disp<-1, 1>(mem, r, aBr, r0B, aBi, aCr, r0C, aCi, T);
+  else dif_V_disp<-1, -1>(mem, r, aBr, r0B, aBi, aCr, r0C, aCi, T);
+ }
+}
+void dif_R(double* mem, int n, int aR, int sR, int aI, int sI, const TrigTables& T) {
+ if (sR > 0) {
+  if (sI > 0) dif_R_t<1, 1>(mem, n, aR, aI, T);
+  else dif_R_t<1, -1>(mem, n, aR, aI, T);
+ } else {
+  if (sI > 0) dif_R_t<-1, 1>(mem, n, aR, aI, T);
+  else dif_R_t<-1, -1>(mem, n, aR, aI, T);
+ }
+}
+void dit_U(double* mem, int n, int aR, int sR, int r0, int aI, int sI, const TrigTables& T) {
+ if (sR > 0) {
+  if (sI > 0) dit_U_disp<1, 1>(mem, n, aR, r0, aI, T);
+  else dit_U_disp<1, -1>(mem, n, aR, r0, aI, T);
+ } else {
+  if (sI > 0) dit_U_disp<-1, 1>(mem, n, aR, r0, aI, T);
+  else dit_U_disp<-1, -1>(mem, n, aR, r0, aI, T);
+ }
+}
+void dit_V(double* mem, int r, int aBr, int sBr, int r0B, int aBi, int sBi, int aCr, int sCr, int r0C, int aCi, int sCi,
+           const TrigTables& T) {
+ (void)sCr, (void)sCi;
+ if (sBr > 0) {
+  if (sBi > 0) dit_V_disp<1, 1>(mem, r, aBr, r0B, aBi, aCr, r0C, aCi, T);
+  else dit_V_disp<1, -1>(mem, r, aBr, r0B, aBi, aCr, r0C, aCi, T);
+ } else {
+  if (sBi > 0) dit_V_disp<-1, 1>(mem, r, aBr, r0B, aBi, aCr, r0C, aCi, T);
+  else dit_V_disp<-1, -1>(mem, r, aBr, r0B, aBi, aCr, r0C, aCi, T);
+ }
+}
+void dit_R(double* mem, int n, int aR, int sR, int aI, int sI, const TrigTables& T) {
+ if (sR > 0) {
+  if (sI > 0) dit_R_t<1, 1>(mem, n, aR, aI, T);
+  else dit_R_t<1, -1>(mem, n, aR, aI, T);
+ } else {
+  if (sI > 0) dit_R_t<-1, 1>(mem, n, aR, aI, T);
+  else dit_R_t<-1, -1>(mem, n, aR, aI, T);
+ }
+}
+
 // ============================== DIF 出力スロットと周波数の対応 ==============================
 // DIF の出力のスロット s のラベル (t, ch) を再帰で追う。
 // ch = 0 のスロットが Re DFT_+ の t 番目、ch = 1 のスロットが Im DFT_+ の t 番目になる (DFT_+ は exp(+2πi kt/n))。
+// 葉 (U は nn <= 16、V は r <= 16) はテンプレートで展開する。
+// put は sr/si (周波数 -> スロット) と、スロット順に引く表 invtab/invtabz (untangle の逆で使う) を書く。
+// invtab の符号化: k | qA<<21 | qB<<23 | plus<<25 | endpoint<<26 (G = [G0 | G1]、オフセットは q*h + k)。
+// untangle_inv_zero の式 (G1 = 0) も、同じ表から ch = (qA != 0)、plus、endpoint を読んで作る。
 struct LabelBuilder {
- int n;
+ int n, h;
  int* sr;
  int* si;
- static int md(int x, int n) {
-  x%= n;
-  return x < 0 ? x + n : x;
- }
- void put(int slot, int t, int ch) {
-  if (ch == 0) sr[md(t, n)]= slot;
-  else si[md(t, n)]= slot;
- }
- void tR(int nn, int aR, int sR, int aI, int sI, int bar, int sar, int bai, int sai) {
-  if (nn == 2) {
-   sr[md(bar, n)]= aR;
-   sr[md(bar + sar, n)]= aR + sR;
-   si[md(bai, n)]= aI;
-   si[md(bai + sai, n)]= aI + sI;
-   return;
+ u32* invtab;
+ [[gnu::always_inline]] inline void put(int slot, int t, int ch) {
+  int tv= t;
+  if (tv < 0) tv+= n;
+  if (tv < 0) tv+= n;
+  if (tv >= n) tv-= n;
+  if (tv >= n) tv-= n;
+  const u32 tvv= u32(tv);
+  if (ch == 0) sr[tv]= slot;
+  else si[tv]= slot;
+  const u32 k= tvv < u32(n - tv) ? tvv : u32(n - tv);
+  const bool endp= (tvv == 0) || (tvv == u32(h));
+  const bool hi= tvv > u32(h);
+  u32 qA, qB, plus;
+  if (ch == 0) {
+   qA= 0;
+   qB= 3;
+   plus= hi ? 1u : 0u;
+  } else {
+   const bool t0= (tvv == 0) || (tvv >= u32(h));
+   qA= t0 ? 2u : 1u;
+   qB= t0 ? 1u : 2u;
+   plus= t0 ? 0u : 1u;
   }
-  const int r= nn >> 2;
-  tU(nn >> 1, aR, sR, aR, aI, sI, bar, 2 * sar, 0);
-  tV(r, aR + sR * r, sR, aR + 2 * sR * r, aI + sI * r, sI, aI + 2 * sI * r, -sI, aI + sI * r, aR + 2 * sR * r, -sR,
-     bar + sar, 4 * sar, bar - sar, 4 * sar, 0);
-  tU(nn >> 1, aI + 2 * sI * r, sI, aI, aR + 2 * sR * r, sR, bai, 2 * sai, 1);
-  tV(r, aI + 3 * sI * r, sI, aI + 2 * sI * r, aR + 3 * sR * r, sR, aR + 4 * sR * r, -sR, aR + 3 * sR * r,
-     aI + 4 * sI * r, -sI, bai + sai, 4 * sai, bai - sai, 4 * sai, 1);
+  invtab[slot]= k | (qA << 21) | (qB << 23) | (plus << 25) | ((endp ? 1u : 0u) << 26);
  }
- void tU(int nn, int aR, int sR, int r0, int aI, int sI, int base, int step, int ch) {
+ template <int NN>
+ inline void tU_t(int nn_in, int aR, int sR, int r0, int aI, int sI, int base, int step, int ch) {
+  const int nn= NN ? NN : nn_in;
   if (nn == 2) {
    put(r0, base, ch);
    put(aR + sR, base + step, ch);
    return;
   }
   const int r= nn >> 2;
-  tU(nn >> 1, aR, sR, r0, aI, sI, base, 2 * step, ch);
-  tV(r, aR + sR * r, sR, aR + 2 * sR * r, aI + sI * r, sI, aI + 2 * sI * r, -sI, aI + sI * r, aR + 2 * sR * r, -sR,
-     base + step, 4 * step, base - step, 4 * step, ch);
+  if constexpr (NN != 0) {
+   tU_t<NN / 2>(0, aR, sR, r0, aI, sI, base, 2 * step, ch);
+   tV_t<NN / 4>(0, aR + sR * r, sR, aR + 2 * sR * r, aI + sI * r, sI, aI + 2 * sI * r, -sI, aI + sI * r,
+                aR + 2 * sR * r, -sR, base + step, 4 * step, base - step, 4 * step, ch);
+  } else {
+   tU(nn >> 1, aR, sR, r0, aI, sI, base, 2 * step, ch);
+   tV(r, aR + sR * r, sR, aR + 2 * sR * r, aI + sI * r, sI, aI + 2 * sI * r, -sI, aI + sI * r, aR + 2 * sR * r, -sR,
+      base + step, 4 * step, base - step, 4 * step, ch);
+  }
  }
- void tV(int r, int aBr, int sBr, int r0B, int aBi, int sBi, int aCr, int sCr, int r0C, int aCi, int sCi, int bp, int sp,
-         int bq, int sq, int ch) {
+ template <int NN>
+ inline void tV_t(int r_in, int aBr, int sBr, int r0B, int aBi, int sBi, int aCr, int sCr, int r0C, int aCi, int sCi,
+                  int bp, int sp, int bq, int sq, int ch) {
+  const int r= NN ? NN : r_in;
   if (r == 1) {
    put(r0B, bp, ch);
    put(r0C, bq, ch);
@@ -1081,25 +1343,74 @@ struct LabelBuilder {
    return;
   }
   const int s= r >> 2;
-  tU(r >> 1, aBr, sBr, r0B, aBi, sBi, bp, 2 * sp, ch);
-  tV(s, aBr + sBr * s, sBr, aBr + 2 * sBr * s, aBi + sBi * s, sBi, aBi + 2 * sBi * s, -sBi, aBi + sBi * s,
-     aBr + 2 * sBr * s, -sBr, bp + sp, 4 * sp, bp - sp, 4 * sp, ch);
-  tU(r >> 1, aCr, sCr, r0C, aCi, sCi, bq, 2 * sq, ch);
-  tV(s, aCr + sCr * s, sCr, aCr + 2 * sCr * s, aCi + sCi * s, sCi, aCi + 2 * sCi * s, -sCi, aCi + sCi * s,
-     aCr + 2 * sCr * s, -sCr, bq + sq, 4 * sq, bq - sq, 4 * sq, ch);
+  if constexpr (NN != 0) {
+   tU_t<NN / 2>(0, aBr, sBr, r0B, aBi, sBi, bp, 2 * sp, ch);
+   tV_t<NN / 4>(0, aBr + sBr * s, sBr, aBr + 2 * sBr * s, aBi + sBi * s, sBi, aBi + 2 * sBi * s, -sBi,
+                aBi + sBi * s, aBr + 2 * sBr * s, -sBr, bp + sp, 4 * sp, bp - sp, 4 * sp, ch);
+   tU_t<NN / 2>(0, aCr, sCr, r0C, aCi, sCi, bq, 2 * sq, ch);
+   tV_t<NN / 4>(0, aCr + sCr * s, sCr, aCr + 2 * sCr * s, aCi + sCi * s, sCi, aCi + 2 * sCi * s, -sCi,
+                aCi + sCi * s, aCr + 2 * sCr * s, -sCr, bq + sq, 4 * sq, bq - sq, 4 * sq, ch);
+  } else {
+   tU(r >> 1, aBr, sBr, r0B, aBi, sBi, bp, 2 * sp, ch);
+   tV(s, aBr + sBr * s, sBr, aBr + 2 * sBr * s, aBi + sBi * s, sBi, aBi + 2 * sBi * s, -sBi, aBi + sBi * s,
+      aBr + 2 * sBr * s, -sBr, bp + sp, 4 * sp, bp - sp, 4 * sp, ch);
+   tU(r >> 1, aCr, sCr, r0C, aCi, sCi, bq, 2 * sq, ch);
+   tV(s, aCr + sCr * s, sCr, aCr + 2 * sCr * s, aCi + sCi * s, sCi, aCi + 2 * sCi * s, -sCi, aCi + sCi * s,
+      aCr + 2 * sCr * s, -sCr, bq + sq, 4 * sq, bq - sq, 4 * sq, ch);
+  }
+ }
+ inline void tU(int nn, int aR, int sR, int r0, int aI, int sI, int base, int step, int ch) {
+  switch (nn) {
+   case 2: tU_t<2>(0, aR, sR, r0, aI, sI, base, step, ch); return;
+   case 4: tU_t<4>(0, aR, sR, r0, aI, sI, base, step, ch); return;
+   case 8: tU_t<8>(0, aR, sR, r0, aI, sI, base, step, ch); return;
+   case 16: tU_t<16>(0, aR, sR, r0, aI, sI, base, step, ch); return;
+   default: tU_t<0>(nn, aR, sR, r0, aI, sI, base, step, ch); return;
+  }
+ }
+ inline void tV(int r, int aBr, int sBr, int r0B, int aBi, int sBi, int aCr, int sCr, int r0C, int aCi, int sCi, int bp,
+                int sp, int bq, int sq, int ch) {
+  switch (r) {
+   case 1: tV_t<1>(0, aBr, sBr, r0B, aBi, sBi, aCr, sCr, r0C, aCi, sCi, bp, sp, bq, sq, ch); return;
+   case 2: tV_t<2>(0, aBr, sBr, r0B, aBi, sBi, aCr, sCr, r0C, aCi, sCi, bp, sp, bq, sq, ch); return;
+   case 4: tV_t<4>(0, aBr, sBr, r0B, aBi, sBi, aCr, sCr, r0C, aCi, sCi, bp, sp, bq, sq, ch); return;
+   case 8: tV_t<8>(0, aBr, sBr, r0B, aBi, sBi, aCr, sCr, r0C, aCi, sCi, bp, sp, bq, sq, ch); return;
+   case 16: tV_t<16>(0, aBr, sBr, r0B, aBi, sBi, aCr, sCr, r0C, aCi, sCi, bp, sp, bq, sq, ch); return;
+   default: tV_t<0>(r, aBr, sBr, r0B, aBi, sBi, aCr, sCr, r0C, aCi, sCi, bp, sp, bq, sq, ch); return;
+  }
+ }
+ void tR(int nn, int aR, int sR, int aI, int sI, int bar, int sar, int bai, int sai) {
+  if (nn == 2) {
+   put(aR, bar, 0);
+   put(aR + sR, bar + sar, 0);
+   put(aI, bai, 1);
+   put(aI + sI, bai + sai, 1);
+   return;
+  }
+  const int r= nn >> 2;
+  tU(nn >> 1, aR, sR, aR, aI, sI, bar, 2 * sar, 0);
+  tV(r, aR + sR * r, sR, aR + 2 * sR * r, aI + sI * r, sI, aI + 2 * sI * r, -sI, aI + sI * r, aR + 2 * sR * r, -sR,
+     bar + sar, 4 * sar, bar - sar, 4 * sar, 0);
+  tU(nn >> 1, aI + 2 * sI * r, sI, aI, aR + 2 * sR * r, sR, bai, 2 * sai, 1);
+  tV(r, aI + 3 * sI * r, sI, aI + 2 * sI * r, aR + 3 * sR * r, sR, aR + 4 * sR * r, -sR, aR + 3 * sR * r,
+     aI + 4 * sI * r, -sI, bai + sai, 4 * sai, bai - sai, 4 * sai, 1);
  }
 };
 
 struct Pairing {
+ using IArr= alloc_internal::RawRegion<int, false, false, std::size_t(1) << 20>;
+ using UArr= alloc_internal::RawRegion<u32, false, false, std::size_t(1) << 20>;
  int bits= 0, n= 0, h= 0;
- std::vector<int> sr, si;
+ IArr sr, si;
+ UArr invtab;
  void build(int b) {
   bits= b;
   n= 1 << b;
   h= n >> 1;
-  sr.assign(n, 0);
-  si.assign(n, 0);
-  LabelBuilder lb{n, sr.data(), si.data()};
+  sr.allocate(n);
+  si.allocate(n);
+  invtab.allocate((size_t)2 * n);
+  LabelBuilder lb{n, h, sr.get(), si.get(), invtab.get()};
   lb.tR(n, 0, 1, n, 1, 0, 1, 0, 1);
  }
 };
@@ -1117,8 +1428,8 @@ inline const Pairing& get_pairing(int bits) {
 // compact の並び: re[k] を k (0 <= k <= h)、im[k] を h + k (1 <= k <= h-1) に置く。
 void untangle_two(const double* C, const Pairing& P, double* S) {
  const int n= P.n, h= P.h;
- const int* sr= P.sr.data();
- const int* si= P.si.data();
+ const int* sr= P.sr.get();
+ const int* si= P.si.get();
  S[0]= C[sr[0]];
  S[h]= C[sr[h]];
  S[n]= C[si[0]];
@@ -1136,8 +1447,8 @@ void untangle_two(const double* C, const Pairing& P, double* S) {
 // 入力の第 2 実数列が 0 のときの untangle の第 1 半分。
 void untangle_one(const double* C, const Pairing& P, double* S) {
  const int n= P.n, h= P.h;
- const int* sr= P.sr.data();
- const int* si= P.si.data();
+ const int* sr= P.sr.get();
+ const int* si= P.si.get();
  S[0]= C[sr[0]];
  S[h]= C[sr[h]];
  for (int k= 1; k < h; ++k) {
@@ -1147,10 +1458,24 @@ void untangle_one(const double* C, const Pairing& P, double* S) {
  }
 }
 // compact な 2 本 (G0, G1) から DIF の出力スロット C (2n) へ戻す (untangle の逆)。
+// G1 が G0 の直後にあるときは、書き先をスロット順に回して連続に書く (invtab を引く)。
 void untangle_inv(const double* G0, const double* G1, const Pairing& P, double* C) {
- const int n= P.n, h= P.h;
- const int* sr= P.sr.data();
- const int* si= P.si.data();
+ const int n= P.n;
+ if (G1 == G0 + n) {
+  const int h= P.h;
+  const u32* tab= P.invtab.get();
+  for (int s= 0; s < 2 * n; ++s) {
+   const u32 c= tab[s];
+   const u32 k= c & 0x1FFFFFu;
+   const double A= G0[((c >> 21) & 3u) * u32(h) + k];
+   const double B= G0[((c >> 23) & 3u) * u32(h) + k];
+   C[s]= (c & (1u << 26)) ? A : ((c & (1u << 25)) ? (A + B) : (A - B));
+  }
+  return;
+ }
+ const int h= P.h;
+ const int* sr= P.sr.get();
+ const int* si= P.si.get();
  C[sr[0]]= G0[0];
  C[si[0]]= G1[0];
  C[sr[h]]= G0[h];
@@ -1164,22 +1489,20 @@ void untangle_inv(const double* G0, const double* G1, const Pairing& P, double* 
   C[si[rk]]= g1r - g0i;
  }
 }
-// G1 = 0 のときの untangle_inv。
+// G1 = 0 のときの untangle_inv。書き先をスロット順に回す (invtab を引く)。
 void untangle_inv_zero(const double* G0, const Pairing& P, double* C) {
  const int n= P.n, h= P.h;
- const int* sr= P.sr.data();
- const int* si= P.si.data();
- C[sr[0]]= G0[0];
- C[si[0]]= 0.0;
- C[sr[h]]= G0[h];
- C[si[h]]= 0.0;
- for (int k= 1; k < h; ++k) {
-  const int rk= n - k;
-  const double g0r= G0[k], g0i= G0[h + k];
-  C[sr[k]]= g0r;
-  C[sr[rk]]= g0r;
-  C[si[k]]= g0i;
-  C[si[rk]]= -g0i;
+ const u32* tab= P.invtab.get();
+ for (int s= 0; s < 2 * n; ++s) {
+  const u32 c= tab[s];
+  const u32 k= c & 0x1FFFFFu;
+  const bool ch1= ((c >> 21) & 3u) != 0;
+  const bool plus= (c >> 25) & 1u;
+  const bool ep= (c >> 26) & 1u;
+  const u32 idx= ch1 ? (ep ? 0u : u32(h) + k) : k;
+  const double v= G0[idx];
+  const bool neg= ch1 && !plus && !ep;
+  C[s]= (ch1 && ep) ? 0.0 : (neg ? -v : v);
  }
 }
 
@@ -1219,6 +1542,8 @@ template <class K> void single_mod(const K* a, int n, const K* b, int m, int lo,
  const u32 splitspl= u32(u64(split) * split % M);
  const u32 half= M >> 1;
  const double invR= 1.0 / double(R);
+ const double inv_split= 1.0 / double(split);
+ constexpr double PMAGIC= 6755399441055744.0;  // 1.5 * 2^52 (この桁の足し引きで最近接の整数に丸める)
  Vec pool((size_t)6 * R);
  double* Sa= pool.data();
  double* Sb= pool.data() + 2 * (size_t)R;
@@ -1230,7 +1555,7 @@ template <class K> void single_mod(const K* a, int n, const K* b, int m, int lo,
    if (i < len) {
     const u32 v= u32(u64(src[i].val()) * cur % M);
     const i64 sv= v >= half ? i64(v) - i64(M) : i64(v);
-    const double q= std::nearbyint(double(sv) / double(split));
+    const double q= (double(sv) * inv_split + PMAGIC) - PMAGIC;
     dlo[i]= double(sv) - q * double(split);
     dhi[i]= q;
    } else {
