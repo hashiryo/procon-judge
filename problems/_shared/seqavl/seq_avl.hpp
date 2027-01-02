@@ -1004,11 +1004,9 @@ template <class M, bool REV, int B> class SequenceAvl {
  static_assert(MO && AC, "SequenceAvl はモノイドと作用があるときだけ");
  using K= Kern<M::T::mod()>;
  static constexpr u32 P= M::T::mod(), P2= 2 * P;
- static constexpr int CAP= B ? B : 192, PAD= 8, kShortReverse= 32;
+ static constexpr int CAP= B ? B : 256, PAD= 8, kShortReverse= 32;
  static_assert(CAP % 8 == 0, "AVX2 の核は塊の大きさが 8 の倍数であること");
  static_assert(0 < CAP && CAP < 65536, "塊の長さは 16 bit に収める");
- using u32= sequence_internal::u32;
- using u64= sequence_internal::u64;
  enum : unsigned char { FM= 1, FR= 2 };  // FM: 子へ配る作用が残っている、FR: 子の列が逆順
  struct Branch {
   int ch[2], cnt, lcnt;  // ch[0] が左 (FR のときは flip で入れ替え済み)、lcnt は左の要素数
@@ -1225,29 +1223,31 @@ template <class M, bool REV, int B> class SequenceAvl {
   l.fl= (unsigned char)nf;
  }
  // 葉を割る: pos を境に 2 つの葉が同じ貯蔵の範囲を分ける。値を写さない。
+ // 葉を pos を境に 2 つの葉に割る (0 < pos < cnt)。2 つの葉は同じ貯蔵の範囲を分け、値を写さない。
+ static std::pair<int, int> split_leaf(int ref, int pos) {
+  const int slot= -ref;
+  Leaf& large= lf[slot];
+  Leaf small= large;
+  const int old= large.cnt;
+  const bool rv= REV && (large.fl & FR);
+  const bool first_is_small= pos <= old - pos;
+  const bool small_at_start= first_is_small != rv;
+  small.cnt= std::min(pos, old - pos);
+  if(!small_at_start) small.off= (unsigned short)(small.off + old - small.cnt);
+  T ss= T::raw(scalar_sum(data_of(small), 0, small.cnt));
+  if(small.fl & FM) ss= affine_sum(ss, small.pend, small.cnt);
+  small.sum= ss;
+  if(small_at_start) large.off= (unsigned short)(large.off + small.cnt);
+  large.cnt= old - small.cnt;
+  large.sum= large.sum - ss;
+  ++st[small.storage].owners;
+  const int smaller= leaf_handle(small);
+  return first_is_small ? std::pair{smaller, ref} : std::pair{ref, smaller};
+ }
  static std::pair<int, int> raw_split(int ref, int pos) {
   if(pos == 0) return {0, ref};
   if(pos == sz(ref)) return {ref, 0};
-  if(ref < 0) {
-   const int slot= -ref;
-   Leaf& large= lf[slot];
-   Leaf small= large;
-   const int old= large.cnt;
-   const bool rv= REV && (large.fl & FR);
-   const bool first_is_small= pos <= old - pos;
-   const bool small_at_start= first_is_small != rv;
-   small.cnt= std::min(pos, old - pos);
-   if(!small_at_start) small.off= (unsigned short)(small.off + old - small.cnt);
-   T ss= T::raw(scalar_sum(data_of(small), 0, small.cnt));
-   if(small.fl & FM) ss= affine_sum(ss, small.pend, small.cnt);
-   small.sum= ss;
-   if(small_at_start) large.off= (unsigned short)(large.off + small.cnt);
-   large.cnt= old - small.cnt;
-   large.sum= large.sum - ss;
-   ++st[small.storage].owners;
-   const int smaller= leaf_handle(small);
-   return first_is_small ? std::pair{smaller, ref} : std::pair{ref, smaller};
-  }
+  if(ref < 0) return split_leaf(ref, pos);
   push(ref);
   const int l= br[ref].ch[0], r= br[ref].ch[1], mid= br[ref].lcnt;
   if(pos < mid) {
@@ -1316,13 +1316,19 @@ template <class M, bool REV, int B> class SequenceAvl {
    return;
   }
   const int slot= -ref;
-  if(ql == 0 && qr == lf[slot].cnt) {
+  Leaf& l= lf[slot];
+  if(ql == 0 && qr == l.cnt) {
    apply_node(ref, e);
    return;
   }
-  materialize(slot);
-  Leaf& l= lf[slot];
-  const u32 old= K::transform_range(data_of(l), ql, qr, K::act(e));
+  // 葉の遅延は配列の物理の順に当て、反転の印は残したまま添字を読み替える (配列を並べ替えない)。
+  if(l.fl & FM) {
+   K::transform_all(data_of(l), l.cnt, K::act(l.pend));
+   l.fl&= ~unsigned(FM);
+  }
+  int pl= ql, pr= qr;
+  if constexpr(REV) if(l.fl & FR) pl= l.cnt - qr, pr= l.cnt - ql;
+  const u32 old= K::transform_range(data_of(l), pl, pr, K::act(e));
   l.sum= l.sum + (e[0] - T(1)) * T::raw(old) + e[1] * T(qr - ql);
  }
  // 葉の partial な和。印は配らない。
@@ -1401,7 +1407,7 @@ template <class M, bool REV, int B> class SequenceAvl {
  }
  static int build(const u32* a, int n) {
   if(!n) return 0;
-  return build_rec(a, n, 0, (n + CAP - 1) / CAP);
+  return build_rec(a, n, 0, n / CAP + (n % CAP != 0));
  }
  static void drop(int ref) {
   if(!ref) return;
@@ -1554,47 +1560,51 @@ public:
   materialize(slot);
   Leaf& l= lf[slot];
   const int c= l.cnt;
-  if(pos <= 1 && l.off && st[l.storage].owners == 1) {
-   u32* p= data_of_slot(slot);
-   if(pos == 1) {
-    p[-1]= p[0];
-    --l.off;
-    p= data_of_slot(slot);
-    p[1]= *raw(&v);
+  const bool front= pos <= c - pos;  // 前寄りは左に、後ろ寄りは右に寄せて写す
+  if(st[l.storage].owners != 1) {
+   const int prev= l.storage, ns= new_storage();
+   const int noff= front ? CAP - c : 0;
+   const u32* src= st[prev].v + l.off;
+   std::copy(src, src + c, st[ns].v + noff);
+   --st[prev].owners;
+   l.storage= ns, l.off= (unsigned short)noff;
+  }
+  if(l.off && (front || l.off + c >= CAP)) {
+   if(l.off + c >= CAP && !front) {
+    // 後ろ寄りで右に空きが無い: 前に寄せて右の空きを作る。
+    u32* base= st[l.storage].v;
+    std::memmove(base, base + l.off, std::size_t(c) * 4);
+    l.off= 0;
    } else {
+    // 左の空きを使い、挿す位置より前の要素だけを 1 つ左へ移す。
+    u32* p= data_of_slot(slot);
+    if(pos) std::memmove(p - 1, p, std::size_t(pos) * 4);
     --l.off;
-    p= data_of_slot(slot);
-    p[0]= *raw(&v);
+    (p - 1)[pos]= *raw(&v);
+    ++l.cnt, l.sum+= v;
+    return;
    }
-   ++l.cnt, l.sum+= v;
-  } else {
-   make_room(slot);
-   u32* p= data_of_slot(slot);
-   std::copy_backward(p + pos, p + c, p + c + 1);
-   p[pos]= *raw(&v);
-   ++l.cnt, l.sum+= v;
   }
+  u32* p= data_of_slot(slot);
+  std::copy_backward(p + pos, p + c, p + c + 1);
+  p[pos]= *raw(&v);
+  ++l.cnt, l.sum+= v;
  }
- // 満杯でない葉に入れる。木の根は変わらない。
- static void insert_plain(int rt, int k, const T& v) {
-  int path[512];
-  unsigned char dl[512];
-  int x= rt, pos= k, d= 0;
-  while(x > 0) {
-   push(x);
-   const int lcnt= br[x].lcnt;
-   path[d]= x;
-   if(pos < lcnt) dl[d]= 0, x= br[x].ch[0];
-   else dl[d]= 1, pos-= lcnt, x= br[x].ch[1];
-   ++d;
-  }
-  leaf_insert(x, pos, v);
+ // 満杯の葉を真ん中で 2 つに割り、値は増えた空間のある側の葉へ入れて、道を下からたどって釣り合いを直す。
+ static void insert_full_leaf(int& root, int x, int pos, const T& v, const int* path, const unsigned char* dl, int d) {
+  const auto [left, right]= split_leaf(x, CAP / 2);
+  if(pos <= CAP / 2) leaf_insert(left, pos, v);
+  else leaf_insert(right, pos - CAP / 2, v);
+  const int m= new_branch();
+  br[m].ch[0]= left, br[m].ch[1]= right;
+  pull(m);
+  int cur= m;
   for(int i= d; i--;) {
-   Branch& b= br[path[i]];
-   if(!dl[i]) ++b.lcnt;
-   ++b.cnt;
-   b.sum+= v;
+   const int p= path[i];
+   br[p].ch[dl[i]]= cur;
+   cur= balance(p);
   }
+  root= cur;
  }
  void insert(int k, const T& v) {
   if(pts != ~0u) ++pts;
@@ -1623,7 +1633,6 @@ public:
    }
    return;
   }
-  // 満杯の葉は真ん中で 2 つに割り、増えた空間のある側の葉へ値を入れる (葉の数は 1 つだけ増える)。
   if(prepare_structure(root)) {
    x= root, pos= k, d= 0;
    while(x > 0) {
@@ -1645,11 +1654,7 @@ public:
     return;
    }
   }
-  const int mid= k - pos + CAP / 2;
-  const auto [left, right]= raw_split(root, mid);
-  if(k < mid) insert_plain(left, k, v);
-  else insert_plain(right, k - mid, v);
-  root= raw_join(left, right);
+  insert_full_leaf(root, x, pos, v, path, dl, d);
  }
  static void make_room(int slot) {
   Leaf& l= lf[slot];

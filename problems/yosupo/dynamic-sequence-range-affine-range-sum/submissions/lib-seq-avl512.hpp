@@ -1,10 +1,10 @@
 #pragma once
 #include "pj.hpp"
 #include "_shared/seqavl/seq_avl.hpp"
-// Sequence.hpp の試作 (FA の道を範囲を共有する AVL 木にしたもの) (塊の大きさを 256 にしたもの)。AffineSum<ZMod<998244353>> の道で使う。
+// Sequence.hpp の試作 (FA の道を範囲を共有する AVL 木にしたもの) (塊の大きさを 512 にしたもの)。AffineSum<ZMod<998244353>> の道で使う。
 struct Solver {
   using Z = ZMod<998244353>;
-  Sequence<monoid::AffineSum<Z>, true, 256> t;
+  Sequence<monoid::AffineSum<Z>, true, 512> t;
   explicit Solver(const vector<i64> &a) : t(vector<Z>(a.begin(), a.end())) {}
   void insert(int i, i64 x) { t.insert(i, Z(x)); }
   void erase(int i) { t.erase(i); }
