@@ -1,6 +1,6 @@
 #include <vector>
 #include "_shared/dyntree/io.hpp"
-#include "neo/base/ds/tree/SubtreeAddLinkCutTree.hpp"
+#include "neo/base/ds/tree/LinkCutTree.hpp"
 
 struct AddSum {
   using T = long long;

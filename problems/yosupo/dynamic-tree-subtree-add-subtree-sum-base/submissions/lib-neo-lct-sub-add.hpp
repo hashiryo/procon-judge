@@ -1,6 +1,6 @@
 #pragma once
 #include "pj.hpp"
-#include "neo/base/ds/tree/SubtreeAddLinkCutTree.hpp"
+#include "neo/base/ds/tree/LinkCutTree.hpp"
 
 // NeoLibrary の SubtreeAddLinkCutTree を使う提出 (416793 の形)。和の群と「足す」作用は、どちらも逆元が -x。
 struct Solver {
