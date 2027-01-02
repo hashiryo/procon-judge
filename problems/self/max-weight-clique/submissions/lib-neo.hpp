@@ -1,7 +1,7 @@
 #pragma once
 #include <array>
 #include <vector>
-#include "neo/algo/optimize/clique/weighted_clique.hpp"
+#include "neo/algo/optimize/clique/clique.hpp"
 
 // NeoLibrary の max_weight_clique で、重みの和が最大のクリークの頂点の列を返す。
 // 列の並びは探索で選んだ順 (番号の昇順ではない)。
