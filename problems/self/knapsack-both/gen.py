@@ -5,7 +5,7 @@
 """self/knapsack-both の入力を作る。
 
 1 行目に「n cap」、続く n 行に「v w」を出す。0-1 ナップサックで、値は符号つき、重さは 0 以上。
-seed 0 から 12 が本番のケース。n と cap を振り、Knapsack と knapsack_dp のどちらが速いかが
+seed 0 から 14 が本番のケース。n と cap を振り、Knapsack と knapsack_dp のどちらが速いかが
 変わる大きさを入れる。kind = 1 は重さ 0 の品物と負の価値を混ぜたもの、kind = 2 は価値を重さに
 比例させたもの (優越される組が少なく、Knapsack の表が大きくなる)。
 seed 1000 以上は愚直解 (brute.hpp) と突き合わせるための小さい入力 (n <= 13、cap <= 100)。
@@ -29,6 +29,8 @@ SHAPES = [
     (40, 200_000, 1),
     (40, 0, 0),
     (25, 2_000_000, 2),
+    (40, 100, 2),
+    (40, 10_000, 2),
 ]
 
 
@@ -54,6 +56,8 @@ def main() -> None:
         n, cap, kind = SHAPES[seed]
         items = []
         lim_w = max(1, (2 * cap) // max(1, n)) if cap else 0
+        if kind == 2:
+            lim_w = max(lim_w, 100_000)
         for _ in range(n):
             if kind == 1 and rng.below(5) == 0:
                 w = 0
