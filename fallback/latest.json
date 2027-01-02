@@ -1,11 +1,11 @@
 {
  "schema": 1,
- "generated_at": "2026-12-31T23:28:37Z",
+ "generated_at": "2027-01-02T13:26:24Z",
  "judge_sha": "9f3cf49b3c953725b16ac317a5bc7231be1e50db",
  "library_sha": "02b5067aadbe2a5d64026f19d2da0b46839323b1",
  "library_shas": {
   "Library": "02b5067aadbe2a5d64026f19d2da0b46839323b1",
-  "NeoLibrary": "973646048add15901d0dba8b0ed99e9c6d659c69"
+  "NeoLibrary": "d2232a2d5652fc790ef8baa95998eebc535c7e89"
  },
  "env": "x64-gcc",
  "cpu": "QEMU Haswell-noTSX (AVX2、BMI2、FMA、pclmul。vpclmulqdq、GFNI、AVX-512 なし)",
