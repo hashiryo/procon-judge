@@ -1,0 +1,31 @@
+id = "self-independent-set-compare"
+title = "最大独立集合の大きさ (疎と密のグラフ、clique と sparse の比較用)"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# 自作の問題。n 頂点の無向グラフの最大独立集合を 1 つ求める (n <= 200、m <= 20000)。
+# 入力は 1 行目の「n m」と、続く m 行の「u v」。自己ループは無視し、多重辺は 1 本として扱う。
+# 提出は次を実装する。
+#   vector<int> solve(int n, const vector<array<int, 2>> &es);
+# ハーネスは返した列が大きさの範囲・重複なし・独立であることを確かめ、正しければその大きさを、
+# 破れていれば invalid を出す (最大の大きさかどうかは期待出力との比較で見る)。
+# 補グラフの最大クリークで解く clique の道 (max_clique) と、branch-and-reduce の
+# max_independent_set_sparse の両方が使える大きさ (n <= 200) で、密度を振って比べる。
+# テストデータは gen.py と submissions/reference.hpp (max_independent_set_sparse) で作り、
+# 愚直解 (brute.hpp、部分的集合の全探索) と小さい入力 (seed 1000 以上) で突き合わせる。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 19
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
+
+[record]
+case_times = true

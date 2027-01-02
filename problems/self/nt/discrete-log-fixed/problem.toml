@@ -1,0 +1,30 @@
+id = "self-nt-discrete-log-fixed"
+title = "法を固定した離散対数 (問いの数と法のケース、表と都度計算の比較用)"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# 自作の問題。素数 p と原始根 g を固定し、g^x ≡ a_i (mod p) となる x (0 <= x < p - 1) を T 個の問いについて求める。
+# 各ケースの入力は「p g T seed」の 1 行。ハーネスが seed から a_i = g^{k_i} (k_i は 0 以上 p - 2 未満の乱数) を作り
+# (計測の外)、提出の run(p, g, qs) を 1 回呼ぶ。計測は run の中だけで、答え T 個を x の順に出す。
+# 提出は次を実装する。
+#   vector<long long> run(unsigned p, unsigned g, const vector<unsigned> &qs);
+# 法を固定した表 (DiscreteLogTable) と、問いごとに解く discrete_log の両方を使い、
+# 問いの数と法を変えて境目を見る。2 <= p < 2^30 の素数とその原始根だけを使う。
+# テストデータは gen.py と submissions/reference.hpp (baby-step giant-step) で作り、
+# 愚直解 (brute.hpp、g の冪を順にたどる) と小さい入力 (seed 1000 以上) で突き合わせる。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 11
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
+
+[record]
+case_times = true

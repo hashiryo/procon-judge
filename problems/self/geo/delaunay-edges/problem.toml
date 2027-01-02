@@ -1,0 +1,35 @@
+id = "self-geo-delaunay-edges"
+title = "ドロネー三角形分割の辺 (重みなしと重み 0 の比較用)"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 1024
+
+[harness]
+kind = "base"
+
+# 自作の問題。相異なる N 個の点 (x_i, y_i) (|x|, |y| <= 10^9、整数) の Delaunay 三角形分割の辺を求める。
+# 一般位置 (同じ座標なし、4 点以上が同じ円の上にない) の入力だけを使う。
+# 入力は 1 行目の N と、続く N 行の「x y」。
+# 提出は次を実装する。
+#   struct Solver {
+#     explicit Solver(const vector<array<i64, 2>> &ps);  // 計測の外。覚えるだけ
+#     void run();                                        // ここだけ測る
+#     vector<pair<int, int>> edges() const;               // 辺の端点の添字の組 (順不同)
+#   };
+# 同じ点集合で、delaunay_edges (重みなし、分割統治) と regular_triangulation_edges (重み 0、
+# 持ち上げと 3 次元凸包) の両方が使える入力で比べる。辺はハーネスが向きと順を正規化して
+# 数と 2 本のハッシュにして出す。
+# テストデータは gen.py と submissions/reference.hpp (delaunay_edges) で作り、
+# 愚直解 (brute.hpp、空の円を持つかを全点で見る) と小さい入力 (seed 1000 以上) で突き合わせる。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 12
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
+
+[record]
+case_times = true

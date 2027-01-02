@@ -1,0 +1,29 @@
+id = "self-nt-factorial-size"
+title = "階乗 (法 998244353、n の大きさと問いの数のケース)"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# 自作の問題。法 998244353 の素数で、T 個の n_i について n_i! mod 998244353 を求める。
+# 入力は「T n_0 n_1 ... n_{T-1}」の 2 行 (T は 1 行目、n は 2 行目)。0 <= n_i <= 5 * 10^6。
+# 提出は次を実装する。
+#   vector<unsigned> run(const vector<unsigned> &ns);  // ns と同じ順の n_i! mod 998244353
+# 表を作って答える Factorial、B ごとの表で答える FactorialLarge、法に近い n 向けの
+# factorial_mod_prime_power の 3 つが同じ入力で使える大きさ (n <= 5 * 10^6) にしている。
+# テストデータは gen.py と submissions/reference.hpp (1 から n まで掛ける) で作り、
+# 愚直解 (brute.hpp、同じく 1 から n まで掛ける) と小さい入力 (seed 1000 以上) で突き合わせる。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 12
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
+
+[record]
+case_times = true

@@ -1,0 +1,35 @@
+id = "self-range-inversions-both"
+title = "区間の転倒数 (クエリをまとめて渡す、オンラインとオフラインの比較用)"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 1024
+
+[harness]
+kind = "base"
+
+# 自作の問題。静的な列 a の区間 [l, r) の転倒数を、q 個のクエリについてまとめて求める。
+# 入力は
+#   n q
+#   a_0 a_1 ... a_{n-1}
+#   l_0 r_0
+#   ...
+#   l_{q-1} r_{q-1}
+# で、0 <= n <= 10^5、0 <= q <= 10^5、|a_i| <= 10^9、0 <= l_i <= r_i <= n。
+# 提出は次を実装する。
+#   vector<long long> run(const vector<int> &a, const vector<pair<int, int>> &qs);
+# クエリを全部先に受けてよい形にして、RangeInversions (オンライン、1 問ずつ答える) と
+# range_inversions (クエリを先に読んでまとめて解く) の両方を同じ入力で比べる。
+# テストデータは gen.py と submissions/reference.hpp (range_inversions) で作り、
+# 愚直解 (brute.hpp、各クエリの区間を二重に回す) と小さい入力 (seed 1000 以上) で突き合わせる。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 13
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
+
+[record]
+case_times = true

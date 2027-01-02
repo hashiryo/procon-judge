@@ -1,0 +1,29 @@
+id = "self-nt-binomial-prime-mod"
+title = "二項係数 (法 999983 固定、問いの数のケース)"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# 自作の問題。素数 999983 を法として、T 個の (n_i, r_i) について n_i C r_i mod 999983 を求める。
+# 入力は 1 行目の T と、続く T 行の「n r」。0 <= r <= n < 999983。
+# 提出は次を実装する。
+#   vector<unsigned> run(const vector<unsigned> &ns, const vector<unsigned> &rs);
+# 法が素数 1 つで 10^6 未満なので、Factorial (素数 mod の表)、FactorialLarge (B ごとの表)、
+# BinomialCoefficient (法の素数べきの和 <= 10^6) の 3 つが同じ入力で使える。
+# テストデータは gen.py と submissions/reference.hpp (素数 mod の階乗と逆階乗の表) で作り、
+# 愚直解 (brute.hpp、乗算と逆元) と小さい入力 (seed 1000 以上) で突き合わせる。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 12
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
+
+[record]
+case_times = true

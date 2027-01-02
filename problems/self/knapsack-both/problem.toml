@@ -1,0 +1,35 @@
+id = "self-knapsack-both"
+title = "0-1 ナップサック (n と容量のケース、Knapsack と knapsack_dp の比較用)"
+
+[limits]
+tle_sec = 10.0
+mle_mb = 512
+
+[harness]
+kind = "base"
+
+# 自作の問題。0-1 ナップサック (各品物を 0 個か 1 個選ぶ) の価値の最大値を求める。
+# 入力は
+#   n cap
+#   v_0 w_0
+#   ...
+#   v_{n-1} w_{n-1}
+# で、0 <= n <= 40、0 <= cap <= 5 * 10^6、|v_i| <= 10^9、0 <= w_i <= 5 * 10^6。
+# 提出は次を実装する。
+#   long long run(const vector<long long> &v, const vector<long long> &w, long long cap);
+# 価値が 0 以下の品物は選ばなくてよい。重さ 0 の品物は 1 回だけ選べる。
+# 半分全列挙の Knapsack と、重さで回す DP の knapsack_01 の両方が使える大きさ
+# (n は 40 以下、容量は 5 * 10^6 以下) で、n と容量を振って速さを比べる。
+# テストデータは gen.py と submissions/reference.hpp (重さで回す DP) で作り、
+# 愚直解 (brute.hpp、n <= 14 の部分集合の全探索) と小さい入力 (seed 1000 以上) で突き合わせる。
+[testdata]
+source = "local"
+generator = "gen.py"
+count = 13
+reference = "submissions/reference.hpp"
+
+[compare]
+kind = "tokens"
+
+[record]
+case_times = true
