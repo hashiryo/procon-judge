@@ -1,0 +1,232 @@
+#pragma once
+// NeoLibrary の 2027-01-02 までの PointSegmentTree2D の写し。比較用。
+#include <algorithm>
+#include <bit>
+#include <cstddef>
+#include <type_traits>
+#include <utility>
+#include <vector>
+#include "neo/base/core/util/argsort.hpp"
+#include "neo/base/core/util/compress.hpp"
+#include "neo/base/core/util/sort_unique.hpp"
+namespace old_neo {
+namespace point_segment_tree_2d_internal {
+// 写しと演算が軽いとみなす値の型。
+template <class T> inline constexpr bool light= std::is_trivially_copy_constructible_v<T> && std::is_trivially_destructible_v<T> && sizeof(T) <= 8;
+}  // namespace point_segment_tree_2d_internal
+template <class M, class X= int, bool LIGHT= point_segment_tree_2d_internal::light<typename M::T>> class PointSegmentTree2D {
+ using T= typename M::T;
+ using u64= unsigned long long;
+ static constexpr bool fixed= LIGHT && std::is_arithmetic_v<T>;            // 端の組を決まった回数で回すか
+ static constexpr int G= !LIGHT ? 1 : sizeof(T) <= 4 ? 4 : 3, B= 1 << G;  // 段の木で 2^G 個ずつまとめる
+ struct Word {
+  u64 b;       // 左へ行く点の印
+  unsigned c;  // この語より前の、左へ行く点の数
+ };
+ bool sw= false;                                    // x と y を入れ替えて持つか
+ int n= 0, top= 0, low= 0, stride= 0, width= 0;     // 一番上の段と一番下の段、段ごとの Word と値の数
+ int hs[33]= {}, hi[33]= {}, mid[33]= {};           // 高さ h の列の始まり、段の木の高さ、段で左へ行く点の数
+ std::vector<X> xs, ys;                             // x の値の種類と、(y, x) の順の y
+ std::vector<int> at, id, rx;                       // 点の番号から (y, x) の順の位置、その逆、(y, x) の順の x の順位
+ std::vector<Word> w;
+ std::vector<unsigned char> lo;                     // 一番下の段の点の、順位の下 low bit
+ std::vector<T> val;
+ const Word* row(int s) const { return w.data() + std::size_t(top - s) * stride; }
+ T* tree(int s) { return val.data() + std::size_t(top - s) * width; }
+ const T* tree(int s) const { return val.data() + std::size_t(top - s) * width; }
+ [[gnu::always_inline]] static int rank(const Word* r, int i) { return int(r[i >> 6].c) + std::popcount(r[i >> 6].b & ((u64(1) << (i & 63)) - 1)); }
+ static int below(const std::vector<X>& a, X x) { return int(std::lower_bound(a.begin(), a.end(), x) - a.begin()); }
+ // a の順位を r に入れ、値の種類を返す。
+ static std::vector<X> ranks(std::vector<X> a, std::vector<int>& r) {
+  if constexpr(std::is_integral_v<X>) {
+   std::vector<X> u= compress(a);
+   return r.assign(a.begin(), a.end()), u;
+  } else {
+   std::vector<X> u= a;
+   sort_unique(u), r.resize(a.size());
+   for(std::size_t i= 0; i < a.size(); ++i) r[i]= below(u, a[i]);
+   return u;
+  }
+ }
+ // u[0, B) のうち [l, r) を acc に畳む。0 <= l < r <= B。
+ [[gnu::always_inline]] static void part(const T* u, int l, int r, T& acc) {
+  if constexpr(fixed) {
+   T x= M::ti();
+   for(int j= 0; j < B; ++j) x= M::op(x, (int(j >= l) & int(j < r)) ? u[j] : M::ti());
+   acc= M::op(acc, x);
+  } else
+   for(; l < r; ++l) acc= M::op(acc, u[l]);
+ }
+ // u[0, B) の積。更新では、直前に 1 つ書いた組を読むので、SIMD にしない (x64 では、狭い書き込みの直後の広い読み込みが、
+ // 書き込みの終わりを待つ)。u[0] から始めると、回数が B - 1 になって SIMD にならない。
+ [[gnu::always_inline]] static T group(const T* u) {
+  T x= u[0];
+  for(int j= 1; j < B; ++j) x= M::op(x, u[j]);
+  return x;
+ }
+ // 段 s の配列の [l, r) を acc に畳む。
+ void fold(int s, int l, int r, T& acc) const {
+  const T* const t= tree(s);
+  for(int h= 0; l < r; ++h) {
+   const T* u= t + hs[h];
+   if constexpr(G == 1) {
+    if(l & 1) acc= M::op(acc, u[l++]);
+    if(r & 1) acc= M::op(acc, u[--r]);
+    l>>= 1, r>>= 1;
+   } else {
+    const int p= l >> G, q= (r - 1) >> G;
+    if(p == q) return part(u + (p << G), l & (B - 1), ((r - 1) & (B - 1)) + 1, acc);
+    if(h == hi[s]) {
+     for(; l < r; ++l) acc= M::op(acc, u[l]);
+     return;
+    }
+    part(u + (p << G), l & (B - 1), B, acc), part(u + (q << G), 0, ((r - 1) & (B - 1)) + 1, acc);
+    l= p + 1, r= q;
+   }
+  }
+ }
+ // 一番下の段の節 (順位 a から) の [c, e) のうち、順位が [l, r) のもの。
+ void scan(int a, int c, int e, int l, int r, T& acc) const {
+  const T* t= tree(low);
+  l-= a, r-= a;
+  if constexpr(fixed) {
+   T x= M::ti();
+   for(; c < e; ++c) {
+    const T v= t[c];
+    x= M::op(x, (int(l <= lo[c]) & int(lo[c] < r)) ? v : M::ti());
+   }
+   acc= M::op(acc, x);
+  } else
+   for(; c < e; ++c)
+    if(l <= lo[c] && lo[c] < r) acc= M::op(acc, t[c]);
+ }
+
+public:
+ PointSegmentTree2D() {}
+ PointSegmentTree2D(const std::vector<X>& x, const std::vector<X>& y, const std::vector<T>& v): n(x.size()), ys(n), at(n), id(n), rx(n), lo(n) {
+  if(!n) return;
+  std::vector<int> cur, yr, nxt(n);
+  xs= ranks(x, cur);
+  if(std::vector<X> u= ranks(y, yr); u.size() < xs.size()) sw= true, xs.swap(u), cur.swap(yr);
+  const std::vector<int> p= argsort(cur);
+  for(int j= 0; j < n; ++j) nxt[j]= yr[p[j]];
+  const std::vector<int> q= argsort(nxt);
+  for(int j= 0; j < n; ++j) {
+   const int i= id[j]= p[q[j]];
+   at[i]= j, ys[j]= sw ? x[i] : y[i], rx[j]= cur[i];
+  }
+  cur= rx;
+  const int U= xs.size();
+  top= std::bit_width(unsigned(U - 1));
+  // cnt[i] は順位が i 未満の点の数。段 s の節の点の数の最大から、下の段の止め所と、段の木の高さを決める。
+  std::vector<int> cnt(U + 1);
+  for(int c: cur) ++cnt[c + 1];
+  for(int i= 0; i < U; ++i) cnt[i + 1]+= cnt[i];
+  auto most= [&](int s) {
+   int m= 0;
+   for(int i= 0; i < U; i+= 1 << s) m= std::max(m, cnt[std::min(U, i + (1 << s))] - cnt[i]);
+   return m;
+  };
+  while(low < top && low < 4 && most(low + 1) <= 16) ++low;
+  for(int s= low; s <= top; ++s)
+   for(int m= most(s) >> G; m; m>>= G) ++hi[s];
+  stride= (n >> 6) + 1, w.assign(std::size_t(top - low) * stride, Word{0, 0});
+  for(int h= 0, m= n; h <= hi[top]; ++h, m= (m + B - 1) >> G) hs[h]= width, width+= (m + B - 1) >> G << G;
+  val.assign(std::size_t(top - low + 1) * width, M::ti());
+  for(int j= 0; j < n; ++j) val[j]= v[id[j]];
+  for(int s= top;; --s) {
+   T* const t= tree(s);
+   for(int h= 1, m= n; h <= hi[s]; ++h) {
+    m= (m + B - 1) >> G;
+    for(int j= 0; j < m; ++j) t[hs[h] + j]= group(t + hs[h - 1] + (j << G));
+   }
+   if(s == low) break;
+   Word* const r= w.data() + std::size_t(top - s) * stride;
+   for(int j= 0; j < n; ++j) r[j >> 6].b|= u64(~cur[j] >> (s - 1) & 1) << (j & 63);
+   int c= 0;
+   for(int i= 0; i < stride; ++i) r[i].c= c, c+= std::popcount(r[i].b);
+   T* const u= tree(s - 1);
+   for(int j= 0, l= 0, g= mid[s]= c; j < n; ++j) {
+    int& k= cur[j] >> (s - 1) & 1 ? g : l;
+    nxt[k]= cur[j], u[k++]= t[j];
+   }
+   cur.swap(nxt);
+  }
+  for(int j= 0; j < n; ++j) lo[j]= cur[j] & ((1 << low) - 1);
+ }
+ int size() const { return n; }
+ // 座標 (x, y) の点の番号。同じ座標に複数あれば最小の番号。無ければ -1。
+ int find(X x, X y) const {
+  if(sw) std::swap(x, y);
+  const int i= below(xs, x);
+  if(i == int(xs.size()) || xs[i] != x) return -1;
+  const auto [c, e]= std::equal_range(ys.begin(), ys.end(), y);
+  const auto f= rx.begin() + (c - ys.begin()), g= rx.begin() + (e - ys.begin()), j= std::lower_bound(f, g, i);
+  return j != g && *j == i ? id[j - rx.begin()] : -1;
+ }
+ T get(int i) const { return val[at[i]]; }
+ T get(X x, X y) const {
+  const int i= find(x, y);
+  return i < 0 ? M::ti() : get(i);
+ }
+ void set(int i, T v) {
+  int p[33];
+  for(int s= top, j= at[i];; --s) {
+   p[s]= j;
+   if(s == low) break;
+   const Word* r= row(s);
+   const int l= rank(r, j);
+   j= r[j >> 6].b >> (j & 63) & 1 ? l : mid[s] + j - l;
+  }
+  for(int s= top; s >= low; --s) {
+   T* d= tree(s);
+   int k= p[s];
+   d[k]= v;
+   for(int h= 1; h <= hi[s]; ++h) k>>= G, d[hs[h] + k]= group(d + hs[h - 1] + (k << G));
+  }
+ }
+ void mul(int i, T v) { set(i, M::op(get(i), v)); }
+ void set(X x, X y, T v) {
+  if(const int i= find(x, y); i >= 0) set(i, v);
+ }
+ void mul(X x, X y, T v) {
+  if(const int i= find(x, y); i >= 0) mul(i, v);
+ }
+ // [l, r) x [d, u) に入る点の積。空なら ti()。
+ T prod(X l, X d, X r, X u) const {
+  T acc= M::ti();
+  if(!(l < r) || !(d < u) || !n) return acc;
+  if(sw) std::swap(l, d), std::swap(r, u);
+  const int L= below(xs, l), R= below(xs, r), U= xs.size();
+  int c= below(ys, d), e= below(ys, u);
+  // [L, R) が半分に分かれる節まで下りる。今の節は、順位が [a, a + 2^s) で、段の配列の [c, e) を見る。
+  for(int s= top, a= 0; L < R && c < e; --s) {
+   if(L <= a && std::min(U, a + (1 << s)) <= R) return fold(s, c, e, acc), acc;
+   if(s == low) return scan(a, c, e, L, R, acc), acc;
+   const int m= a + (1 << (s - 1)), lc= rank(row(s), c), le= rank(row(s), e), z= mid[s];
+   if(R <= m) c= lc, e= le;
+   else if(m <= L) a= m, c+= z - lc, e+= z - le;
+   else {
+    // 左の半分の、L から先
+    int b= a, i= lc, j= le, q= s - 1;
+    for(; i < j && b < L && q > low; --q) {
+     const int h= b + (1 << (q - 1)), li= rank(row(q), i), lj= rank(row(q), j), z= mid[q];
+     if(L < h) fold(q - 1, z + i - li, z + j - lj, acc), i= li, j= lj;
+     else b= h, i+= z - li, j+= z - lj;
+    }
+    b < L ? scan(b, i, j, L, m, acc) : fold(q, i, j, acc);
+    // 右の半分の、R の手前まで
+    b= m, i= z + c - lc, j= z + e - le, q= s - 1;
+    for(; i < j && R < std::min(U, b + (1 << q)) && q > low; --q) {
+     const int h= b + (1 << (q - 1)), li= rank(row(q), i), lj= rank(row(q), j), z= mid[q];
+     if(h < R) fold(q - 1, li, lj, acc), b= h, i+= z - li, j+= z - lj;
+     else i= li, j= lj;
+    }
+    R < std::min(U, b + (1 << q)) ? scan(b, i, j, m, R, acc) : fold(q, i, j, acc);
+    return acc;
+   }
+  }
+  return acc;
+ }
+};
+}  // namespace old_neo
